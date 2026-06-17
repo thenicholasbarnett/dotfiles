@@ -30,9 +30,9 @@ PS1='$(
         5) face="ʕ≧ᴥ≦ʔ"  ;;   # excited
     esac
     if [ $_last_exit -eq 0 ]; then
-        echo "\[\e[38;5;130m\]${face}"
+        echo "\[\e[38;5;130m\]${face}\[\e[0m\] \[\e[1;36m\]\h\[\e[0m\]"
     else
-        echo "\[\e[38;5;130m\]ʕ×ᴥ×ʔ"
+        echo "\[\e[38;5;130m\]ʕ×ᴥ×ʔ\[\e[0m\]"
     fi
-)\[\e[0m\] \[\e[1;36m\]\h\[\e[0m\] $ '
+) $ '
 # === end bear prompt ===
