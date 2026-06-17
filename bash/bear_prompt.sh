@@ -12,7 +12,7 @@ _bear_count=0
 _bear_exit=0
 _bear_interval=5
 
-_BEAR_POOL_SIZE=21
+_BEAR_POOL_SIZE=20   # removed ʕ×ᴥ×ʔ from pool
 _BEAR_COLOR_POOL=28
 _BEAR_EAR_POOL=10
 _BEAR_EYE_POOL=20
@@ -87,19 +87,41 @@ _pick_bear() {
 
 _pick_bear_interval
 
+# Face pool — ʕ×ᴥ×ʔ removed (error-only), 20 faces total
 _bear_get_face() {
     case $_bear_state in
-        0)  echo "ʕ•ᴥ•ʔ"  ;;  1)  echo "ʕ•ᴥ•ʔ"  ;;
-        2)  echo "ʕ·ᴥ·ʔ"  ;;  3)  echo "ʕ·ᴥ·ʔ"  ;;
-        4)  echo "ʕ°ᴥ°ʔ"  ;;  5)  echo "ʕ°ᴥ°ʔ"  ;;
-        6)  echo "ʕ-ᴥ-ʔ"  ;;  7)  echo "ʕ-ᴥ-ʔ"  ;;
-        8)  echo "ʕ♥ᴥ♥ʔ"  ;;  9)  echo "ʕ♥ᴥ♥ʔ"  ;;
+        0)  echo "ʕ•ᴥ•ʔ"  ;;  1)  echo "ʕ•ᴥ•ʔ"  ;;   # classic x2
+        2)  echo "ʕ·ᴥ·ʔ"  ;;  3)  echo "ʕ·ᴥ·ʔ"  ;;   # subtle x2
+        4)  echo "ʕ°ᴥ°ʔ"  ;;  5)  echo "ʕ°ᴥ°ʔ"  ;;   # chill x2
+        6)  echo "ʕ-ᴥ-ʔ"  ;;  7)  echo "ʕ-ᴥ-ʔ"  ;;   # sleepy x2
+        8)  echo "ʕ♥ᴥ♥ʔ"  ;;  9)  echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey x2
         10) echo "ʕ◉ᴥ◉ʔ"  ;;  11) echo "ʕ⊙ᴥ⊙ʔ"  ;;
         12) echo "ʕ≧ᴥ≦ʔ"  ;;  13) echo "ʕ^ᴥ^ʔ"  ;;
         14) echo "ʕ￫ᴥ￩ʔ"  ;;  15) echo "ʕ˘ᴥ˘ʔ"  ;;
-        16) echo "ʕ¬ᴥ¬ʔ"  ;;  17) echo "ʕ×ᴥ×ʔ"  ;;
-        18) echo "ʕ✿ᴥ✿ʔ"  ;;  19) echo "ʕ☆ᴥ☆ʔ"  ;;
-        20) echo "ʕ≖ᴥ≖ʔ"  ;;  *)  echo "ʕ•ᴥ•ʔ"  ;;
+        16) echo "ʕ¬ᴥ¬ʔ"  ;;  17) echo "ʕ✿ᴥ✿ʔ"  ;;
+        18) echo "ʕ☆ᴥ☆ʔ"  ;;  19) echo "ʕ≖ᴥ≖ʔ"  ;;
+        *)  echo "ʕ•ᴥ•ʔ"  ;;
+    esac
+}
+
+# Eye color — returns the eye character to use for both eyes
+# Most common: dark brown (natural), then blue, green, then rarer colors
+# 40% no override (use face's own eye char as-is, no color change)
+_bear_get_eye_char() {
+    # We don't swap the char, just return a color code to wrap both eyes
+    # "" means no tint — keep body color
+    case $_bear_eye_color in
+        0|1|2|3|4|5|6|7) echo ""    ;;  # 40% no tint
+        8|9|10)           echo "130" ;;  # 15% dark brown
+        11|12)            echo "75"  ;;  # 10% blue
+        13)               echo "71"  ;;  # 5%  green
+        14)               echo "136" ;;  # 5%  hazel
+        15)               echo "102" ;;  # 5%  grey
+        16)               echo "208" ;;  # 5%  amber
+        17)               echo "196" ;;  # 5%  red
+        18)               echo "135" ;;  # 5%  violet
+        19)               echo "220" ;;  # 5%  gold
+        *)                echo ""    ;;
     esac
 }
 
@@ -144,42 +166,6 @@ _bear_ear_accent() {
     esac
 }
 
-# Eye color — most common are natural, rare ones are vivid/unusual
-# 0-7: no tint (match body, 40%), 8-10: brown (15%), 11-12: blue (10%)
-# 13: green (5%), 14: hazel (5%), 15: grey (5%), 16: amber (5%)
-# 17: red (5%), 18: violet (5%), 19: gold (5%)
-_bear_eye_zsh_color() {
-    case $_bear_eye_color in
-        0|1|2|3|4|5|6|7) echo ""    ;;  # no tint — match body (40%)
-        8|9|10)           echo "130" ;;  # brown eyes (15%)
-        11|12)            echo "75"  ;;  # blue eyes (10%)
-        13)               echo "71"  ;;  # green eyes (5%)
-        14)               echo "136" ;;  # hazel (5%)
-        15)               echo "102" ;;  # grey (5%)
-        16)               echo "208" ;;  # amber (5%)
-        17)               echo "196" ;;  # red (5%)
-        18)               echo "135" ;;  # violet (5%)
-        19)               echo "220" ;;  # gold (5%)
-        *)                echo ""    ;;
-    esac
-}
-
-_bear_eye_bash_color() {
-    case $_bear_eye_color in
-        0|1|2|3|4|5|6|7) echo ""    ;;
-        8|9|10)           echo "130" ;;
-        11|12)            echo "75"  ;;
-        13)               echo "71"  ;;
-        14)               echo "136" ;;
-        15)               echo "102" ;;
-        16)               echo "208" ;;
-        17)               echo "196" ;;
-        18)               echo "135" ;;
-        19)               echo "220" ;;
-        *)                echo ""    ;;
-    esac
-}
-
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
@@ -189,21 +175,24 @@ if [ -n "$ZSH_VERSION" ]; then
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
-        local eyec=$(_bear_eye_zsh_color)
+        local eyec=$(_bear_get_eye_char)
         local colored_face
 
-        # Build colored face: ears, eyes, body all potentially different
-        # Bear structure: ʕ [eye] ᴥ [eye] ʔ  (zsh indices are 1-based)
-        local e_open="ʕ" e_close="ʔ"
-        local eye="${face[2]}"      # char between ʕ and ᴥ
-        local nose="ᴥ"
-        local mid="${face[3,-2]}"   # [eye]ᴥ[eye] portion without ears
+        # Bear structure: ʕ EYE ᴥ EYE ʔ
+        # Extract the eye character from between ʕ and ᴥ
+        # Use parameter expansion — zsh arrays are 1-indexed
+        # Split face into: open(ʕ) eye(1char) nose(ᴥ) eye(1char) close(ʔ)
+        local f=("${(s::)face}")   # split into individual chars
+        local e_open="${f[1]}"
+        local eye="${f[2]}"
+        local nose="${f[3]}"
+        local e_close="${f[5]}"
 
         if [ -n "$eyec" ]; then
-            # Colored eyes: ear | eye(eyec) | ᴥ | eye(eyec) | ear
+            # ear color | open | eye-color | eye | body-color | nose | eye-color | eye | ear-color | close
             colored_face="%F{${ear}}${e_open}%F{${eyec}}${eye}%F{${body}}${nose}%F{${eyec}}${eye}%F{${ear}}${e_close}%f"
         elif [ "$ear" != "$body" ]; then
-            colored_face="%F{${ear}}${e_open}%F{${body}}${mid}%F{${ear}}${e_close}%f"
+            colored_face="%F{${ear}}${e_open}%F{${body}}${eye}${nose}${eye}%F{${ear}}${e_close}%f"
         else
             colored_face="%F{${body}}${face}%f"
         fi
@@ -234,18 +223,22 @@ else
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
-        local eyec=$(_bear_eye_bash_color)
+        local eyec=$(_bear_get_eye_char)
         local r="\[\e[0m\]"
         local gc_code="\[\e[38;5;${gc}m\]"
         local colored_face
 
-        local eye="${face:1:1}"     # char after ʕ
-        local nose="ᴥ"
-        local mid="${face:1:${#face}-2}"
+        # In bash, extract eye char as second byte sequence
+        # Bear is always: ʕ EYE ᴥ EYE ʔ  (5 unicode chars)
+        # Use cut on printf output to get individual chars
+        local eye nose
+        eye=$(printf '%s' "$face" | cut -c2)
+        nose="ᴥ"
 
         if [ -n "$eyec" ]; then
             colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${eyec}m\]${eye}\[\e[38;5;${body}m\]${nose}\[\e[38;5;${eyec}m\]${eye}\[\e[38;5;${ear}m\]ʔ${r}"
         elif [ "$ear" != "$body" ]; then
+            local mid="${face:1:${#face}-2}"
             colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${body}m\]${mid}\[\e[38;5;${ear}m\]ʔ${r}"
         else
             colored_face="\[\e[38;5;${body}m\]${face}${r}"
