@@ -33,7 +33,7 @@ _pick_bear() {
             # Face roll — 50% chance of changing
             local froll=$(( RANDOM % 6 + 1 ))
             if (( froll % 2 == 1 )); then
-                _bear_state=$(( RANDOM % 6 ))
+                _bear_state=$(( RANDOM % _BEAR_POOL_SIZE ))
             fi
 
             # Color roll — always picks new shade independently
@@ -52,15 +52,33 @@ _pick_bear() {
 
 _pick_bear_interval
 
+_BEAR_POOL_SIZE=20
+
 _bear_get_face() {
     case $_bear_state in
-        0) echo "ʕ•ᴥ•ʔ" ;;   # classic
-        1) echo "ʕ◉ᴥ◉ʔ" ;;   # wide-eyed
-        2) echo "ʕ-ᴥ-ʔ"  ;;   # sleepy
-        3) echo "ʕ°ᴥ°ʔ"  ;;   # chill
-        4) echo "ʕ⊙ᴥ⊙ʔ" ;;   # spooked
-        5) echo "ʕ≧ᴥ≦ʔ"  ;;   # excited
-        *) echo "ʕ•ᴥ•ʔ"  ;;
+        # Classic weighted (appear more often via multiple slots)
+        0)  echo "ʕ•ᴥ•ʔ"  ;;   # classic
+        1)  echo "ʕ•ᴥ•ʔ"  ;;   # classic (double weight)
+        2)  echo "ʕ·ᴥ·ʔ"  ;;   # subtle/normal
+        3)  echo "ʕ·ᴥ·ʔ"  ;;   # subtle/normal (double weight)
+        4)  echo "ʕ°ᴥ°ʔ"  ;;   # chill
+        5)  echo "ʕ°ᴥ°ʔ"  ;;   # chill (double weight)
+        6)  echo "ʕ-ᴥ-ʔ"  ;;   # sleepy
+        7)  echo "ʕ-ᴥ-ʔ"  ;;   # sleepy (double weight)
+        # Less common variants
+        8)  echo "ʕ◉ᴥ◉ʔ"  ;;   # wide-eyed
+        9)  echo "ʕ⊙ᴥ⊙ʔ"  ;;   # spooked
+        10) echo "ʕ≧ᴥ≦ʔ"  ;;   # excited
+        11) echo "ʕ^ᴥ^ʔ"  ;;   # happy
+        12) echo "ʕ￫ᴥ￩ʔ"  ;;   # cross-eyed
+        13) echo "ʕ˘ᴥ˘ʔ"  ;;   # content
+        14) echo "ʕ¬ᴥ¬ʔ"  ;;   # smug
+        15) echo "ʕ×ᴥ×ʔ"  ;;   # grumpy (not the error bear, just grumpy)
+        16) echo "ʕ✿ᴥ✿ʔ"  ;;   # floral
+        17) echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey
+        18) echo "ʕ☆ᴥ☆ʔ"  ;;   # starry
+        19) echo "ʕ≖ᴥ≖ʔ"  ;;   # suspicious
+        *)  echo "ʕ•ᴥ•ʔ"  ;;
     esac
 }
 
