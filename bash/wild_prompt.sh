@@ -1,9 +1,7 @@
 # === wild_prompt.sh ===
 # Rotating bears, cats, and ASCII faces in color
-# Face always flanks the location string:
-#   - On lxplus: location = node name (e.g. lxplus813)
-#   - On mac:    location = current directory (e.g. src)
-# 75% face on RIGHT of location, 25% face on LEFT
+# Works on both bash and zsh
+# Face flanks current directory, flips left 25% of the time
 # Change interval is random: linear up to 7, exponential decay tail
 
 _wild_state=0
@@ -16,16 +14,11 @@ _WILD_POOL_SIZE=35
 
 _pick_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
-    if   (( roll <= 60 )); then
-        _wild_interval=$(( RANDOM % 5 + 3 ))      # 3–7   (60%)
-    elif (( roll <= 80 )); then
-        _wild_interval=$(( RANDOM % 3 + 8 ))      # 8–10  (20%)
-    elif (( roll <= 93 )); then
-        _wild_interval=$(( RANDOM % 5 + 11 ))     # 11–15 (13%)
-    elif (( roll <= 98 )); then
-        _wild_interval=$(( RANDOM % 10 + 16 ))    # 16–25 (5%)
-    else
-        _wild_interval=$(( RANDOM % 15 + 26 ))    # 26–40 (2%)
+    if   (( roll <= 60 )); then _wild_interval=$(( RANDOM % 5 + 3  ))
+    elif (( roll <= 80 )); then _wild_interval=$(( RANDOM % 3 + 8  ))
+    elif (( roll <= 93 )); then _wild_interval=$(( RANDOM % 5 + 11 ))
+    elif (( roll <= 98 )); then _wild_interval=$(( RANDOM % 10 + 16))
+    else                        _wild_interval=$(( RANDOM % 15 + 26))
     fi
 }
 
@@ -40,92 +33,109 @@ _pick_wild() {
                 _wild_state=$(( RANDOM % _WILD_POOL_SIZE ))
             fi
             local pos=$(( RANDOM % 4 ))
-            if (( pos == 0 )); then
-                _wild_face_left=1
-            else
-                _wild_face_left=0
-            fi
+            _wild_face_left=$(( pos == 0 ? 1 : 0 ))
             _pick_interval
         fi
     fi
 }
 
 _pick_interval
-PROMPT_COMMAND='_pick_wild'
 
-PS1='$(
-    brown="\[\e[38;5;130m\]"
-    tan="\[\e[38;5;180m\]"
-    cyan="\[\e[1;36m\]"
-    magenta="\[\e[1;35m\]"
-    yellow="\[\e[1;33m\]"
-    green="\[\e[1;32m\]"
-    pink="\[\e[38;5;213m\]"
-    orange="\[\e[38;5;208m\]"
-    lavender="\[\e[38;5;183m\]"
-    gold="\[\e[38;5;220m\]"
-    mint="\[\e[38;5;121m\]"
-    coral="\[\e[38;5;209m\]"
-    sky="\[\e[38;5;117m\]"
-    dkgreen="\[\e[38;5;28m\]"
-    reset="\[\e[0m\]"
+# Returns the face string with color — shared by bash and zsh paths
+_wild_get_face() {
+    local brown="\e[38;5;130m"   tan="\e[38;5;180m"
+    local cyan="\e[1;36m"        magenta="\e[1;35m"
+    local yellow="\e[1;33m"      green="\e[1;32m"
+    local pink="\e[38;5;213m"    orange="\e[38;5;208m"
+    local lavender="\e[38;5;183m" gold="\e[38;5;220m"
+    local mint="\e[38;5;121m"    coral="\e[38;5;209m"
+    local sky="\e[38;5;117m"     reset="\e[0m"
 
+    local face
     case $_wild_state in
-        # --- Bears ---
-        0)  face="${brown}ʕ•ᴥ•ʔ"                                      ;;
-        1)  face="${cyan}ʕ◉ᴥ◉ʔ"                                       ;;
-        2)  face="${lavender}ʕ-ᴥ-ʔ"                                    ;;
-        3)  face="${mint}ʕ°ᴥ°ʔ"                                        ;;
-        4)  face="${orange}ʕ⊙ᴥ⊙ʔ"                                     ;;
-        5)  face="${gold}ʕ≧ᴥ≦ʔ"                                        ;;
-        6)  face="${pink}ʕ￫ᴥ￩ʔ"                                        ;;
-        7)  face="${tan}ʕ·ᴥ·ʔ"                                         ;;
-        8)  face="${coral}ʕ^ᴥ^ʔ"                                       ;;
-        # --- Cats ---
-        9)  face="${magenta}=(${yellow}^.^${magenta})="                 ;;
-        10) face="${cyan}=(${pink}^ω^${cyan})="                         ;;
-        11) face="${green}=(^-^)="                                       ;;
-        12) face="${lavender}=(=${pink}^.^${lavender}=)"                ;;
-        13) face="${orange}=(^o^)="                                      ;;
-        14) face="${gold}=(${cyan}^_^${gold})="                         ;;
-        15) face="${coral}=(^•ω•^)"                                      ;;
-        # --- ASCII faces ---
-        16) face="${green}(•‿•)"                                         ;;
-        17) face="${brown}(ᵔᴥᵔ)"                                        ;;
-        18) face="${magenta}(¬‿¬)"                                       ;;
-        19) face="${cyan}(◕‿◕)"                                          ;;
-        20) face="${gold}(≧▽≦)"                                          ;;
-        21) face="${lavender}(￣▽￣)"                                     ;;
-        22) face="${pink}(^▽^)"                                          ;;
-        23) face="${orange}(ᵒ̷ᴥᵒ̷)"                                      ;;
-        24) face="${mint}(•ᴗ•)"                                          ;;
-        25) face="${gold}(☆${cyan}▽${gold}☆)"                           ;;
-        26) face="${sky}(⌒‿⌒)"                                          ;;
-        27) face="${pink}(｡${magenta}◕‿◕${pink}｡)"                     ;;
-        28) face="${green}(✿${yellow}◠‿◠${green})"                      ;;
-        29) face="${cyan}(^ω^)"                                          ;;
-        30) face="${coral}(o^▽^o)"                                       ;;
-        31) face="${yellow}(ﾉ${orange}◕ヮ◕${yellow})ﾉ"                  ;;
-        32) face="${mint}( ͡°${sky} ͜ʖ${mint} ͡°)"                      ;;
-        33) face="${gold}(ง${orange}ツ${gold})ว"                         ;;
-        34) face="${lavender}(ʘ‿ʘ)"                                      ;;
-        *)  face="${brown}ʕ•ᴥ•ʔ"                                        ;;
+        0)  face="${brown}ʕ•ᴥ•ʔ${reset}"                                  ;;
+        1)  face="${cyan}ʕ◉ᴥ◉ʔ${reset}"                                   ;;
+        2)  face="${lavender}ʕ-ᴥ-ʔ${reset}"                               ;;
+        3)  face="${mint}ʕ°ᴥ°ʔ${reset}"                                   ;;
+        4)  face="${orange}ʕ⊙ᴥ⊙ʔ${reset}"                                ;;
+        5)  face="${gold}ʕ≧ᴥ≦ʔ${reset}"                                   ;;
+        6)  face="${pink}ʕ￫ᴥ￩ʔ${reset}"                                   ;;
+        7)  face="${tan}ʕ·ᴥ·ʔ${reset}"                                    ;;
+        8)  face="${coral}ʕ^ᴥ^ʔ${reset}"                                  ;;
+        9)  face="${magenta}=(${yellow}^.^${magenta})=${reset}"            ;;
+        10) face="${cyan}=(${pink}^ω^${cyan})=${reset}"                    ;;
+        11) face="${green}=(^-^)=${reset}"                                  ;;
+        12) face="${lavender}=(=${pink}^.^${lavender}=)${reset}"           ;;
+        13) face="${orange}=(^o^)=${reset}"                                 ;;
+        14) face="${gold}=(${cyan}^_^${gold})=${reset}"                    ;;
+        15) face="${coral}=(^•ω•^)${reset}"                                ;;
+        16) face="${green}(•‿•)${reset}"                                    ;;
+        17) face="${brown}(ᵔᴥᵔ)${reset}"                                   ;;
+        18) face="${magenta}(¬‿¬)${reset}"                                  ;;
+        19) face="${cyan}(◕‿◕)${reset}"                                     ;;
+        20) face="${gold}(≧▽≦)${reset}"                                     ;;
+        21) face="${lavender}(￣▽￣)${reset}"                               ;;
+        22) face="${pink}(^▽^)${reset}"                                     ;;
+        23) face="${orange}(ᵒ̷ᴥᵒ̷)${reset}"                                ;;
+        24) face="${mint}(•ᴗ•)${reset}"                                     ;;
+        25) face="${gold}(☆${cyan}▽${gold}☆)${reset}"                      ;;
+        26) face="${sky}(⌒‿⌒)${reset}"                                     ;;
+        27) face="${pink}(｡${magenta}◕‿◕${pink}｡)${reset}"                ;;
+        28) face="${green}(✿${yellow}◠‿◠${green})${reset}"                 ;;
+        29) face="${cyan}(^ω^)${reset}"                                     ;;
+        30) face="${coral}(o^▽^o)${reset}"                                  ;;
+        31) face="${yellow}(ﾉ${orange}◕ヮ◕${yellow})ﾉ${reset}"             ;;
+        32) face="${mint}( ͡°${sky} ͜ʖ${mint} ͡°)${reset}"                ;;
+        33) face="${gold}(ง${orange}ツ${gold})ว${reset}"                    ;;
+        34) face="${lavender}(ʘ‿ʘ)${reset}"                                ;;
+        *)  face="${brown}ʕ•ᴥ•ʔ${reset}"                                   ;;
     esac
+    printf "%s" "$face"
+}
 
-    # Location: always current directory
-    location="${dkgreen}\W${reset}"
+# ── bash path ──────────────────────────────────────────────────────────────
+if [ -z "$ZSH_VERSION" ]; then
+    PROMPT_COMMAND='_pick_wild'
 
-    # Success vs failure
-    if [ $_wild_exit -eq 0 ]; then
-        # Face left (25%) or right (75%)
-        if [ $_wild_face_left -eq 1 ]; then
-            echo "${face}${reset} ${location}"
+    _wild_prompt_bash() {
+        local dkgreen="\e[38;5;28m" reset="\e[0m" red="\e[1;31m"
+        local face loc
+        if [ $_wild_exit -eq 0 ]; then
+            face="$(_wild_get_face)"
+            loc="\[${dkgreen}\]\W\[${reset}\]"
+            if [ $_wild_face_left -eq 1 ]; then
+                printf "\[%s\] \[%s\]" "$face" "$loc"
+            else
+                printf "%s %s" "$loc" "\[${face}\]"
+            fi
         else
-            echo "${location} ${face}${reset}"
+            printf "\[${red}\](×_×)\[${reset}\]"
         fi
-    else
-        # Sad face alone — no location
-        echo "\[\e[1;31m\](×_×)${reset}"
-    fi
-) $ '
+    }
+
+    PS1='$(_wild_prompt_bash) $ '
+
+# ── zsh path ───────────────────────────────────────────────────────────────
+else
+    setopt PROMPT_SUBST
+    precmd() { _pick_wild; }
+
+    _wild_prompt_zsh() {
+        local dkgreen="%F{28}" reset="%f" red="%F{red}"
+        local face loc
+        if [ $_wild_exit -eq 0 ]; then
+            face="$(_wild_get_face)"
+            loc="${dkgreen}%1~${reset}"
+            if [ $_wild_face_left -eq 1 ]; then
+                printf "%s %s" "$face" "$loc"
+            else
+                printf "%s %s" "$loc" "$face"
+            fi
+        else
+            printf "%s(×_×)%s" "$red" "$reset"
+        fi
+    }
+
+    PS1='$(_wild_prompt_zsh) $ '
+fi
 # === end wild prompt ===

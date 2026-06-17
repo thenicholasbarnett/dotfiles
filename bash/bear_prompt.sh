@@ -1,38 +1,67 @@
-# === Reactive random bear prompt ===
+# === bear_prompt.sh ===
+# Works on both bash and zsh
+
 _bear_state=0
 _cmd_count=0
 _last_exit=0
 
 _pick_bear() {
-    _last_exit=$?                                # capture exit code FIRST
-    if (( _last_exit == 0 )); then              # only count successful commands
+    _last_exit=$?
+    if (( _last_exit == 0 )); then
         _cmd_count=$(( _cmd_count + 1 ))
         if (( _cmd_count % 10 == 0 )); then
             local roll=$(( RANDOM % 6 + 1 ))
             if (( roll % 2 == 1 )); then
-                _bear_state=$(( RANDOM % 5 + 1 ))  # pick one of 5 alternates
+                _bear_state=$(( RANDOM % 5 + 1 ))
             else
-                _bear_state=0                        # return to classic
+                _bear_state=0
             fi
         fi
     fi
 }
 
-PROMPT_COMMAND='_pick_bear'
-
-PS1='$(
+_bear_face() {
     case $_bear_state in
-        0) face="ʕ•ᴥ•ʔ"  ;;   # classic   (default)
-        1) face="ʕ◉ᴥ◉ʔ"  ;;   # wide-eyed
-        2) face="ʕ-ᴥ-ʔ"  ;;   # sleepy
-        3) face="ʕ°ᴥ°ʔ"  ;;   # chill
-        4) face="ʕ⊙ᴥ⊙ʔ"  ;;   # spooked
-        5) face="ʕ≧ᴥ≦ʔ"  ;;   # excited
+        0) face="ʕ•ᴥ•ʔ"  ;;
+        1) face="ʕ◉ᴥ◉ʔ"  ;;
+        2) face="ʕ-ᴥ-ʔ"  ;;
+        3) face="ʕ°ᴥ°ʔ"  ;;
+        4) face="ʕ⊙ᴥ⊙ʔ"  ;;
+        5) face="ʕ≧ᴥ≦ʔ"  ;;
     esac
+
+    local brown="\e[38;5;130m"
+    local dkgreen="\e[38;5;28m"
+    local reset="\e[0m"
+
     if [ $_last_exit -eq 0 ]; then
-        echo "\[\e[38;5;28m\]\W\[\e[0m\] \[\e[38;5;130m\]${face}\[\e[0m\]"
+        printf "\[${dkgreen}\]\W\[${reset}\] \[${brown}\]${face}\[${reset}\]"
     else
-        echo "\[\e[38;5;130m\]ʕ×ᴥ×ʔ\[\e[0m\]"
+        printf "\[${brown}\]ʕ×ᴥ×ʔ\[${reset}\]"
     fi
-) $ '
+}
+
+if [ -n "$ZSH_VERSION" ]; then
+    setopt PROMPT_SUBST
+    precmd() { _pick_bear; }
+    _bear_face_zsh() {
+        case $_bear_state in
+            0) face="ʕ•ᴥ•ʔ"  ;;
+            1) face="ʕ◉ᴥ◉ʔ"  ;;
+            2) face="ʕ-ᴥ-ʔ"  ;;
+            3) face="ʕ°ᴥ°ʔ"  ;;
+            4) face="ʕ⊙ᴥ⊙ʔ"  ;;
+            5) face="ʕ≧ᴥ≦ʔ"  ;;
+        esac
+        if [ $_last_exit -eq 0 ]; then
+            printf "%%F{28}%s%%f %%F{130}%s%%f" "%1~" "$face"
+        else
+            printf "%%F{130}ʕ×ᴥ×ʔ%%f"
+        fi
+    }
+    PS1='$(_bear_face_zsh) $ '
+else
+    PROMPT_COMMAND='_pick_bear'
+    PS1='$(_bear_face) $ '
+fi
 # === end bear prompt ===
