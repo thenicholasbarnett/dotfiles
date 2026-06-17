@@ -1,13 +1,14 @@
 # === bear_prompt.sh ===
 # Works on both bash and zsh
-# Position: 0=right (preferred), 1=left, 2=middle (rare ~2%)
-# Within switching: always prefers moving toward right
+# Position: sticky with right preference, 2% flat chance of middle
+# Middle split: Gaussian about center of directory name
 
 _bear_state=0
 _bear_color=0
 _bear_ear_color=0
 _bear_green=3
 _bear_pos=0         # 0=right, 1=left, 2=middle
+_bear_split=0       # character index for middle split (Gaussian about center)
 _bear_count=0
 _bear_exit=0
 _bear_interval=5
@@ -41,21 +42,41 @@ _drift_green() {
     (( _bear_green > _BEAR_GREEN_MAX )) && _bear_green=$_BEAR_GREEN_MAX
 }
 
+# Gaussian split: average 4 uniform rolls over dir length → bell curve about center
+# Returns index in [1, len-1] so face is never at very start or end
+_gaussian_split() {
+    local len=$1
+    if (( len <= 2 )); then
+        _bear_split=1
+        return
+    fi
+    # Sum 4 rolls of [0, len], divide by 4 → approximately Normal(len/2, sigma~len/4)
+    local s=$(( (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) ))
+    local idx=$(( s / 4 ))
+    # Clamp to [1, len-1]
+    (( idx < 1 )) && idx=1
+    (( idx > len-1 )) && idx=$(( len - 1 ))
+    _bear_split=$idx
+}
+
 _pick_bear_pos() {
-    # Roll 1-100:
-    #   1-2   → middle (2%)
-    #   3-75  → right  (73%) — stronger pull when currently left/middle
-    #   76-100→ left   (25%) — only if not already right
     local roll=$(( RANDOM % 100 + 1 ))
-    if   (( roll <= 2  )); then
-        _bear_pos=2                              # middle (rare)
-    elif (( roll <= 75 )); then
-        _bear_pos=0                              # right (preferred)
+    if (( roll <= 2 )); then
+        _bear_pos=2    # middle — always flat 2%
+    elif (( _bear_pos == 0 )); then
+        # currently right: 65% stay right, 33% go left
+        if (( roll <= 67 )); then _bear_pos=0
+        else                      _bear_pos=1
+        fi
+    elif (( _bear_pos == 1 )); then
+        # currently left: 75% go right, 23% stay left  (roll 3-100 here)
+        if (( roll <= 77 )); then _bear_pos=0
+        else                      _bear_pos=1
+        fi
     else
-        if (( _bear_pos == 0 )); then
-            _bear_pos=0                          # stay right if already there
-        else
-            _bear_pos=1                          # left only if coming from left/middle
+        # currently middle: 75% go right, 23% go left
+        if (( roll <= 77 )); then _bear_pos=0
+        else                      _bear_pos=1
         fi
     fi
 }
@@ -156,13 +177,17 @@ if [ -n "$ZSH_VERSION" ]; then
         fi
 
         if [ $_bear_exit -eq 0 ]; then
-            local dir="${(%):-%1~}"   # current dir name
-            local half1="${dir[1,(( ${#dir} / 2 ))]}"
-            local half2="${dir[(( ${#dir} / 2 + 1 )),-1]}"
+            local dir="${(%):-%1~}"
+            local len=${#dir}
             case $_bear_pos in
-                0) PS1="%F{${gc}}%1~%f ${colored_face} $ "              ;;  # right
-                1) PS1="${colored_face} %F{${gc}}%1~%f $ "              ;;  # left
-                2) PS1="%F{${gc}}${half1}%f${colored_face}%F{${gc}}${half2}%f $ " ;;  # middle
+                0) PS1="%F{${gc}}${dir}%f ${colored_face} $ "              ;;
+                1) PS1="${colored_face} %F{${gc}}${dir}%f $ "              ;;
+                2)
+                    _gaussian_split $len
+                    local h1="${dir[1,${_bear_split}]}"
+                    local h2="${dir[(( _bear_split + 1 )),-1]}"
+                    PS1="%F{${gc}}${h1}%f ${colored_face} %F{${gc}}${h2}%f $ "
+                    ;;
             esac
         else
             PS1="%F{${body}}ʕ×ᴥ×ʔ%f $ "
@@ -179,6 +204,7 @@ else
         local gc=$(_bear_green_color)
         local r="\[\e[0m\]"
         local colored_face
+        local gc_code="\[\e[38;5;${gc}m\]"
 
         if [ "$ear" = "$body" ]; then
             colored_face="\[\e[38;5;${body}m\]${face}${r}"
@@ -190,13 +216,16 @@ else
         if [ $_bear_exit -eq 0 ]; then
             local dir="${PWD##*/}"
             [ -z "$dir" ] && dir="/"
-            local half1="${dir:0:(( ${#dir} / 2 ))}"
-            local half2="${dir:(( ${#dir} / 2 ))}"
-            local gc_code="\[\e[38;5;${gc}m\]"
+            local len=${#dir}
             case $_bear_pos in
-                0) printf "%s\\W%s %s"    "$gc_code" "$r" "$colored_face" ;;
-                1) printf "%s %s\\W%s"    "$colored_face" "$gc_code" "$r" ;;
-                2) printf "%s%s%s%s%s%s%s" "$gc_code" "$half1" "$r" "$colored_face" "$gc_code" "$half2" "$r" ;;
+                0) printf "%s%s%s %s" "$gc_code" "$dir" "$r" "$colored_face"  ;;
+                1) printf "%s %s%s%s" "$colored_face" "$gc_code" "$dir" "$r"  ;;
+                2)
+                    _gaussian_split $len
+                    local h1="${dir:0:${_bear_split}}"
+                    local h2="${dir:${_bear_split}}"
+                    printf "%s%s%s %s %s%s%s" "$gc_code" "$h1" "$r" "$colored_face" "$gc_code" "$h2" "$r"
+                    ;;
             esac
         else
             printf "\[\e[38;5;${body}m\]ʕ×ᴥ×ʔ${r}"

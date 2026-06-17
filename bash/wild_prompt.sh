@@ -7,7 +7,8 @@
 
 _wild_state=0
 _wild_color=0
-_wild_pos=0         # 0=right (preferred), 1=left, 2=middle (rare ~2%)
+_wild_pos=0         # 0=right, 1=left, 2=middle (rare ~2%)
+_wild_split=0       # Gaussian split index for middle position
 _wild_dir_hue=0     # position on the directory color wheel (0-11)
 _wild_count=0
 _wild_exit=0
@@ -39,13 +40,24 @@ _pick_wild() {
                 _wild_state=$(( RANDOM % _WILD_POOL_SIZE ))
             fi
             _wild_color=$(( RANDOM % _WILD_COLOR_POOL ))
-            # Position: 2% middle, 73% right (preferred), 25% left (only if not already right)
+            # Position: sticky with right preference, flat 2% middle
             local proll=$(( RANDOM % 100 + 1 ))
-            if   (( proll <= 2  )); then _wild_pos=2
-            elif (( proll <= 75 )); then _wild_pos=0
+            if (( proll <= 2 )); then
+                _wild_pos=2
+            elif (( _wild_pos == 0 )); then
+                # currently right: 65% stay right, 33% go left
+                if (( proll <= 67 )); then _wild_pos=0
+                else                       _wild_pos=1
+                fi
+            elif (( _wild_pos == 1 )); then
+                # currently left: 75% go right, 23% stay left
+                if (( proll <= 77 )); then _wild_pos=0
+                else                       _wild_pos=1
+                fi
             else
-                if (( _wild_pos == 0 )); then _wild_pos=0
-                else                          _wild_pos=1
+                # currently middle: 75% go right, 23% go left
+                if (( proll <= 77 )); then _wild_pos=0
+                else                       _wild_pos=1
                 fi
             fi
             # Step dir hue forward 1 or 2 stops around the wheel
@@ -140,6 +152,17 @@ _wild_dir_color() {
     esac
 }
 
+# Gaussian split point — average of 4 uniform rolls → bell curve about center
+_wild_gaussian_split() {
+    local len=$1
+    if (( len <= 2 )); then _wild_split=1; return; fi
+    local s=$(( (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) ))
+    local idx=$(( s / 4 ))
+    (( idx < 1 )) && idx=1
+    (( idx > len-1 )) && idx=$(( len - 1 ))
+    _wild_split=$idx
+}
+
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
@@ -184,12 +207,16 @@ if [ -n "$ZSH_VERSION" ]; then
         esac
 
         local dir="${(%):-%1~}"
-        local half1="${dir[1,(( ${#dir} / 2 ))]}"
-        local half2="${dir[(( ${#dir} / 2 + 1 )),-1]}"
+        local len=${#dir}
         case $_wild_pos in
-            0) PS1="${loc} ${colored_face} $ "                                          ;;  # right
-            1) PS1="${colored_face} ${loc} $ "                                          ;;  # left
-            2) PS1="%F{${dc}}${half1}%f${colored_face}%F{${dc}}${half2}%f $ "         ;;  # middle
+            0) PS1="${loc} ${colored_face} $ "                                                          ;;
+            1) PS1="${colored_face} ${loc} $ "                                                          ;;
+            2)
+                _wild_gaussian_split $len
+                local h1="${dir[1,${_wild_split}]}"
+                local h2="${dir[(( _wild_split + 1 )),-1]}"
+                PS1="%F{${dc}}${h1}%f ${colored_face} %F{${dc}}${h2}%f $ "
+                ;;
         esac
     }
 
@@ -236,13 +263,17 @@ else
 
         local dir="${PWD##*/}"
         [ -z "$dir" ] && dir="/"
-        local half1="${dir:0:(( ${#dir} / 2 ))}"
-        local half2="${dir:(( ${#dir} / 2 ))}"
+        local len=${#dir}
         local dc_code="\[\e[38;5;${dc}m\]"
         case $_wild_pos in
-            0) printf "%s %s"           "$loc" "$colored_face"                                    ;;  # right
-            1) printf "%s %s"           "$colored_face" "$loc"                                    ;;  # left
-            2) printf "%s%s%s%s%s%s%s" "$dc_code" "$half1" "$r" "$colored_face" "$dc_code" "$half2" "$r" ;;  # middle
+            0) printf "%s %s"           "$loc" "$colored_face"  ;;
+            1) printf "%s %s"           "$colored_face" "$loc"  ;;
+            2)
+                _wild_gaussian_split $len
+                local h1="${dir:0:${_wild_split}}"
+                local h2="${dir:${_wild_split}}"
+                printf "%s%s%s %s %s%s%s" "$dc_code" "$h1" "$r" "$colored_face" "$dc_code" "$h2" "$r"
+                ;;
         esac
     }
 
