@@ -1,13 +1,24 @@
 # === aliases_mac.sh ===
 # Aliases and functions for macOS
 
-# SSH to lxplus
-# Usage: lxp 813  →  ssh nbarnett@lxplus813.cern.ch
-lxp() {
-    if [ -z "$1" ]; then
-        echo "Usage: lxp <node number>  e.g. lxp 813"
+# SSH to lxplus nodes — no space, number attached directly
+# Usage: lxp813    →  ssh nbarnett@lxplus813.cern.ch
+#        lxplus813 →  same thing
+command_not_found_handle() {
+    local cmd="$1"
+    local node=""
+
+    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]]; then
+        node="${BASH_REMATCH[1]}"
+    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then
+        node="${BASH_REMATCH[1]}"
+    fi
+
+    if [ -n "$node" ]; then
+        ssh nbarnett@lxplus${node}.cern.ch
     else
-        ssh nbarnett@lxplus$1.cern.ch
+        echo "bash: $cmd: command not found"
+        return 127
     fi
 }
 
