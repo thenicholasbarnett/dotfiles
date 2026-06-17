@@ -1,16 +1,13 @@
 # === bear_prompt.sh ===
 # Works on both bash and zsh
-# - Face rolls on exponential interval
-# - Body color: heavily brown-skewed, occasionally dark or polar
-# - Ear color: independent roll, usually matches body, occasionally darker
-# - Directory color: drifts through greens, neighboring shades much more likely
-# - Position: 75% stays same side, 25% flips
+# Position: 0=right (preferred), 1=left, 2=middle (rare ~2%)
+# Within switching: always prefers moving toward right
 
 _bear_state=0
 _bear_color=0
 _bear_ear_color=0
-_bear_green=3       # start in middle of green range (0-8)
-_bear_face_left=0
+_bear_green=3
+_bear_pos=0         # 0=right, 1=left, 2=middle
 _bear_count=0
 _bear_exit=0
 _bear_interval=5
@@ -18,7 +15,7 @@ _bear_interval=5
 _BEAR_POOL_SIZE=21
 _BEAR_COLOR_POOL=28
 _BEAR_EAR_POOL=10
-_BEAR_GREEN_MAX=8   # indices 0-8
+_BEAR_GREEN_MAX=8
 
 _pick_bear_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
@@ -30,7 +27,6 @@ _pick_bear_interval() {
     fi
 }
 
-# Green drift: 60% stay, 30% step ±1, 10% step ±2
 _drift_green() {
     local roll=$(( RANDOM % 100 + 1 ))
     local step=0
@@ -43,6 +39,25 @@ _drift_green() {
     _bear_green=$(( _bear_green + step ))
     (( _bear_green < 0 )) && _bear_green=0
     (( _bear_green > _BEAR_GREEN_MAX )) && _bear_green=$_BEAR_GREEN_MAX
+}
+
+_pick_bear_pos() {
+    # Roll 1-100:
+    #   1-2   → middle (2%)
+    #   3-75  → right  (73%) — stronger pull when currently left/middle
+    #   76-100→ left   (25%) — only if not already right
+    local roll=$(( RANDOM % 100 + 1 ))
+    if   (( roll <= 2  )); then
+        _bear_pos=2                              # middle (rare)
+    elif (( roll <= 75 )); then
+        _bear_pos=0                              # right (preferred)
+    else
+        if (( _bear_pos == 0 )); then
+            _bear_pos=0                          # stay right if already there
+        else
+            _bear_pos=1                          # left only if coming from left/middle
+        fi
+    fi
 }
 
 _pick_bear() {
@@ -58,10 +73,7 @@ _pick_bear() {
             _bear_color=$(( RANDOM % _BEAR_COLOR_POOL ))
             _bear_ear_color=$(( RANDOM % _BEAR_EAR_POOL ))
             _drift_green
-            local proll=$(( RANDOM % 4 ))
-            if (( proll == 0 )); then
-                _bear_face_left=$(( _bear_face_left == 0 ? 1 : 0 ))
-            fi
+            _pick_bear_pos
             _pick_bear_interval
         fi
     fi
@@ -85,19 +97,11 @@ _bear_get_face() {
     esac
 }
 
-# Green shades: 0=darkest → 8=lightest
-# Centered around mid-dark greens (indices 2-5) which is where we start
 _bear_green_color() {
     case $_bear_green in
-        0) echo "22"  ;;   # very dark forest green
-        1) echo "28"  ;;   # dark green
-        2) echo "29"  ;;   # medium dark green
-        3) echo "35"  ;;   # medium green ← default start
-        4) echo "36"  ;;   # medium teal-green
-        5) echo "71"  ;;   # muted mid green
-        6) echo "72"  ;;   # soft medium green
-        7) echo "107" ;;   # light olive green
-        8) echo "114" ;;   # light green
+        0) echo "22"  ;; 1) echo "28"  ;; 2) echo "29"  ;;
+        3) echo "35"  ;; 4) echo "36"  ;; 5) echo "71"  ;;
+        6) echo "72"  ;; 7) echo "107" ;; 8) echo "114" ;;
         *) echo "35"  ;;
     esac
 }
@@ -143,20 +147,23 @@ if [ -n "$ZSH_VERSION" ]; then
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
-        local loc="%F{${gc}}%1~%f"
         local colored_face
 
+        if [ "$ear" = "$body" ]; then
+            colored_face="%F{${body}}${face}%f"
+        else
+            colored_face="%F{${ear}}ʕ%F{${body}}${face[2,-2]}%F{${ear}}ʔ%f"
+        fi
+
         if [ $_bear_exit -eq 0 ]; then
-            if [ "$ear" = "$body" ]; then
-                colored_face="%F{${body}}${face}%f"
-            else
-                colored_face="%F{${ear}}ʕ%F{${body}}${face[2,-2]}%F{${ear}}ʔ%f"
-            fi
-            if [ $_bear_face_left -eq 1 ]; then
-                PS1="${colored_face} ${loc} $ "
-            else
-                PS1="${loc} ${colored_face} $ "
-            fi
+            local dir="${(%):-%1~}"   # current dir name
+            local half1="${dir[1,(( ${#dir} / 2 ))]}"
+            local half2="${dir[(( ${#dir} / 2 + 1 )),-1]}"
+            case $_bear_pos in
+                0) PS1="%F{${gc}}%1~%f ${colored_face} $ "              ;;  # right
+                1) PS1="${colored_face} %F{${gc}}%1~%f $ "              ;;  # left
+                2) PS1="%F{${gc}}${half1}%f${colored_face}%F{${gc}}${half2}%f $ " ;;  # middle
+            esac
         else
             PS1="%F{${body}}ʕ×ᴥ×ʔ%f $ "
         fi
@@ -171,7 +178,6 @@ else
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
         local r="\[\e[0m\]"
-        local loc="\[\e[38;5;${gc}m\]\W${r}"
         local colored_face
 
         if [ "$ear" = "$body" ]; then
@@ -182,11 +188,16 @@ else
         fi
 
         if [ $_bear_exit -eq 0 ]; then
-            if [ $_bear_face_left -eq 1 ]; then
-                printf "%s %s" "$colored_face" "$loc"
-            else
-                printf "%s %s" "$loc" "$colored_face"
-            fi
+            local dir="${PWD##*/}"
+            [ -z "$dir" ] && dir="/"
+            local half1="${dir:0:(( ${#dir} / 2 ))}"
+            local half2="${dir:(( ${#dir} / 2 ))}"
+            local gc_code="\[\e[38;5;${gc}m\]"
+            case $_bear_pos in
+                0) printf "%s\\W%s %s"    "$gc_code" "$r" "$colored_face" ;;
+                1) printf "%s %s\\W%s"    "$colored_face" "$gc_code" "$r" ;;
+                2) printf "%s%s%s%s%s%s%s" "$gc_code" "$half1" "$r" "$colored_face" "$gc_code" "$half2" "$r" ;;
+            esac
         else
             printf "\[\e[38;5;${body}m\]ʕ×ᴥ×ʔ${r}"
         fi

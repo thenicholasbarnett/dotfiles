@@ -7,7 +7,7 @@
 
 _wild_state=0
 _wild_color=0
-_wild_face_left=0
+_wild_pos=0         # 0=right (preferred), 1=left, 2=middle (rare ~2%)
 _wild_dir_hue=0     # position on the directory color wheel (0-11)
 _wild_count=0
 _wild_exit=0
@@ -39,7 +39,15 @@ _pick_wild() {
                 _wild_state=$(( RANDOM % _WILD_POOL_SIZE ))
             fi
             _wild_color=$(( RANDOM % _WILD_COLOR_POOL ))
-            _wild_face_left=$(( (RANDOM % 4) == 0 ? 1 : 0 ))
+            # Position: 2% middle, 73% right (preferred), 25% left (only if not already right)
+            local proll=$(( RANDOM % 100 + 1 ))
+            if   (( proll <= 2  )); then _wild_pos=2
+            elif (( proll <= 75 )); then _wild_pos=0
+            else
+                if (( _wild_pos == 0 )); then _wild_pos=0
+                else                          _wild_pos=1
+                fi
+            fi
             # Step dir hue forward 1 or 2 stops around the wheel
             local hstep=$(( RANDOM % 2 + 1 ))
             _wild_dir_hue=$(( (_wild_dir_hue + hstep) % (_WILD_HUE_MAX + 1) ))
@@ -175,11 +183,14 @@ if [ -n "$ZSH_VERSION" ]; then
             *)  colored_face="%F{172}${face}%f"                                                 ;;
         esac
 
-        if [ $_wild_face_left -eq 1 ]; then
-            PS1="${colored_face} ${loc} $ "
-        else
-            PS1="${loc} ${colored_face} $ "
-        fi
+        local dir="${(%):-%1~}"
+        local half1="${dir[1,(( ${#dir} / 2 ))]}"
+        local half2="${dir[(( ${#dir} / 2 + 1 )),-1]}"
+        case $_wild_pos in
+            0) PS1="${loc} ${colored_face} $ "                                          ;;  # right
+            1) PS1="${colored_face} ${loc} $ "                                          ;;  # left
+            2) PS1="%F{${dc}}${half1}%f${colored_face}%F{${dc}}${half2}%f $ "         ;;  # middle
+        esac
     }
 
 else
@@ -223,11 +234,16 @@ else
             *)  colored_face="\[\e[38;5;172m\]${face}${r}" ;;
         esac
 
-        if [ $_wild_face_left -eq 1 ]; then
-            printf "%s %s" "$colored_face" "$loc"
-        else
-            printf "%s %s" "$loc" "$colored_face"
-        fi
+        local dir="${PWD##*/}"
+        [ -z "$dir" ] && dir="/"
+        local half1="${dir:0:(( ${#dir} / 2 ))}"
+        local half2="${dir:(( ${#dir} / 2 ))}"
+        local dc_code="\[\e[38;5;${dc}m\]"
+        case $_wild_pos in
+            0) printf "%s %s"           "$loc" "$colored_face"                                    ;;  # right
+            1) printf "%s %s"           "$colored_face" "$loc"                                    ;;  # left
+            2) printf "%s%s%s%s%s%s%s" "$dc_code" "$half1" "$r" "$colored_face" "$dc_code" "$half2" "$r" ;;  # middle
+        esac
     }
 
     PS1='$(_wild_prompt_bash) $ '
