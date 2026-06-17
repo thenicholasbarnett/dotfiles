@@ -13,7 +13,7 @@ _wild_count=0
 _wild_exit=0
 _wild_interval=5
 
-_WILD_POOL_SIZE=35
+_WILD_POOL_SIZE=90
 _WILD_COLOR_POOL=20
 _WILD_HUE_MAX=11    # 12 stops around the wheel
 
@@ -52,24 +52,62 @@ _pick_interval
 
 _wild_get_face() {
     case $_wild_state in
-        0)  echo "ʕ•ᴥ•ʔ"     ;; 1)  echo "ʕ◉ᴥ◉ʔ"    ;;
-        2)  echo "ʕ-ᴥ-ʔ"     ;; 3)  echo "ʕ°ᴥ°ʔ"    ;;
-        4)  echo "ʕ⊙ᴥ⊙ʔ"    ;; 5)  echo "ʕ≧ᴥ≦ʔ"    ;;
-        6)  echo "ʕ￫ᴥ￩ʔ"    ;; 7)  echo "ʕ·ᴥ·ʔ"    ;;
-        8)  echo "ʕ^ᴥ^ʔ"     ;; 9)  echo "=(^.^)="   ;;
-        10) echo "=(^ω^)="    ;; 11) echo "=(^-^)="   ;;
-        12) echo "=(=^.^=)"   ;; 13) echo "=(^o^)="   ;;
-        14) echo "=(^_^)="    ;; 15) echo "=(^•ω•^)"  ;;
-        16) echo "(•‿•)"      ;; 17) echo "(ᵔᴥᵔ)"     ;;
-        18) echo "(¬‿¬)"      ;; 19) echo "(◕‿◕)"     ;;
-        20) echo "(≧▽≦)"      ;; 21) echo "(￣▽￣)"    ;;
-        22) echo "(^▽^)"      ;; 23) echo "(ᵒ̷ᴥᵒ̷)"    ;;
-        24) echo "(•ᴗ•)"      ;; 25) echo "(☆▽☆)"     ;;
-        26) echo "(⌒‿⌒)"     ;; 27) echo "(｡◕‿◕｡)"   ;;
-        28) echo "(✿◠‿◠)"    ;; 29) echo "(^ω^)"      ;;
-        30) echo "(o^▽^o)"    ;; 31) echo "(ﾉ◕ヮ◕)ﾉ"  ;;
-        32) echo "( ͡° ͜ʖ ͡°)" ;; 33) echo "(งツ)ว"    ;;
-        34) echo "(ʘ‿ʘ)"      ;; *)  echo "ʕ•ᴥ•ʔ"    ;;
+        # ── Bears (weighted classics get two slots) ──────────────────────
+        0)  echo "ʕ•ᴥ•ʔ"      ;; 1)  echo "ʕ•ᴥ•ʔ"     ;;  # classic x2
+        2)  echo "ʕ·ᴥ·ʔ"      ;; 3)  echo "ʕ°ᴥ°ʔ"     ;;  # subtle, chill
+        4)  echo "ʕ-ᴥ-ʔ"      ;; 5)  echo "ʕ♥ᴥ♥ʔ"     ;;  # sleepy, lovey
+        6)  echo "ʕ◉ᴥ◉ʔ"      ;; 7)  echo "ʕ⊙ᴥ⊙ʔ"     ;;  # wide, spooked
+        8)  echo "ʕ≧ᴥ≦ʔ"      ;; 9)  echo "ʕ^ᴥ^ʔ"     ;;  # excited, happy
+        10) echo "ʕ˘ᴥ˘ʔ"      ;; 11) echo "ʕ¬ᴥ¬ʔ"     ;;  # content, smug
+        12) echo "ʕ☆ᴥ☆ʔ"      ;; 13) echo "ʕ✿ᴥ✿ʔ"     ;;  # starry, floral
+        14) echo "ʕ≖ᴥ≖ʔ"      ;; 15) echo "ʕ￫ᴥ￩ʔ"     ;;  # suspicious, cross
+
+        # ── Cats (weighted classics) ──────────────────────────────────────
+        16) echo "=(^.^)="     ;; 17) echo "=(^.^)="    ;;  # classic x2
+        18) echo "=(^ω^)="     ;; 19) echo "=(^ω^)="    ;;  # happy x2
+        20) echo "=(^-^)="     ;; 21) echo "=(=^.^=)"   ;;  # content, fluffy
+        22) echo "=(^o^)="     ;; 23) echo "=(^_^)="    ;;  # surprised, smiling
+        24) echo "=(^•ω•^)"    ;; 25) echo "=(^ↄ^)="    ;;  # wide, smirk
+        26) echo "=(^◡^)="     ;; 27) echo "=(^∇^)="    ;;  # soft, gleeful
+        28) echo "=(≧ω≦)="     ;; 29) echo "=(^人^)="   ;;  # excited, blessed
+
+        # ── Normal happy faces (most weighted — double slots) ────────────
+        30) echo "(•‿•)"       ;; 31) echo "(•‿•)"      ;;  # x2
+        32) echo "(◕‿◕)"       ;; 33) echo "(◕‿◕)"      ;;  # x2
+        34) echo "(^▽^)"       ;; 35) echo "(^▽^)"      ;;  # x2
+        36) echo "(^ω^)"       ;; 37) echo "(^ω^)"      ;;  # x2
+        38) echo "(⌒‿⌒)"      ;; 39) echo "(⌒‿⌒)"     ;;  # x2
+        40) echo "(•ᴗ•)"       ;; 41) echo "(｡◕‿◕｡)"   ;;  # gentle, wholesome
+        42) echo "(✿◠‿◠)"     ;; 43) echo "(o^▽^o)"    ;;  # flowery, beaming
+        44) echo "(≧▽≦)"       ;; 45) echo "(￣▽￣)"     ;;  # overjoyed, satisfied
+        46) echo "(ᵔᴥᵔ)"       ;; 47) echo "(^◡^)"      ;;  # cute, soft smile
+        48) echo "(◠‿◠)"       ;; 49) echo "(˘▽˘)"      ;;  # calm, content
+        50) echo "(｡♥‿♥｡)"    ;; 51) echo "(≧◡≦)"      ;;  # heart eyes, squeezed
+        52) echo "(°▽°)"       ;; 53) echo "(´▽｀)"     ;;  # bright, natural
+
+        # ── Expressive / fun ─────────────────────────────────────────────
+        54) echo "(¬‿¬)"       ;; 55) echo "(ᵔᴥᵔ)"      ;;  # smug, cute
+        56) echo "(☆▽☆)"       ;; 57) echo "(ﾉ◕ヮ◕)ﾉ"   ;;  # starry, celebrating
+        58) echo "(งツ)ว"      ;; 59) echo "(ʘ‿ʘ)"      ;;  # flexing, owl
+        60) echo "( ͡° ͜ʖ ͡°)" ;; 61) echo "(¬‿¬)"      ;;  # lenny, smug
+        62) echo "(ᗒᗨᗕ)"      ;; 63) echo "(づ｡◕‿‿◕｡)づ" ;; # goofy, huggy
+        64) echo "(ノ◕‿◕)ノ"   ;; 65) echo "ヽ(^o^)ノ"    ;;  # raising hands
+        66) echo "(✧ω✧)"       ;; 67) echo "(★ω★)"      ;;  # sparkle eyes
+        68) echo "(｀∀´)"       ;; 69) echo "(◔_◔)"      ;;  # devious, side-eye
+        70) echo "(눈_눈)"      ;; 71) echo "(ಠ_ಠ)"      ;;  # side-eye, disapproval
+        72) echo "(>_<)"        ;; 73) echo "(T▽T)"       ;;  # stressed, laughcry
+        74) echo "(´；ω；｀)"   ;; 75) echo "(p_q)"       ;;  # sad, crying
+        76) echo "(o_O)"        ;; 77) echo "(°o°)"       ;;  # shocked, surprised
+        78) echo "(⊙_⊙)"       ;; 79) echo "(⊙ω⊙)"      ;;  # wide-eyed duo
+
+        # ── Silly / weird / rare ─────────────────────────────────────────
+        80) echo "(҂◡_◡)"      ;; 81) echo "ᕙ(⇀‸↼‶)ᕗ"  ;;  # villain, flexing
+        82) echo "(∩｀-´)⊃━☆ﾟ.*" ;; 83) echo "凸(¬‿¬)凸" ;;  # wizard, rude
+        84) echo "(ง •̀_•́)ง"   ;; 85) echo "┌(・。・)┘"   ;;  # fight me, dancing
+        86) echo "♪~(´ε｀ )"   ;; 87) echo "(￣▿￣)"     ;;  # singing, smirk
+        88) echo "（*＾-＾*）"  ;; 89) echo "(^///^)"     ;;  # shy, blushing
+
+        *)  echo "(•‿•)"       ;;   # fallback
     esac
 }
 
