@@ -11,7 +11,7 @@ _bear_count=0
 _bear_exit=0
 _bear_interval=5
 
-_BEAR_COLOR_POOL=10   # brown/dark/white shades
+_BEAR_COLOR_POOL=20   # heavily skewed toward browns
 
 _pick_bear_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
@@ -64,30 +64,43 @@ _bear_get_face() {
     esac
 }
 
-# Brown/dark/polar color schemes
-# 0-4: browns and darks, 5-7: mid tones, 8-9: polar/white
+# Color pool: 14/20 browns, 4/20 darks, 2/20 polar
+# Browns: 0-13, Darks: 14-17, Polar: 18-19
 _bear_zsh_color() {
     case $_bear_color in
-        0) echo "130" ;;   # warm brown
-        1) echo "94"  ;;   # dark brown
-        2) echo "58"  ;;   # very dark brown
-        3) echo "52"  ;;   # near black brown
-        4) echo "232" ;;   # almost black
-        5) echo "180" ;;   # tan
-        6) echo "137" ;;   # caramel
-        7) echo "101" ;;   # muted brown
-        8) echo "253" ;;   # near white (polar)
-        9) echo "255" ;;   # white (polar)
-        *) echo "130" ;;
+        0)  echo "130" ;;   # warm brown
+        1)  echo "130" ;;   # warm brown (double weight)
+        2)  echo "94"  ;;   # dark brown
+        3)  echo "94"  ;;   # dark brown (double weight)
+        4)  echo "137" ;;   # caramel
+        5)  echo "137" ;;   # caramel (double weight)
+        6)  echo "180" ;;   # tan
+        7)  echo "180" ;;   # tan (double weight)
+        8)  echo "101" ;;   # muted brown
+        9)  echo "131" ;;   # rosy brown
+        10) echo "166" ;;   # burnt sienna
+        11) echo "172" ;;   # golden brown
+        12) echo "136" ;;   # dark gold brown
+        13) echo "95"  ;;   # deep muted brown
+        14) echo "58"  ;;   # very dark brown
+        15) echo "52"  ;;   # near black brown
+        16) echo "232" ;;   # almost black
+        17) echo "235" ;;   # dark grey
+        18) echo "253" ;;   # near white (polar)
+        19) echo "255" ;;   # white (polar)
+        *)  echo "130" ;;
     esac
 }
 
 _bear_bash_color() {
     case $_bear_color in
-        0) echo "130" ;; 1) echo "94"  ;; 2) echo "58"  ;;
-        3) echo "52"  ;; 4) echo "232" ;; 5) echo "180" ;;
-        6) echo "137" ;; 7) echo "101" ;; 8) echo "253" ;;
-        9) echo "255" ;; *) echo "130" ;;
+        0)  echo "130" ;; 1)  echo "130" ;; 2)  echo "94"  ;;
+        3)  echo "94"  ;; 4)  echo "137" ;; 5)  echo "137" ;;
+        6)  echo "180" ;; 7)  echo "180" ;; 8)  echo "101" ;;
+        9)  echo "131" ;; 10) echo "166" ;; 11) echo "172" ;;
+        12) echo "136" ;; 13) echo "95"  ;; 14) echo "58"  ;;
+        15) echo "52"  ;; 16) echo "232" ;; 17) echo "235" ;;
+        18) echo "253" ;; 19) echo "255" ;; *)  echo "130" ;;
     esac
 }
 
