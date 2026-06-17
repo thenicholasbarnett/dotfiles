@@ -72,9 +72,10 @@ No re-sourcing needed — the symlinks in `~/.config/bash/` point directly into 
 ```bash
 bearmode    # switch to bear prompt
 wildmode    # switch to wild prompt
+lamemode    # restore plain default prompt, unset all state
 ```
 
-Both swap `~/.config/bash/prompt_active.sh` and reload instantly.
+`bearmode` and `wildmode` swap `~/.config/bash/prompt_active.sh` and reload instantly. `lamemode` bypasses the file system entirely — it sets a plain `user@host dir $` prompt directly in the current session and cleans up all bear/wild state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 
@@ -168,6 +169,7 @@ honey gold → peach → coral → pink → lavender → sky → teal → mint �
 | `logcheck` | `tail -n 50` — great for condor logs |
 | `reload` | `source ~/.bashrc` |
 | `bearmode` / `wildmode` | switch prompts |
+| `lamemode` | restore plain default prompt |
 
 ### lxplus only
 | Alias / Command | Does |
