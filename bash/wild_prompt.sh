@@ -112,25 +112,20 @@ PS1='$(
         *)  face="${brown}ʕ•ᴥ•ʔ"                                        ;;
     esac
 
-    # Location: node on lxplus, current dir on mac
-    if hostname | grep -q "lxplus"; then
-        location="${dkgreen}\h${reset}"
-    else
-        location="${dkgreen}\W${reset}"
-    fi
+    # Location: always current directory
+    location="${dkgreen}\W${reset}"
 
     # Success vs failure
     if [ $_wild_exit -eq 0 ]; then
-        active_face="${face}${reset}"
+        # Face left (25%) or right (75%)
+        if [ $_wild_face_left -eq 1 ]; then
+            echo "${face}${reset} ${location}"
+        else
+            echo "${location} ${face}${reset}"
+        fi
     else
-        active_face="\[\e[1;31m\](×_×)${reset}"
-    fi
-
-    # Face left (25%) or right (75%)
-    if [ $_wild_face_left -eq 1 ]; then
-        echo "${active_face} ${location}"
-    else
-        echo "${location} ${active_face}"
+        # Sad face alone — no location
+        echo "\[\e[1;31m\](×_×)${reset}"
     fi
 ) $ '
 # === end wild prompt ===
