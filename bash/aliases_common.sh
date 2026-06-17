@@ -28,9 +28,17 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
-# Prompt switching
-alias bearmode='source ~/.config/bash/bear_prompt.sh'
-alias wildmode='source ~/.config/bash/wild_prompt.sh'
+# Prompt switching — swaps the active symlink and reloads
+bearmode() {
+    ln -sf ~/.config/bash/bear_prompt.sh ~/.config/bash/prompt_active.sh
+    source ~/.config/bash/prompt_active.sh
+    echo "Bear mode activated ʕ•ᴥ•ʔ"
+}
+wildmode() {
+    ln -sf ~/.config/bash/wild_prompt.sh ~/.config/bash/prompt_active.sh
+    source ~/.config/bash/prompt_active.sh
+    echo "Wild mode activated (•‿•)"
+}
 
 # Misc
 alias reload='source ~/.bashrc'

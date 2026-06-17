@@ -9,9 +9,16 @@ mkdir -p ~/.config/bash
 
 echo "Installing dotfiles from $DOTFILES..."
 
-# Always symlink these
+# Prompt files live in repo but are NOT auto-sourced directly —
+# only the active one is symlinked as prompt_active.sh
 ln -sf "$DOTFILES/bash/bear_prompt.sh"    ~/.config/bash/bear_prompt.sh
 ln -sf "$DOTFILES/bash/wild_prompt.sh"    ~/.config/bash/wild_prompt.sh
+
+# Default active prompt: bear
+ln -sf "$DOTFILES/bash/bear_prompt.sh"    ~/.config/bash/prompt_active.sh
+echo "  Active prompt: bear (run 'wildmode' to switch)"
+
+# Always symlink these
 ln -sf "$DOTFILES/bash/prompt_utils.sh"   ~/.config/bash/prompt_utils.sh
 ln -sf "$DOTFILES/bash/aliases_common.sh" ~/.config/bash/aliases_common.sh
 
@@ -31,11 +38,14 @@ ln -sf "$DOTFILES/git/gitconfig" ~/.gitconfig
 echo "  Linked gitconfig"
 
 # Add sourcing loop to ~/.bashrc if not already there
+# The loop sources everything EXCEPT bear_prompt.sh and wild_prompt.sh directly
 if ! grep -q "config/bash" ~/.bashrc; then
     cat >> ~/.bashrc << 'EOF'
 
 # Source modular bash configs
 for f in ~/.config/bash/*.sh; do
+    [[ "$f" == *bear_prompt.sh ]] && continue
+    [[ "$f" == *wild_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
 EOF
