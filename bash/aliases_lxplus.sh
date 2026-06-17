@@ -27,3 +27,6 @@ alias condorlog='tail -n 50 logs/job_001.log'
 
 # Quick directory shortcuts
 alias cmswork='cd ~/public/HiForest'
+
+# Print current lxplus node name (e.g. lxplus813)
+alias lxp='hostname'

@@ -1,16 +1,16 @@
 # === wild_prompt.sh ===
 # Rotating bears, cats, and ASCII faces in color
-# - On lxplus: shows node name (dark green), e.g. lxplus813
-# - On mac:    shows current directory (dark green), e.g. ~/CMS
-# - 75% of the time: face is on the RIGHT  →  lxplus813 ʕ•ᴥ•ʔ $
-# - 25% of the time: face is on the LEFT   →  ʕ•ᴥ•ʔ lxplus813 $
-# Change interval is itself random: linear up to 7, exponential decay tail
+# Face always flanks the location string:
+#   - On lxplus: location = node name (e.g. lxplus813)
+#   - On mac:    location = current directory (e.g. src)
+# 75% face on RIGHT of location, 25% face on LEFT
+# Change interval is random: linear up to 7, exponential decay tail
 
 _wild_state=0
 _wild_count=0
 _wild_exit=0
 _wild_interval=5
-_wild_face_left=0   # 0 = face right (default), 1 = face left
+_wild_face_left=0
 
 _WILD_POOL_SIZE=35
 
@@ -39,7 +39,6 @@ _pick_wild() {
             if (( roll % 2 == 1 )); then
                 _wild_state=$(( RANDOM % _WILD_POOL_SIZE ))
             fi
-            # 25% chance face flips to the left
             local pos=$(( RANDOM % 4 ))
             if (( pos == 0 )); then
                 _wild_face_left=1
@@ -113,7 +112,7 @@ PS1='$(
         *)  face="${brown}ʕ•ᴥ•ʔ"                                        ;;
     esac
 
-    # Detect machine: lxplus shows node, mac shows current dir
+    # Location: node on lxplus, current dir on mac
     if hostname | grep -q "lxplus"; then
         location="${dkgreen}\h${reset}"
     else
@@ -127,7 +126,7 @@ PS1='$(
         active_face="\[\e[1;31m\](×_×)${reset}"
     fi
 
-    # 25% chance face is on the left of location
+    # Face left (25%) or right (75%)
     if [ $_wild_face_left -eq 1 ]; then
         echo "${active_face} ${location}"
     else
