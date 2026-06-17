@@ -28,6 +28,10 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
+# Prompt switching
+alias bearmode='source ~/.config/bash/bear_prompt.sh'
+alias wildmode='source ~/.config/bash/wild_prompt.sh'
+
 # Misc
 alias reload='source ~/.bashrc'
 alias path='echo $PATH | tr ":" "\n"'

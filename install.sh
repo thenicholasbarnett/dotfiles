@@ -11,6 +11,7 @@ echo "Installing dotfiles from $DOTFILES..."
 
 # Always symlink these
 ln -sf "$DOTFILES/bash/bear_prompt.sh"    ~/.config/bash/bear_prompt.sh
+ln -sf "$DOTFILES/bash/wild_prompt.sh"    ~/.config/bash/wild_prompt.sh
 ln -sf "$DOTFILES/bash/prompt_utils.sh"   ~/.config/bash/prompt_utils.sh
 ln -sf "$DOTFILES/bash/aliases_common.sh" ~/.config/bash/aliases_common.sh
 
