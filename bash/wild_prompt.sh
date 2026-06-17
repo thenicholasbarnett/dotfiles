@@ -82,32 +82,31 @@ if [ -n "$ZSH_VERSION" ]; then
         fi
 
         # 20 color schemes — some single, some multicolor
-        # For multicolor we split the face into parts
-        # Parts: [outer] [inner] where inner = middle char(s)
-        # We use zsh prompt expansion directly here
+        # Color schemes — warmer, higher contrast, more readable
+        # Single colors: 0-9, Multicolor: 10-19
         case $_wild_color in
-            0)  colored_face="%F{130}${face}%f"                        ;;  # brown
-            1)  colored_face="%F{51}${face}%f"                         ;;  # cyan
-            2)  colored_face="%F{183}${face}%f"                        ;;  # lavender
-            3)  colored_face="%F{121}${face}%f"                        ;;  # mint
-            4)  colored_face="%F{208}${face}%f"                        ;;  # orange
-            5)  colored_face="%F{220}${face}%f"                        ;;  # gold
-            6)  colored_face="%F{213}${face}%f"                        ;;  # pink
-            7)  colored_face="%F{209}${face}%f"                        ;;  # coral
-            8)  colored_face="%F{117}${face}%f"                        ;;  # sky blue
-            9)  colored_face="%F{46}${face}%f"                         ;;  # bright green
-            # multicolor from here — wrap first char, middle, last char
-            10) colored_face="%F{213}${face[1,2]}%F{220}${face[3,-3]}%F{213}${face[-2,-1]}%f"  ;;  # pink/gold/pink
-            11) colored_face="%F{51}${face[1,2]}%F{201}${face[3,-3]}%F{51}${face[-2,-1]}%f"   ;;  # cyan/magenta/cyan
-            12) colored_face="%F{220}${face[1,2]}%F{208}${face[3,-3]}%F{220}${face[-2,-1]}%f" ;;  # gold/orange/gold
-            13) colored_face="%F{121}${face[1,2]}%F{46}${face[3,-3]}%F{121}${face[-2,-1]}%f"  ;;  # mint/green/mint
-            14) colored_face="%F{183}${face[1,2]}%F{213}${face[3,-3]}%F{183}${face[-2,-1]}%f" ;;  # lavender/pink/lavender
-            15) colored_face="%F{117}${face[1,2]}%F{51}${face[3,-3]}%F{117}${face[-2,-1]}%f"  ;;  # sky/cyan/sky
-            16) colored_face="%F{209}${face[1,2]}%F{220}${face[3,-3]}%F{209}${face[-2,-1]}%f" ;;  # coral/gold/coral
-            17) colored_face="%F{201}${face[1,2]}%F{130}${face[3,-3]}%F{201}${face[-2,-1]}%f" ;;  # magenta/brown/magenta
-            18) colored_face="%F{226}${face[1,2]}%F{208}${face[3,-3]}%F{226}${face[-2,-1]}%f" ;;  # yellow/orange/yellow
-            19) colored_face="%F{46}${face[1,2]}%F{220}${face[3,-3]}%F{46}${face[-2,-1]}%f"   ;;  # green/gold/green
-            *)  colored_face="%F{130}${face}%f"                        ;;
+            0)  colored_face="%F{172}${face}%f"                                                 ;;  # golden
+            1)  colored_face="%F{209}${face}%f"                                                 ;;  # coral
+            2)  colored_face="%F{183}${face}%f"                                                 ;;  # soft lavender
+            3)  colored_face="%F{215}${face}%f"                                                 ;;  # warm peach
+            4)  colored_face="%F{179}${face}%f"                                                 ;;  # honey gold
+            5)  colored_face="%F{152}${face}%f"                                                 ;;  # soft teal
+            6)  colored_face="%F{218}${face}%f"                                                 ;;  # soft pink
+            7)  colored_face="%F{117}${face}%f"                                                 ;;  # sky blue
+            8)  colored_face="%F{157}${face}%f"                                                 ;;  # soft mint
+            9)  colored_face="%F{222}${face}%f"                                                 ;;  # warm yellow
+            # multicolor — warm harmonious combos
+            10) colored_face="%F{218}${face[1,2]}%F{209}${face[3,-3]}%F{218}${face[-2,-1]}%f"  ;;  # pink/coral/pink
+            11) colored_face="%F{179}${face[1,2]}%F{172}${face[3,-3]}%F{179}${face[-2,-1]}%f"  ;;  # honey/gold/honey
+            12) colored_face="%F{183}${face[1,2]}%F{218}${face[3,-3]}%F{183}${face[-2,-1]}%f"  ;;  # lavender/pink/lavender
+            13) colored_face="%F{152}${face[1,2]}%F{117}${face[3,-3]}%F{152}${face[-2,-1]}%f"  ;;  # teal/sky/teal
+            14) colored_face="%F{215}${face[1,2]}%F{209}${face[3,-3]}%F{215}${face[-2,-1]}%f"  ;;  # peach/coral/peach
+            15) colored_face="%F{222}${face[1,2]}%F{179}${face[3,-3]}%F{222}${face[-2,-1]}%f"  ;;  # yellow/honey/yellow
+            16) colored_face="%F{157}${face[1,2]}%F{152}${face[3,-3]}%F{157}${face[-2,-1]}%f"  ;;  # mint/teal/mint
+            17) colored_face="%F{209}${face[1,2]}%F{215}${face[3,-3]}%F{209}${face[-2,-1]}%f"  ;;  # coral/peach/coral
+            18) colored_face="%F{117}${face[1,2]}%F{183}${face[3,-3]}%F{117}${face[-2,-1]}%f"  ;;  # sky/lavender/sky
+            19) colored_face="%F{218}${face[1,2]}%F{222}${face[3,-3]}%F{218}${face[-2,-1]}%f"  ;;  # pink/yellow/pink
+            *)  colored_face="%F{172}${face}%f"                                                 ;;
         esac
 
         if [ $_wild_face_left -eq 1 ]; then
@@ -134,27 +133,27 @@ else
 
         local c1 c2
         case $_wild_color in
-            0)  c1="130"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            1)  c1="51";  colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            2)  c1="183"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            3)  c1="121"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            4)  c1="208"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            5)  c1="220"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            6)  c1="213"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            7)  c1="209"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            8)  c1="117"; colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            9)  c1="46";  colored_face="\[\e[38;5;${c1}m\]${face}${r}" ;;
-            10) colored_face="\[\e[38;5;213m\]${face:0:2}\[\e[38;5;220m\]${face:2:-2}\[\e[38;5;213m\]${face: -2}${r}" ;;
-            11) colored_face="\[\e[38;5;51m\]${face:0:2}\[\e[38;5;201m\]${face:2:-2}\[\e[38;5;51m\]${face: -2}${r}"  ;;
-            12) colored_face="\[\e[38;5;220m\]${face:0:2}\[\e[38;5;208m\]${face:2:-2}\[\e[38;5;220m\]${face: -2}${r}" ;;
-            13) colored_face="\[\e[38;5;121m\]${face:0:2}\[\e[38;5;46m\]${face:2:-2}\[\e[38;5;121m\]${face: -2}${r}"  ;;
-            14) colored_face="\[\e[38;5;183m\]${face:0:2}\[\e[38;5;213m\]${face:2:-2}\[\e[38;5;183m\]${face: -2}${r}" ;;
-            15) colored_face="\[\e[38;5;117m\]${face:0:2}\[\e[38;5;51m\]${face:2:-2}\[\e[38;5;117m\]${face: -2}${r}"  ;;
-            16) colored_face="\[\e[38;5;209m\]${face:0:2}\[\e[38;5;220m\]${face:2:-2}\[\e[38;5;209m\]${face: -2}${r}" ;;
-            17) colored_face="\[\e[38;5;201m\]${face:0:2}\[\e[38;5;130m\]${face:2:-2}\[\e[38;5;201m\]${face: -2}${r}" ;;
-            18) colored_face="\[\e[38;5;226m\]${face:0:2}\[\e[38;5;208m\]${face:2:-2}\[\e[38;5;226m\]${face: -2}${r}" ;;
-            19) colored_face="\[\e[38;5;46m\]${face:0:2}\[\e[38;5;220m\]${face:2:-2}\[\e[38;5;46m\]${face: -2}${r}"   ;;
-            *)  colored_face="\[\e[38;5;130m\]${face}${r}" ;;
+            0)  colored_face="\[\e[38;5;172m\]${face}${r}" ;;  # golden
+            1)  colored_face="\[\e[38;5;209m\]${face}${r}" ;;  # coral
+            2)  colored_face="\[\e[38;5;183m\]${face}${r}" ;;  # soft lavender
+            3)  colored_face="\[\e[38;5;215m\]${face}${r}" ;;  # warm peach
+            4)  colored_face="\[\e[38;5;179m\]${face}${r}" ;;  # honey gold
+            5)  colored_face="\[\e[38;5;152m\]${face}${r}" ;;  # soft teal
+            6)  colored_face="\[\e[38;5;218m\]${face}${r}" ;;  # soft pink
+            7)  colored_face="\[\e[38;5;117m\]${face}${r}" ;;  # sky blue
+            8)  colored_face="\[\e[38;5;157m\]${face}${r}" ;;  # soft mint
+            9)  colored_face="\[\e[38;5;222m\]${face}${r}" ;;  # warm yellow
+            10) colored_face="\[\e[38;5;218m\]${face:0:2}\[\e[38;5;209m\]${face:2:-2}\[\e[38;5;218m\]${face: -2}${r}" ;;
+            11) colored_face="\[\e[38;5;179m\]${face:0:2}\[\e[38;5;172m\]${face:2:-2}\[\e[38;5;179m\]${face: -2}${r}" ;;
+            12) colored_face="\[\e[38;5;183m\]${face:0:2}\[\e[38;5;218m\]${face:2:-2}\[\e[38;5;183m\]${face: -2}${r}" ;;
+            13) colored_face="\[\e[38;5;152m\]${face:0:2}\[\e[38;5;117m\]${face:2:-2}\[\e[38;5;152m\]${face: -2}${r}" ;;
+            14) colored_face="\[\e[38;5;215m\]${face:0:2}\[\e[38;5;209m\]${face:2:-2}\[\e[38;5;215m\]${face: -2}${r}" ;;
+            15) colored_face="\[\e[38;5;222m\]${face:0:2}\[\e[38;5;179m\]${face:2:-2}\[\e[38;5;222m\]${face: -2}${r}" ;;
+            16) colored_face="\[\e[38;5;157m\]${face:0:2}\[\e[38;5;152m\]${face:2:-2}\[\e[38;5;157m\]${face: -2}${r}" ;;
+            17) colored_face="\[\e[38;5;209m\]${face:0:2}\[\e[38;5;215m\]${face:2:-2}\[\e[38;5;209m\]${face: -2}${r}" ;;
+            18) colored_face="\[\e[38;5;117m\]${face:0:2}\[\e[38;5;183m\]${face:2:-2}\[\e[38;5;117m\]${face: -2}${r}" ;;
+            19) colored_face="\[\e[38;5;218m\]${face:0:2}\[\e[38;5;222m\]${face:2:-2}\[\e[38;5;218m\]${face: -2}${r}" ;;
+            *)  colored_face="\[\e[38;5;172m\]${face}${r}" ;;
         esac
 
         if [ $_wild_face_left -eq 1 ]; then
