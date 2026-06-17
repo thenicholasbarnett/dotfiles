@@ -41,101 +41,134 @@ _pick_wild() {
 
 _pick_interval
 
-# Returns the face string with color — shared by bash and zsh paths
+# Returns plain face string (no color) — color applied by caller
 _wild_get_face() {
-    local brown="\e[38;5;130m"   tan="\e[38;5;180m"
-    local cyan="\e[1;36m"        magenta="\e[1;35m"
-    local yellow="\e[1;33m"      green="\e[1;32m"
-    local pink="\e[38;5;213m"    orange="\e[38;5;208m"
-    local lavender="\e[38;5;183m" gold="\e[38;5;220m"
-    local mint="\e[38;5;121m"    coral="\e[38;5;209m"
-    local sky="\e[38;5;117m"     reset="\e[0m"
-
-    local face
     case $_wild_state in
-        0)  face="${brown}ʕ•ᴥ•ʔ${reset}"                                  ;;
-        1)  face="${cyan}ʕ◉ᴥ◉ʔ${reset}"                                   ;;
-        2)  face="${lavender}ʕ-ᴥ-ʔ${reset}"                               ;;
-        3)  face="${mint}ʕ°ᴥ°ʔ${reset}"                                   ;;
-        4)  face="${orange}ʕ⊙ᴥ⊙ʔ${reset}"                                ;;
-        5)  face="${gold}ʕ≧ᴥ≦ʔ${reset}"                                   ;;
-        6)  face="${pink}ʕ￫ᴥ￩ʔ${reset}"                                   ;;
-        7)  face="${tan}ʕ·ᴥ·ʔ${reset}"                                    ;;
-        8)  face="${coral}ʕ^ᴥ^ʔ${reset}"                                  ;;
-        9)  face="${magenta}=(${yellow}^.^${magenta})=${reset}"            ;;
-        10) face="${cyan}=(${pink}^ω^${cyan})=${reset}"                    ;;
-        11) face="${green}=(^-^)=${reset}"                                  ;;
-        12) face="${lavender}=(=${pink}^.^${lavender}=)${reset}"           ;;
-        13) face="${orange}=(^o^)=${reset}"                                 ;;
-        14) face="${gold}=(${cyan}^_^${gold})=${reset}"                    ;;
-        15) face="${coral}=(^•ω•^)${reset}"                                ;;
-        16) face="${green}(•‿•)${reset}"                                    ;;
-        17) face="${brown}(ᵔᴥᵔ)${reset}"                                   ;;
-        18) face="${magenta}(¬‿¬)${reset}"                                  ;;
-        19) face="${cyan}(◕‿◕)${reset}"                                     ;;
-        20) face="${gold}(≧▽≦)${reset}"                                     ;;
-        21) face="${lavender}(￣▽￣)${reset}"                               ;;
-        22) face="${pink}(^▽^)${reset}"                                     ;;
-        23) face="${orange}(ᵒ̷ᴥᵒ̷)${reset}"                                ;;
-        24) face="${mint}(•ᴗ•)${reset}"                                     ;;
-        25) face="${gold}(☆${cyan}▽${gold}☆)${reset}"                      ;;
-        26) face="${sky}(⌒‿⌒)${reset}"                                     ;;
-        27) face="${pink}(｡${magenta}◕‿◕${pink}｡)${reset}"                ;;
-        28) face="${green}(✿${yellow}◠‿◠${green})${reset}"                 ;;
-        29) face="${cyan}(^ω^)${reset}"                                     ;;
-        30) face="${coral}(o^▽^o)${reset}"                                  ;;
-        31) face="${yellow}(ﾉ${orange}◕ヮ◕${yellow})ﾉ${reset}"             ;;
-        32) face="${mint}( ͡°${sky} ͜ʖ${mint} ͡°)${reset}"                ;;
-        33) face="${gold}(ง${orange}ツ${gold})ว${reset}"                    ;;
-        34) face="${lavender}(ʘ‿ʘ)${reset}"                                ;;
-        *)  face="${brown}ʕ•ᴥ•ʔ${reset}"                                   ;;
+        0)  echo "ʕ•ᴥ•ʔ"       ;;
+        1)  echo "ʕ◉ᴥ◉ʔ"       ;;
+        2)  echo "ʕ-ᴥ-ʔ"        ;;
+        3)  echo "ʕ°ᴥ°ʔ"        ;;
+        4)  echo "ʕ⊙ᴥ⊙ʔ"       ;;
+        5)  echo "ʕ≧ᴥ≦ʔ"        ;;
+        6)  echo "ʕ￫ᴥ￩ʔ"        ;;
+        7)  echo "ʕ·ᴥ·ʔ"        ;;
+        8)  echo "ʕ^ᴥ^ʔ"        ;;
+        9)  echo "=(^.^)="      ;;
+        10) echo "=(^ω^)="      ;;
+        11) echo "=(^-^)="      ;;
+        12) echo "=(=^.^=)"     ;;
+        13) echo "=(^o^)="      ;;
+        14) echo "=(^_^)="      ;;
+        15) echo "=(^•ω•^)"     ;;
+        16) echo "(•‿•)"        ;;
+        17) echo "(ᵔᴥᵔ)"        ;;
+        18) echo "(¬‿¬)"        ;;
+        19) echo "(◕‿◕)"        ;;
+        20) echo "(≧▽≦)"        ;;
+        21) echo "(￣▽￣)"       ;;
+        22) echo "(^▽^)"        ;;
+        23) echo "(ᵒ̷ᴥᵒ̷)"       ;;
+        24) echo "(•ᴗ•)"        ;;
+        25) echo "(☆▽☆)"        ;;
+        26) echo "(⌒‿⌒)"        ;;
+        27) echo "(｡◕‿◕｡)"      ;;
+        28) echo "(✿◠‿◠)"       ;;
+        29) echo "(^ω^)"        ;;
+        30) echo "(o^▽^o)"      ;;
+        31) echo "(ﾉ◕ヮ◕)ﾉ"     ;;
+        32) echo "( ͡° ͜ʖ ͡°)"   ;;
+        33) echo "(งツ)ว"       ;;
+        34) echo "(ʘ‿ʘ)"        ;;
+        *)  echo "ʕ•ᴥ•ʔ"       ;;
     esac
-    printf "%s" "$face"
 }
 
-# ── bash path ──────────────────────────────────────────────────────────────
-if [ -z "$ZSH_VERSION" ]; then
+# Color index per face state — maps to a terminal 256-color code
+_wild_get_color() {
+    case $_wild_state in
+        0)  echo "130" ;;   # brown
+        1)  echo "51"  ;;   # cyan
+        2)  echo "183" ;;   # lavender
+        3)  echo "121" ;;   # mint
+        4)  echo "208" ;;   # orange
+        5)  echo "220" ;;   # gold
+        6)  echo "213" ;;   # pink
+        7)  echo "180" ;;   # tan
+        8)  echo "209" ;;   # coral
+        9)  echo "165" ;;   # magenta
+        10) echo "51"  ;;   # cyan
+        11) echo "46"  ;;   # green
+        12) echo "183" ;;   # lavender
+        13) echo "208" ;;   # orange
+        14) echo "220" ;;   # gold
+        15) echo "209" ;;   # coral
+        16) echo "46"  ;;   # green
+        17) echo "130" ;;   # brown
+        18) echo "165" ;;   # magenta
+        19) echo "51"  ;;   # cyan
+        20) echo "220" ;;   # gold
+        21) echo "183" ;;   # lavender
+        22) echo "213" ;;   # pink
+        23) echo "208" ;;   # orange
+        24) echo "121" ;;   # mint
+        25) echo "220" ;;   # gold
+        26) echo "117" ;;   # sky
+        27) echo "213" ;;   # pink
+        28) echo "46"  ;;   # green
+        29) echo "51"  ;;   # cyan
+        30) echo "209" ;;   # coral
+        31) echo "220" ;;   # yellow
+        32) echo "121" ;;   # mint
+        33) echo "220" ;;   # gold
+        34) echo "183" ;;   # lavender
+        *)  echo "130" ;;
+    esac
+}
+
+if [ -n "$ZSH_VERSION" ]; then
+    # ── zsh ──────────────────────────────────────────────────────────────
+    # Build PS1 directly in precmd — %F{n} only works when set in PS1 itself
+    setopt PROMPT_SUBST
+
+    precmd() {
+        _pick_wild
+        local face=$(_wild_get_face)
+        local color=$(_wild_get_color)
+        local dir="%F{28}%1~%f"
+
+        if [ $_wild_exit -eq 0 ]; then
+            local colored_face="%F{${color}}${face}%f"
+            if [ $_wild_face_left -eq 1 ]; then
+                PS1="${colored_face} ${dir} $ "
+            else
+                PS1="${dir} ${colored_face} $ "
+            fi
+        else
+            PS1="%F{red}(×_×)%f $ "
+        fi
+    }
+
+else
+    # ── bash ─────────────────────────────────────────────────────────────
     PROMPT_COMMAND='_pick_wild'
 
     _wild_prompt_bash() {
-        local dkgreen="\e[38;5;28m" reset="\e[0m" red="\e[1;31m"
-        local face loc
+        local face=$(_wild_get_face)
+        local color=$(_wild_get_color)
+        local colored_face="\[\e[38;5;${color}m\]${face}\[\e[0m\]"
+        local dir="\[\e[38;5;28m\]\W\[\e[0m\]"
+
         if [ $_wild_exit -eq 0 ]; then
-            face="$(_wild_get_face)"
-            loc="\[${dkgreen}\]\W\[${reset}\]"
             if [ $_wild_face_left -eq 1 ]; then
-                printf "\[%s\] \[%s\]" "$face" "$loc"
+                printf "%s %s" "$colored_face" "$dir"
             else
-                printf "%s %s" "$loc" "\[${face}\]"
+                printf "%s %s" "$dir" "$colored_face"
             fi
         else
-            printf "\[${red}\](×_×)\[${reset}\]"
+            printf "\[\e[1;31m\](×_×)\[\e[0m\]"
         fi
     }
 
     PS1='$(_wild_prompt_bash) $ '
-
-# ── zsh path ───────────────────────────────────────────────────────────────
-else
-    setopt PROMPT_SUBST
-    precmd() { _pick_wild; }
-
-    _wild_prompt_zsh() {
-        local dkgreen="%F{28}" reset="%f" red="%F{red}"
-        local face loc
-        if [ $_wild_exit -eq 0 ]; then
-            face="$(_wild_get_face)"
-            loc="${dkgreen}%1~${reset}"
-            if [ $_wild_face_left -eq 1 ]; then
-                printf "%s %s" "$face" "$loc"
-            else
-                printf "%s %s" "$loc" "$face"
-            fi
-        else
-            printf "%s(×_×)%s" "$red" "$reset"
-        fi
-    }
-
-    PS1='$(_wild_prompt_zsh) $ '
 fi
 # === end wild prompt ===
