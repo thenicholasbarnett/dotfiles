@@ -31,7 +31,10 @@ _bear_get_face() {
     esac
 }
 
-if [ -n "$ZSH_VERSION" ]; then
+# Detect shell by checking the current process name
+_current_shell=$(ps -p $$ -o comm= 2>/dev/null | tr -d '-')
+
+if [[ "$_current_shell" == *zsh* ]] || [ -n "$ZSH_VERSION" ]; then
     # ── zsh ──────────────────────────────────────────────────────────────
     setopt PROMPT_SUBST
     precmd() { _pick_bear; }
