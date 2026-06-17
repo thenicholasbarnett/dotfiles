@@ -1,22 +1,25 @@
 # === wild_prompt.sh ===
-# Three independent random rolls each interval:
+# Four independent random rolls each interval:
 #   1. which face
 #   2. which color scheme (some single, some multicolor)
-#   3. which side of the directory (left 25%, right 75%)
+#   3. position (right/left/middle with Gaussian split)
+#   4. eye color tint
 # Directory color rotates through a readable color wheel each interval
 
 _wild_state=0
 _wild_color=0
-_wild_pos=0         # 0=right, 1=left, 2=middle (rare ~2%)
-_wild_split=0       # Gaussian split index for middle position
-_wild_dir_hue=0     # position on the directory color wheel (0-11)
+_wild_eye_color=0
+_wild_pos=0
+_wild_split=0
+_wild_dir_hue=0
 _wild_count=0
 _wild_exit=0
 _wild_interval=5
 
 _WILD_POOL_SIZE=90
 _WILD_COLOR_POOL=20
-_WILD_HUE_MAX=11    # 12 stops around the wheel
+_WILD_EYE_POOL=20
+_WILD_HUE_MAX=11
 
 _pick_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
@@ -40,21 +43,18 @@ _pick_wild() {
                 _wild_state=$(( RANDOM % _WILD_POOL_SIZE ))
             fi
             _wild_color=$(( RANDOM % _WILD_COLOR_POOL ))
-            # Position: sticky with right preference, flat 2% middle
+            _wild_eye_color=$(( RANDOM % _WILD_EYE_POOL ))
+            # Position: sticky with right preference, flat 10% middle
             local proll=$(( RANDOM % 100 + 1 ))
-            if (( proll <= 2 )); then
+            if (( proll <= 10 )); then
                 _wild_pos=2
             elif (( _wild_pos == 0 )); then
-                # currently right: 65% stay right, 33% go left
-                if (( proll <= 67 )); then _wild_pos=0
-                else                       _wild_pos=1
-                fi
+                if (( proll <= 73 )); then _wild_pos=0; else _wild_pos=1; fi
             elif (( _wild_pos == 1 )); then
-                # currently left: 75% go right, 23% stay left
-                if (( proll <= 77 )); then _wild_pos=0
-                else                       _wild_pos=1
-                fi
+                if (( proll <= 83 )); then _wild_pos=0; else _wild_pos=1; fi
             else
+                if (( proll <= 83 )); then _wild_pos=0; else _wild_pos=1; fi
+            fi
                 # currently middle: 75% go right, 23% go left
                 if (( proll <= 77 )); then _wild_pos=0
                 else                       _wild_pos=1
@@ -152,7 +152,27 @@ _wild_dir_color() {
     esac
 }
 
-# Gaussian split point — average of 4 uniform rolls → bell curve about center
+# Eye color — same distribution as bear
+# 0-7: no tint (40%), 8-10: brown (15%), 11-12: blue (10%)
+# 13: green (5%), 14: hazel (5%), 15: grey (5%), 16: amber (5%)
+# 17: red (5%), 18: violet (5%), 19: gold (5%)
+_wild_eye_color_val() {
+    case $_wild_eye_color in
+        0|1|2|3|4|5|6|7) echo ""    ;;
+        8|9|10)           echo "130" ;;
+        11|12)            echo "75"  ;;
+        13)               echo "71"  ;;
+        14)               echo "136" ;;
+        15)               echo "102" ;;
+        16)               echo "208" ;;
+        17)               echo "196" ;;
+        18)               echo "135" ;;
+        19)               echo "220" ;;
+        *)                echo ""    ;;
+    esac
+}
+
+# Gaussian split point
 _wild_gaussian_split() {
     local len=$1
     if (( len <= 2 )); then _wild_split=1; return; fi
@@ -170,12 +190,22 @@ if [ -n "$ZSH_VERSION" ]; then
         _pick_wild
         local face=$(_wild_get_face)
         local dc=$(_wild_dir_color)
+        local eyec=$(_wild_eye_color_val)
         local loc="%F{${dc}}%1~%f"
         local colored_face
 
         if [ $_wild_exit -ne 0 ]; then
             PS1="%F{196}(×_×)%f $ "
             return
+        fi
+
+        # If eye color active, tint the inner chars of the face
+        # For faces with brackets: color inner portion with eye tint
+        if [ -n "$eyec" ] && [ ${#face} -gt 2 ]; then
+            local f_open="${face[1]}"
+            local f_inner="${face[2,-2]}"
+            local f_close="${face[-1]}"
+            face="${f_open}%F{${eyec}}${f_inner}%f${f_close}"
         fi
 
         # 20 color schemes — some single, some multicolor
@@ -227,6 +257,7 @@ else
     _wild_prompt_bash() {
         local face=$(_wild_get_face)
         local dc=$(_wild_dir_color)
+        local eyec=$(_wild_eye_color_val)
         local loc="\[\e[38;5;${dc}m\]\W\[\e[0m\]"
         local r="\[\e[0m\]"
         local colored_face
@@ -234,6 +265,14 @@ else
         if [ $_wild_exit -ne 0 ]; then
             printf "\[\e[1;31m\](×_×)\[\e[0m\]"
             return
+        fi
+
+        # Apply eye tint to inner chars if active
+        if [ -n "$eyec" ] && [ ${#face} -gt 2 ]; then
+            local f_open="${face:0:1}"
+            local f_inner="${face:1:${#face}-2}"
+            local f_close="${face: -1}"
+            face="${f_open}\[\e[38;5;${eyec}m\]${f_inner}${r}${f_close}"
         fi
 
         local c1 c2

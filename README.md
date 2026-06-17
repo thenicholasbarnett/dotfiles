@@ -102,9 +102,9 @@ very dark forest → dark → medium dark → medium → teal-green → muted �
 
 | Current position | → right | → left | → middle |
 |---|---|---|---|
-| right | 65% | 33% | 2% |
-| left | 75% | 23% | 2% |
-| middle | 75% | 23% | 2% |
+| right | 63% | 27% | 10% |
+| left | 73% | 17% | 10% |
+| middle | 73% | 17% | 10% |
 
 When in the middle, the face splits the directory name with a space on each side. The split point follows a Gaussian distribution centered on the middle letter — so `dot ʕ•ᴥ•ʔ files` is common, `d ʕ•ᴥ•ʔ otfiles` is rare:
 
@@ -114,6 +114,14 @@ dotfiles ʕ•ᴥ•ʔ $          ← right (most common)
 dot ʕ♥ᴥ♥ʔ files $         ← middle (Gaussian split)
 d ʕ≖ᴥ≖ʔ otfiles $         ← middle edge (rare)
 ```
+
+**Eye color** — rolls independently each interval. 40% of the time eyes match the body color. Otherwise one of:
+
+| Color | Probability |
+|---|---|
+| Brown | 15% |
+| Blue | 10% |
+| Green, Hazel, Grey, Amber, Red, Violet, Gold | 5% each |
 
 **On failure** the bear stands alone with no directory: `ʕ×ᴥ×ʔ $`
 
@@ -150,7 +158,9 @@ A rotating cast of **90 faces** across five tiers. Four things roll independentl
 honey gold → peach → coral → pink → lavender → sky → teal → mint → olive → green → amber → golden → …
 ```
 
-**Position** — same sticky logic as bear mode (right-preferred, 2% middle with Gaussian split).
+**Position** — same sticky logic as bear mode (10% middle with Gaussian split).
+
+**Eye color** — same distribution as bear mode, tints the inner characters of each face independently of the face color scheme.
 
 **On failure**: `(×_×) $` alone in red.
 

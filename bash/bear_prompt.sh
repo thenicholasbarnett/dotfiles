@@ -1,14 +1,13 @@
 # === bear_prompt.sh ===
 # Works on both bash and zsh
-# Position: sticky with right preference, 2% flat chance of middle
-# Middle split: Gaussian about center of directory name
 
 _bear_state=0
 _bear_color=0
 _bear_ear_color=0
+_bear_eye_color=0
 _bear_green=3
-_bear_pos=0         # 0=right, 1=left, 2=middle
-_bear_split=0       # character index for middle split (Gaussian about center)
+_bear_pos=0
+_bear_split=0
 _bear_count=0
 _bear_exit=0
 _bear_interval=5
@@ -16,6 +15,7 @@ _bear_interval=5
 _BEAR_POOL_SIZE=21
 _BEAR_COLOR_POOL=28
 _BEAR_EAR_POOL=10
+_BEAR_EYE_POOL=20
 _BEAR_GREEN_MAX=8
 
 _pick_bear_interval() {
@@ -42,18 +42,11 @@ _drift_green() {
     (( _bear_green > _BEAR_GREEN_MAX )) && _bear_green=$_BEAR_GREEN_MAX
 }
 
-# Gaussian split: average 4 uniform rolls over dir length → bell curve about center
-# Returns index in [1, len-1] so face is never at very start or end
 _gaussian_split() {
     local len=$1
-    if (( len <= 2 )); then
-        _bear_split=1
-        return
-    fi
-    # Sum 4 rolls of [0, len], divide by 4 → approximately Normal(len/2, sigma~len/4)
+    if (( len <= 2 )); then _bear_split=1; return; fi
     local s=$(( (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) + (RANDOM % (len+1)) ))
     local idx=$(( s / 4 ))
-    # Clamp to [1, len-1]
     (( idx < 1 )) && idx=1
     (( idx > len-1 )) && idx=$(( len - 1 ))
     _bear_split=$idx
@@ -61,23 +54,14 @@ _gaussian_split() {
 
 _pick_bear_pos() {
     local roll=$(( RANDOM % 100 + 1 ))
-    if (( roll <= 2 )); then
-        _bear_pos=2    # middle — always flat 2%
+    if (( roll <= 10 )); then
+        _bear_pos=2
     elif (( _bear_pos == 0 )); then
-        # currently right: 65% stay right, 33% go left
-        if (( roll <= 67 )); then _bear_pos=0
-        else                      _bear_pos=1
-        fi
+        if (( roll <= 73 )); then _bear_pos=0; else _bear_pos=1; fi
     elif (( _bear_pos == 1 )); then
-        # currently left: 75% go right, 23% stay left  (roll 3-100 here)
-        if (( roll <= 77 )); then _bear_pos=0
-        else                      _bear_pos=1
-        fi
+        if (( roll <= 83 )); then _bear_pos=0; else _bear_pos=1; fi
     else
-        # currently middle: 75% go right, 23% go left
-        if (( roll <= 77 )); then _bear_pos=0
-        else                      _bear_pos=1
-        fi
+        if (( roll <= 83 )); then _bear_pos=0; else _bear_pos=1; fi
     fi
 }
 
@@ -93,6 +77,7 @@ _pick_bear() {
             fi
             _bear_color=$(( RANDOM % _BEAR_COLOR_POOL ))
             _bear_ear_color=$(( RANDOM % _BEAR_EAR_POOL ))
+            _bear_eye_color=$(( RANDOM % _BEAR_EYE_POOL ))
             _drift_green
             _pick_bear_pos
             _pick_bear_interval
@@ -159,6 +144,42 @@ _bear_ear_accent() {
     esac
 }
 
+# Eye color — most common are natural, rare ones are vivid/unusual
+# 0-7: no tint (match body, 40%), 8-10: brown (15%), 11-12: blue (10%)
+# 13: green (5%), 14: hazel (5%), 15: grey (5%), 16: amber (5%)
+# 17: red (5%), 18: violet (5%), 19: gold (5%)
+_bear_eye_zsh_color() {
+    case $_bear_eye_color in
+        0|1|2|3|4|5|6|7) echo ""    ;;  # no tint — match body (40%)
+        8|9|10)           echo "130" ;;  # brown eyes (15%)
+        11|12)            echo "75"  ;;  # blue eyes (10%)
+        13)               echo "71"  ;;  # green eyes (5%)
+        14)               echo "136" ;;  # hazel (5%)
+        15)               echo "102" ;;  # grey (5%)
+        16)               echo "208" ;;  # amber (5%)
+        17)               echo "196" ;;  # red (5%)
+        18)               echo "135" ;;  # violet (5%)
+        19)               echo "220" ;;  # gold (5%)
+        *)                echo ""    ;;
+    esac
+}
+
+_bear_eye_bash_color() {
+    case $_bear_eye_color in
+        0|1|2|3|4|5|6|7) echo ""    ;;
+        8|9|10)           echo "130" ;;
+        11|12)            echo "75"  ;;
+        13)               echo "71"  ;;
+        14)               echo "136" ;;
+        15)               echo "102" ;;
+        16)               echo "208" ;;
+        17)               echo "196" ;;
+        18)               echo "135" ;;
+        19)               echo "220" ;;
+        *)                echo ""    ;;
+    esac
+}
+
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
@@ -168,20 +189,31 @@ if [ -n "$ZSH_VERSION" ]; then
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
+        local eyec=$(_bear_eye_zsh_color)
         local colored_face
 
-        if [ "$ear" = "$body" ]; then
-            colored_face="%F{${body}}${face}%f"
+        # Build colored face: ears, eyes, body all potentially different
+        # Bear structure: ʕ [eye] ᴥ [eye] ʔ  (zsh indices are 1-based)
+        local e_open="ʕ" e_close="ʔ"
+        local eye="${face[2]}"      # char between ʕ and ᴥ
+        local nose="ᴥ"
+        local mid="${face[3,-2]}"   # [eye]ᴥ[eye] portion without ears
+
+        if [ -n "$eyec" ]; then
+            # Colored eyes: ear | eye(eyec) | ᴥ | eye(eyec) | ear
+            colored_face="%F{${ear}}${e_open}%F{${eyec}}${eye}%F{${body}}${nose}%F{${eyec}}${eye}%F{${ear}}${e_close}%f"
+        elif [ "$ear" != "$body" ]; then
+            colored_face="%F{${ear}}${e_open}%F{${body}}${mid}%F{${ear}}${e_close}%f"
         else
-            colored_face="%F{${ear}}ʕ%F{${body}}${face[2,-2]}%F{${ear}}ʔ%f"
+            colored_face="%F{${body}}${face}%f"
         fi
 
         if [ $_bear_exit -eq 0 ]; then
             local dir="${(%):-%1~}"
             local len=${#dir}
             case $_bear_pos in
-                0) PS1="%F{${gc}}${dir}%f ${colored_face} $ "              ;;
-                1) PS1="${colored_face} %F{${gc}}${dir}%f $ "              ;;
+                0) PS1="%F{${gc}}${dir}%f ${colored_face} $ "                              ;;
+                1) PS1="${colored_face} %F{${gc}}${dir}%f $ "                              ;;
                 2)
                     _gaussian_split $len
                     local h1="${dir[1,${_bear_split}]}"
@@ -202,15 +234,21 @@ else
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
         local gc=$(_bear_green_color)
+        local eyec=$(_bear_eye_bash_color)
         local r="\[\e[0m\]"
-        local colored_face
         local gc_code="\[\e[38;5;${gc}m\]"
+        local colored_face
 
-        if [ "$ear" = "$body" ]; then
-            colored_face="\[\e[38;5;${body}m\]${face}${r}"
+        local eye="${face:1:1}"     # char after ʕ
+        local nose="ᴥ"
+        local mid="${face:1:${#face}-2}"
+
+        if [ -n "$eyec" ]; then
+            colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${eyec}m\]${eye}\[\e[38;5;${body}m\]${nose}\[\e[38;5;${eyec}m\]${eye}\[\e[38;5;${ear}m\]ʔ${r}"
+        elif [ "$ear" != "$body" ]; then
+            colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${body}m\]${mid}\[\e[38;5;${ear}m\]ʔ${r}"
         else
-            local inner="${face:1:-1}"
-            colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${body}m\]${inner}\[\e[38;5;${ear}m\]ʔ${r}"
+            colored_face="\[\e[38;5;${body}m\]${face}${r}"
         fi
 
         if [ $_bear_exit -eq 0 ]; then
@@ -218,8 +256,8 @@ else
             [ -z "$dir" ] && dir="/"
             local len=${#dir}
             case $_bear_pos in
-                0) printf "%s%s%s %s" "$gc_code" "$dir" "$r" "$colored_face"  ;;
-                1) printf "%s %s%s%s" "$colored_face" "$gc_code" "$dir" "$r"  ;;
+                0) printf "%s%s%s %s"    "$gc_code" "$dir" "$r" "$colored_face" ;;
+                1) printf "%s %s%s%s"    "$colored_face" "$gc_code" "$dir" "$r" ;;
                 2)
                     _gaussian_split $len
                     local h1="${dir:0:${_bear_split}}"
