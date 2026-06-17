@@ -10,7 +10,7 @@ Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear and 
 dotfiles/
 ├── bash/
 │   ├── bear_prompt.sh        # reactive bear PS1 with drifting colors
-│   ├── wild_prompt.sh        # rotating cast of bears, cats, and faces
+│   ├── wild_prompt.sh        # rotating cast of 90 faces in color
 │   ├── prompt_utils.sh       # history, colors, shell options
 │   ├── aliases_common.sh     # aliases that work everywhere
 │   ├── aliases_lxplus.sh     # lxplus/CERN specific
@@ -67,11 +67,22 @@ No re-sourcing needed — the symlinks in `~/.config/bash/` point directly into 
 
 ---
 
+## Switching prompts
+
+```bash
+bearmode    # switch to bear prompt
+wildmode    # switch to wild prompt
+```
+
+Both swap `~/.config/bash/prompt_active.sh` and reload instantly.
+
+---
+
 ## Bear prompt
 
-A reactive bear `ʕ•ᴥ•ʔ` flanks the current directory. Three things roll independently on a randomized interval:
+A reactive bear flanks the current directory. Three things roll independently on a randomized interval:
 
-**Face** — 21 variants, with classic/subtle/chill/sleepy/lovey weighted to appear more often:
+**Face** — 21 variants, with the most normal ones weighted to appear more often:
 
 ```
 ʕ•ᴥ•ʔ  ʕ·ᴥ·ʔ  ʕ°ᴥ°ʔ  ʕ-ᴥ-ʔ  ʕ♥ᴥ♥ʔ        ← weighted
@@ -79,18 +90,19 @@ A reactive bear `ʕ•ᴥ•ʔ` flanks the current directory. Three things roll 
 ʕ¬ᴥ¬ʔ  ʕ×ᴥ×ʔ  ʕ✿ᴥ✿ʔ  ʕ☆ᴥ☆ʔ  ʕ≖ᴥ≖ʔ        ← rare
 ```
 
-**Color** — body cycles through 28 brown/dark/polar shades (70% brown, 20% dark, 10% polar). Ears roll independently — 60% match the body, 40% go one shade darker for a two-tone effect.
+**Body color** — 28 shades, heavily skewed toward browns (70% brown, 20% dark, 10% polar white). Ears roll independently — 60% match the body, 40% go one shade darker for a two-tone effect.
 
 **Directory color** — drifts slowly through 9 shades of green. Neighboring shades are much more likely than big jumps:
 ```
 very dark forest → dark → medium dark → medium → teal-green → muted → soft → olive → light
 ```
 
-**Position** — 75% chance face stays on its current side, 25% chance it flips.
+**Position** — 75% chance face stays on its current side of the directory, 25% chance it flips.
 
-**On failure**, the bear stands alone with no directory: `ʕ×ᴥ×ʔ $`
+**On failure** the bear stands alone with no directory: `ʕ×ᴥ×ʔ $`
 
 **Interval** — randomized with an exponential decay tail:
+
 | Probability | Interval |
 |---|---|
 | 60% | 3–7 commands |
@@ -103,36 +115,26 @@ very dark forest → dark → medium dark → medium → teal-green → muted �
 
 ## Wild prompt
 
-A rotating cast of 35 faces — bears, cats, and ASCII expressions. Three rolls fire independently each interval, same timing distribution as bear mode:
+A rotating cast of **90 faces** across five tiers. Three rolls fire independently each interval, same timing distribution as bear mode:
 
-**Face** — bears, cats, and ASCII faces:
-```
-ʕ•ᴥ•ʔ  ʕ◉ᴥ◉ʔ  ʕ-ᴥ-ʔ  ʕ°ᴥ°ʔ       ← bears
-=(^.^)=  =(^ω^)=  =(^-^)=            ← cats
-(•‿•)  (¬‿¬)  (≧▽≦)  ( ͡° ͜ʖ ͡°)    ← ASCII faces
-```
+| Tier | Slots | Examples |
+|---|---|---|
+| Bears (classics weighted) | 16 | `ʕ•ᴥ•ʔ` `ʕ♥ᴥ♥ʔ` `ʕ☆ᴥ☆ʔ` `ʕ≖ᴥ≖ʔ` |
+| Cats (classics weighted) | 14 | `=(^.^)=` `=(≧ω≦)=` `=(^人^)=` |
+| Normal happy (double-weighted) | 24 | `(•‿•)` `(◕‿◕)` `(˘▽˘)` `(｡♥‿♥｡)` |
+| Expressive / fun | 26 | `(づ｡◕‿‿◕｡)づ` `(눈_눈)` `(⊙ω⊙)` `(T▽T)` |
+| Silly / rare | 10 | `ᕙ(⇀‸↼‶)ᕗ` `┌(・。・)┘` `(∩｀-´)⊃━☆ﾟ.*` |
 
-**Color** — 20 schemes, split between single warm tones and harmonious multicolor combos (outer/inner/outer). Colors chosen for readability: coral, peach, honey gold, soft lavender, sky blue, soft mint, warm yellow — no harsh neons.
+**Face color** — 20 schemes, 10 solid warm tones and 10 harmonious multicolor combos (outer/inner/outer). Colors chosen for readability: coral, peach, honey gold, soft lavender, sky blue, soft mint — no harsh neons.
 
 **Directory color** — steps forward 1–2 stops each interval around a 12-stop readable color wheel:
 ```
 honey gold → peach → coral → pink → lavender → sky → teal → mint → olive → green → amber → golden → …
 ```
 
-**Position** — 75% face right of directory, 25% face left.
+**Position** — 75% face right of directory, 25% face left. Rolls independently of face and color.
 
 **On failure**: `(×_×) $` alone in red.
-
----
-
-## Switching prompts
-
-```bash
-bearmode    # switch to bear prompt
-wildmode    # switch to wild prompt
-```
-
-Both swap `~/.config/bash/prompt_active.sh` and reload instantly — no sourcing needed.
 
 ---
 
@@ -144,14 +146,16 @@ Both swap `~/.config/bash/prompt_active.sh` and reload instantly — no sourcing
 | `ll` | `ls -lah` |
 | `..` / `...` | go up 1 / 2 directories |
 | `gs` / `gp` / `gl` | git status / push / log graph |
+| `gd` / `ga` / `gc` | git diff / add / commit -m |
 | `head20` / `tail20` | first / last 20 lines |
+| `logcheck` | `tail -n 50` — great for condor logs |
 | `reload` | `source ~/.bashrc` |
 | `bearmode` / `wildmode` | switch prompts |
 
 ### lxplus only
 | Alias / Command | Does |
 |---|---|
-| `lxp813` or `lxplus813` | `ssh lxplus813` |
+| `lxp813` or `lxplus813` | `ssh lxplus813` (any node number) |
 | `lxp?` | print current node name |
 | `cms` | source CMS environment |
 | `voms` | `voms-proxy-init --voms cms` |
@@ -166,6 +170,7 @@ Both swap `~/.config/bash/prompt_active.sh` and reload instantly — no sourcing
 | `code` | open in VS Code |
 | `brewup` | update + upgrade + cleanup Homebrew |
 | `showfiles` / `hidefiles` | toggle hidden files in Finder |
+| `pbc` / `pbp` | copy / paste via clipboard |
 
 ---
 
