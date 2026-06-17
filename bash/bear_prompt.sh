@@ -2,20 +2,23 @@
 # Works on both bash and zsh
 # - Face rolls on exponential interval
 # - Body color: heavily brown-skewed, occasionally dark or polar
-# - Ear color: independent roll, usually matches body, occasionally darker/black
+# - Ear color: independent roll, usually matches body, occasionally darker
+# - Directory color: drifts through greens, neighboring shades much more likely
 # - Position: 75% stays same side, 25% flips
 
 _bear_state=0
 _bear_color=0
 _bear_ear_color=0
+_bear_green=3       # start in middle of green range (0-8)
 _bear_face_left=0
 _bear_count=0
 _bear_exit=0
 _bear_interval=5
 
 _BEAR_POOL_SIZE=21
-_BEAR_COLOR_POOL=28   # expanded browns
-_BEAR_EAR_POOL=10     # ear color roll
+_BEAR_COLOR_POOL=28
+_BEAR_EAR_POOL=10
+_BEAR_GREEN_MAX=8   # indices 0-8
 
 _pick_bear_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
@@ -25,6 +28,21 @@ _pick_bear_interval() {
     elif (( roll <= 98 )); then _bear_interval=$(( RANDOM % 10 + 16))
     else                        _bear_interval=$(( RANDOM % 15 + 26))
     fi
+}
+
+# Green drift: 60% stay, 30% step ±1, 10% step ±2
+_drift_green() {
+    local roll=$(( RANDOM % 100 + 1 ))
+    local step=0
+    if   (( roll <= 60 )); then step=0
+    elif (( roll <= 75 )); then step=1
+    elif (( roll <= 90 )); then step=-1
+    elif (( roll <= 95 )); then step=2
+    else                        step=-2
+    fi
+    _bear_green=$(( _bear_green + step ))
+    (( _bear_green < 0 )) && _bear_green=0
+    (( _bear_green > _BEAR_GREEN_MAX )) && _bear_green=$_BEAR_GREEN_MAX
 }
 
 _pick_bear() {
@@ -39,6 +57,7 @@ _pick_bear() {
             fi
             _bear_color=$(( RANDOM % _BEAR_COLOR_POOL ))
             _bear_ear_color=$(( RANDOM % _BEAR_EAR_POOL ))
+            _drift_green
             local proll=$(( RANDOM % 4 ))
             if (( proll == 0 )); then
                 _bear_face_left=$(( _bear_face_left == 0 ? 1 : 0 ))
@@ -52,60 +71,66 @@ _pick_bear_interval
 
 _bear_get_face() {
     case $_bear_state in
-        0)  echo "ʕ•ᴥ•ʔ"  ;;  1)  echo "ʕ•ᴥ•ʔ"  ;;   # classic x2
-        2)  echo "ʕ·ᴥ·ʔ"  ;;  3)  echo "ʕ·ᴥ·ʔ"  ;;   # subtle x2
-        4)  echo "ʕ°ᴥ°ʔ"  ;;  5)  echo "ʕ°ᴥ°ʔ"  ;;   # chill x2
-        6)  echo "ʕ-ᴥ-ʔ"  ;;  7)  echo "ʕ-ᴥ-ʔ"  ;;   # sleepy x2
-        8)  echo "ʕ♥ᴥ♥ʔ"  ;;  9)  echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey x2
-        10) echo "ʕ◉ᴥ◉ʔ"  ;;  11) echo "ʕ⊙ᴥ⊙ʔ"  ;;   # wide-eyed, spooked
-        12) echo "ʕ≧ᴥ≦ʔ"  ;;  13) echo "ʕ^ᴥ^ʔ"  ;;   # excited, happy
-        14) echo "ʕ￫ᴥ￩ʔ"  ;;  15) echo "ʕ˘ᴥ˘ʔ"  ;;   # cross-eyed, content
-        16) echo "ʕ¬ᴥ¬ʔ"  ;;  17) echo "ʕ×ᴥ×ʔ"  ;;   # smug, grumpy
-        18) echo "ʕ✿ᴥ✿ʔ"  ;;  19) echo "ʕ☆ᴥ☆ʔ"  ;;   # floral, starry
-        20) echo "ʕ≖ᴥ≖ʔ"  ;;  *)  echo "ʕ•ᴥ•ʔ"  ;;   # suspicious
+        0)  echo "ʕ•ᴥ•ʔ"  ;;  1)  echo "ʕ•ᴥ•ʔ"  ;;
+        2)  echo "ʕ·ᴥ·ʔ"  ;;  3)  echo "ʕ·ᴥ·ʔ"  ;;
+        4)  echo "ʕ°ᴥ°ʔ"  ;;  5)  echo "ʕ°ᴥ°ʔ"  ;;
+        6)  echo "ʕ-ᴥ-ʔ"  ;;  7)  echo "ʕ-ᴥ-ʔ"  ;;
+        8)  echo "ʕ♥ᴥ♥ʔ"  ;;  9)  echo "ʕ♥ᴥ♥ʔ"  ;;
+        10) echo "ʕ◉ᴥ◉ʔ"  ;;  11) echo "ʕ⊙ᴥ⊙ʔ"  ;;
+        12) echo "ʕ≧ᴥ≦ʔ"  ;;  13) echo "ʕ^ᴥ^ʔ"  ;;
+        14) echo "ʕ￫ᴥ￩ʔ"  ;;  15) echo "ʕ˘ᴥ˘ʔ"  ;;
+        16) echo "ʕ¬ᴥ¬ʔ"  ;;  17) echo "ʕ×ᴥ×ʔ"  ;;
+        18) echo "ʕ✿ᴥ✿ʔ"  ;;  19) echo "ʕ☆ᴥ☆ʔ"  ;;
+        20) echo "ʕ≖ᴥ≖ʔ"  ;;  *)  echo "ʕ•ᴥ•ʔ"  ;;
     esac
 }
 
-# Body color — 0-19 browns (heavily weighted), 20-23 darks, 24-27 polar
+# Green shades: 0=darkest → 8=lightest
+# Centered around mid-dark greens (indices 2-5) which is where we start
+_bear_green_color() {
+    case $_bear_green in
+        0) echo "22"  ;;   # very dark forest green
+        1) echo "28"  ;;   # dark green
+        2) echo "29"  ;;   # medium dark green
+        3) echo "35"  ;;   # medium green ← default start
+        4) echo "36"  ;;   # medium teal-green
+        5) echo "71"  ;;   # muted mid green
+        6) echo "72"  ;;   # soft medium green
+        7) echo "107" ;;   # light olive green
+        8) echo "114" ;;   # light green
+        *) echo "35"  ;;
+    esac
+}
+
 _bear_body_color() {
     case $_bear_color in
-        0)  echo "130" ;;  1)  echo "130" ;;  # warm brown x2
-        2)  echo "94"  ;;  3)  echo "94"  ;;  # dark brown x2
-        4)  echo "137" ;;  5)  echo "137" ;;  # caramel x2
-        6)  echo "180" ;;  7)  echo "180" ;;  # tan x2
-        8)  echo "172" ;;  9)  echo "172" ;;  # golden brown x2
-        10) echo "101" ;;  11) echo "101" ;;  # muted brown x2
-        12) echo "131" ;;                      # rosy brown
-        13) echo "166" ;;                      # burnt sienna
-        14) echo "136" ;;                      # dark gold brown
-        15) echo "95"  ;;                      # deep muted brown
-        16) echo "138" ;;                      # warm greige
-        17) echo "179" ;;                      # honey
-        18) echo "173" ;;                      # light sienna
-        19) echo "100" ;;                      # olive brown
-        20) echo "58"  ;;                      # very dark brown
-        21) echo "52"  ;;                      # near black brown
-        22) echo "232" ;;                      # almost black
-        23) echo "235" ;;                      # dark grey
-        24) echo "253" ;;                      # near white
-        25) echo "255" ;;                      # white
-        26) echo "251" ;;                      # light grey polar
-        27) echo "231" ;;                      # bright white
+        0)  echo "130" ;;  1)  echo "130" ;;
+        2)  echo "94"  ;;  3)  echo "94"  ;;
+        4)  echo "137" ;;  5)  echo "137" ;;
+        6)  echo "180" ;;  7)  echo "180" ;;
+        8)  echo "172" ;;  9)  echo "172" ;;
+        10) echo "101" ;;  11) echo "101" ;;
+        12) echo "131" ;;  13) echo "166" ;;
+        14) echo "136" ;;  15) echo "95"  ;;
+        16) echo "138" ;;  17) echo "179" ;;
+        18) echo "173" ;;  19) echo "100" ;;
+        20) echo "58"  ;;  21) echo "52"  ;;
+        22) echo "232" ;;  23) echo "235" ;;
+        24) echo "253" ;;  25) echo "255" ;;
+        26) echo "251" ;;  27) echo "231" ;;
         *)  echo "130" ;;
     esac
 }
 
-# Ear color — 0-5: matches body (no accent), 6-7: one shade darker, 8-9: near black
-# Caller passes body color, we either return same or an accent
 _bear_ear_accent() {
     local body=$1
     case $_bear_ear_color in
-        0|1|2|3|4|5) echo "$body"  ;;   # 60% match body
-        6)            echo "94"    ;;   # 10% dark brown ear
-        7)            echo "58"    ;;   # 10% very dark brown ear
-        8)            echo "52"    ;;   # 10% near black ear
-        9)            echo "232"   ;;   # 10% almost black ear
-        *)            echo "$body" ;;
+        0|1|2|3|4|5) echo "$body" ;;
+        6)            echo "94"   ;;
+        7)            echo "58"   ;;
+        8)            echo "52"   ;;
+        9)            echo "232"  ;;
+        *)            echo "$body";;
     esac
 }
 
@@ -117,15 +142,14 @@ if [ -n "$ZSH_VERSION" ]; then
         local face=$(_bear_get_face)
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
-        local loc="%F{28}%1~%f"
+        local gc=$(_bear_green_color)
+        local loc="%F{${gc}}%1~%f"
+        local colored_face
 
         if [ $_bear_exit -eq 0 ]; then
-            # Color ears (first and last char) separately from body if accent
-            local colored_face
             if [ "$ear" = "$body" ]; then
                 colored_face="%F{${body}}${face}%f"
             else
-                # ʕ = first char, ʔ = last char, middle is body color
                 colored_face="%F{${ear}}ʕ%F{${body}}${face[2,-2]}%F{${ear}}ʔ%f"
             fi
             if [ $_bear_face_left -eq 1 ]; then
@@ -145,14 +169,15 @@ else
         local face=$(_bear_get_face)
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
+        local gc=$(_bear_green_color)
         local r="\[\e[0m\]"
-        local loc="\[\e[38;5;28m\]\W${r}"
+        local loc="\[\e[38;5;${gc}m\]\W${r}"
         local colored_face
 
         if [ "$ear" = "$body" ]; then
             colored_face="\[\e[38;5;${body}m\]${face}${r}"
         else
-            local inner="${face:1:-1}"   # strip first and last char
+            local inner="${face:1:-1}"
             colored_face="\[\e[38;5;${ear}m\]ʕ\[\e[38;5;${body}m\]${inner}\[\e[38;5;${ear}m\]ʔ${r}"
         fi
 

@@ -3,16 +3,19 @@
 #   1. which face
 #   2. which color scheme (some single, some multicolor)
 #   3. which side of the directory (left 25%, right 75%)
+# Directory color rotates through a readable color wheel each interval
 
 _wild_state=0
 _wild_color=0
 _wild_face_left=0
+_wild_dir_hue=0     # position on the directory color wheel (0-11)
 _wild_count=0
 _wild_exit=0
 _wild_interval=5
 
 _WILD_POOL_SIZE=35
-_WILD_COLOR_POOL=20   # number of color schemes
+_WILD_COLOR_POOL=20
+_WILD_HUE_MAX=11    # 12 stops around the wheel
 
 _pick_interval() {
     local roll=$(( RANDOM % 100 + 1 ))
@@ -37,6 +40,9 @@ _pick_wild() {
             fi
             _wild_color=$(( RANDOM % _WILD_COLOR_POOL ))
             _wild_face_left=$(( (RANDOM % 4) == 0 ? 1 : 0 ))
+            # Step dir hue forward 1 or 2 stops around the wheel
+            local hstep=$(( RANDOM % 2 + 1 ))
+            _wild_dir_hue=$(( (_wild_dir_hue + hstep) % (_WILD_HUE_MAX + 1) ))
             _pick_interval
         fi
     fi
@@ -67,13 +73,35 @@ _wild_get_face() {
     esac
 }
 
+
+# Readable color wheel for directory — 12 stops, no dark/unreadable colors
+# Warm → cool → warm, all mid-brightness, good contrast on dark terminals
+_wild_dir_color() {
+    case $_wild_dir_hue in
+        0)  echo "179" ;;   # honey gold
+        1)  echo "215" ;;   # warm peach
+        2)  echo "209" ;;   # coral
+        3)  echo "218" ;;   # soft pink
+        4)  echo "183" ;;   # lavender
+        5)  echo "117" ;;   # sky blue
+        6)  echo "152" ;;   # soft teal
+        7)  echo "157" ;;   # soft mint
+        8)  echo "107" ;;   # olive green
+        9)  echo "71"  ;;   # medium green
+        10) echo "136" ;;   # warm amber
+        11) echo "172" ;;   # golden
+        *)  echo "179" ;;
+    esac
+}
+
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
     precmd() {
         _pick_wild
         local face=$(_wild_get_face)
-        local loc="%F{28}%1~%f"
+        local dc=$(_wild_dir_color)
+        local loc="%F{${dc}}%1~%f"
         local colored_face
 
         if [ $_wild_exit -ne 0 ]; then
@@ -122,7 +150,8 @@ else
 
     _wild_prompt_bash() {
         local face=$(_wild_get_face)
-        local loc="\[\e[38;5;28m\]\W\[\e[0m\]"
+        local dc=$(_wild_dir_color)
+        local loc="\[\e[38;5;${dc}m\]\W\[\e[0m\]"
         local r="\[\e[0m\]"
         local colored_face
 
