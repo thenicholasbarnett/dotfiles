@@ -80,7 +80,7 @@ Both swap `~/.config/bash/prompt_active.sh` and reload instantly.
 
 ## Bear prompt
 
-A reactive bear flanks the current directory. Three things roll independently on a randomized interval:
+A reactive bear flanks (or splits) the current directory name. Four things roll independently on a randomized interval:
 
 **Face** — 21 variants, with the most normal ones weighted to appear more often:
 
@@ -97,7 +97,22 @@ A reactive bear flanks the current directory. Three things roll independently on
 very dark forest → dark → medium dark → medium → teal-green → muted → soft → olive → light
 ```
 
-**Position** — 75% chance face stays on its current side of the directory, 25% chance it flips.
+**Position** — sticky with a preference for the right side. Each interval rolls independently:
+
+| Current position | → right | → left | → middle |
+|---|---|---|---|
+| right | 65% | 33% | 2% |
+| left | 75% | 23% | 2% |
+| middle | 75% | 23% | 2% |
+
+When in the middle, the face splits the directory name with a space on each side. The split point follows a Gaussian distribution centered on the middle letter — so `dot ʕ•ᴥ•ʔ files` is common, `d ʕ•ᴥ•ʔ otfiles` is rare:
+
+```
+dotfiles ʕ•ᴥ•ʔ $          ← right (most common)
+ʕ·ᴥ·ʔ dotfiles $          ← left
+dot ʕ♥ᴥ♥ʔ files $         ← middle (Gaussian split)
+d ʕ≖ᴥ≖ʔ otfiles $         ← middle edge (rare)
+```
 
 **On failure** the bear stands alone with no directory: `ʕ×ᴥ×ʔ $`
 
@@ -115,7 +130,9 @@ very dark forest → dark → medium dark → medium → teal-green → muted �
 
 ## Wild prompt
 
-A rotating cast of **90 faces** across five tiers. Three rolls fire independently each interval, same timing distribution as bear mode:
+A rotating cast of **90 faces** across five tiers. Four things roll independently each interval, same timing distribution as bear mode:
+
+**Face pool** — weighted toward friendly normals:
 
 | Tier | Slots | Examples |
 |---|---|---|
@@ -132,7 +149,7 @@ A rotating cast of **90 faces** across five tiers. Three rolls fire independentl
 honey gold → peach → coral → pink → lavender → sky → teal → mint → olive → green → amber → golden → …
 ```
 
-**Position** — 75% face right of directory, 25% face left. Rolls independently of face and color.
+**Position** — same sticky logic as bear mode (right-preferred, 2% middle with Gaussian split).
 
 **On failure**: `(×_×) $` alone in red.
 
