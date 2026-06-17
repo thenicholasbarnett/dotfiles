@@ -52,7 +52,7 @@ _pick_bear() {
 
 _pick_bear_interval
 
-_BEAR_POOL_SIZE=20
+_BEAR_POOL_SIZE=21
 
 _bear_get_face() {
     case $_bear_state in
@@ -75,7 +75,9 @@ _bear_get_face() {
         14) echo "ʕ¬ᴥ¬ʔ"  ;;   # smug
         15) echo "ʕ×ᴥ×ʔ"  ;;   # grumpy (not the error bear, just grumpy)
         16) echo "ʕ✿ᴥ✿ʔ"  ;;   # floral
-        17) echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey
+        17) echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey (double weight)
+        # Extra slot for heart eyes
+        20) echo "ʕ♥ᴥ♥ʔ"  ;;   # lovey
         18) echo "ʕ☆ᴥ☆ʔ"  ;;   # starry
         19) echo "ʕ≖ᴥ≖ʔ"  ;;   # suspicious
         *)  echo "ʕ•ᴥ•ʔ"  ;;
