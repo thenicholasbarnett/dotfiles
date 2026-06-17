@@ -33,19 +33,19 @@ _bear_get_face() {
 
 if [ -n "$ZSH_VERSION" ]; then
     # ── zsh ──────────────────────────────────────────────────────────────
+    # In zsh, %F{n} color codes only work when set directly in PS1,
+    # not inside $(...) subshells. So we rebuild PS1 in precmd instead.
     setopt PROMPT_SUBST
-    precmd() { _pick_bear; }
 
-    _bear_prompt_zsh() {
+    precmd() {
+        _pick_bear
         local face=$(_bear_get_face)
         if [ $_last_exit -eq 0 ]; then
-            printf "%%F{28}%%1~%%f %%F{130}%s%%f" "$face"
+            PS1="%F{28}%1~%f %F{130}${face}%f $ "
         else
-            printf "%%F{130}ʕ×ᴥ×ʔ%%f"
+            PS1="%F{130}ʕ×ᴥ×ʔ%f $ "
         fi
     }
-
-    PS1='$(_bear_prompt_zsh) $ '
 
 else
     # ── bash ─────────────────────────────────────────────────────────────
