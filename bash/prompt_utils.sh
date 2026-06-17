@@ -15,8 +15,8 @@ export HISTSIZE=10000
 export HISTFILESIZE=20000
 export HISTCONTROL=ignoredups:erasedups
 
-# Append to history rather than overwriting
-shopt -s histappend
-
-# Check window size after each command
-shopt -s checkwinsize
+# bash-only options
+if [ -z "$ZSH_VERSION" ]; then
+    shopt -s histappend    # append to history rather than overwriting
+    shopt -s checkwinsize  # check window size after each command
+fi
