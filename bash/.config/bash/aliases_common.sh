@@ -30,11 +30,11 @@ alias path='echo $PATH | tr ":" "\n"'
 # Stored as a helper so both bash and zsh handlers can call it
 _ht_cmd() {
     local cmd="$1"; shift
-    if [[ "$cmd" =~ ^t([0-9]+)$ ]]; then
-        tail -n "${BASH_REMATCH[1]}" "$@"
+    if [[ "$cmd" =~ ^(t|tail)([0-9]+)$ ]]; then
+        tail -n "${BASH_REMATCH[2]}" "$@"
         return 0
-    elif [[ "$cmd" =~ ^h([0-9]+)$ ]]; then
-        head -n "${BASH_REMATCH[1]}" "$@"
+    elif [[ "$cmd" =~ ^(h|head)([0-9]+)$ ]]; then
+        head -n "${BASH_REMATCH[2]}" "$@"
         return 0
     fi
     return 1
