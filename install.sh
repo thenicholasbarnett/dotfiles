@@ -27,6 +27,14 @@ for f in \
     "$HOME/.config/bash/wild_prompt.sh" \
     "$HOME/.config/bash/prompt_utils.sh" \
     "$HOME/.config/bash/prompt_active.sh" \
+    "$HOME/.config/bash/aliases/aliases_common.sh" \
+    "$HOME/.config/bash/aliases/aliases_lxplus.sh" \
+    "$HOME/.config/bash/aliases/aliases_local.sh" \
+    "$HOME/.config/bash/aliases/aliases_mac.sh" \
+    "$HOME/.config/bash/prompts/bear_prompt.sh" \
+    "$HOME/.config/bash/prompts/wild_prompt.sh" \
+    "$HOME/.config/bash/prompts/prompt_utils.sh" \
+    "$HOME/.config/bash/prompts/prompt_active.sh" \
     "$HOME/.gitconfig"
 do
     [ -L "$f" ] && rm "$f" && echo "    removed $f"
