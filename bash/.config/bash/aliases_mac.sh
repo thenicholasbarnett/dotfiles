@@ -22,12 +22,18 @@ _lxp_ssh() {
 
 # bash
 command_not_found_handle() {
-    _lxp_ssh "$1" || { echo "bash: $1: command not found"; return 127; }
+    _ht_cmd "$@" && return 0
+    _lxp_ssh "$1" && return 0
+    echo "bash: $1: command not found"
+    return 127
 }
 
 # zsh
 command_not_found_handler() {
-    _lxp_ssh "$1" || { echo "zsh: $1: command not found"; return 127; }
+    _ht_cmd "$@" && return 0
+    _lxp_ssh "$1" && return 0
+    echo "zsh: $1: command not found"
+    return 127
 }
 
 # Open VS Code from terminal

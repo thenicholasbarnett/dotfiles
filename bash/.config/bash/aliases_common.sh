@@ -17,18 +17,30 @@ alias gd='git diff'
 alias ga='git add'
 alias gc='git commit -m'
 
-# File inspection
-alias head20='head -n 20'
-alias tail20='tail -n 20'
-alias logcheck='tail -n 50'
-alias subhead='head -n 30'
-
 # Safer file operations
 alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
-# Prompt switching — swaps the active symlink and reloads
+# Misc
+alias path='echo $PATH | tr ":" "\n"'
+
+# head/tail by number — t50 file.log → tail -n 50 file.log
+#                        h20 file.cpp → head -n 20 file.cpp
+# Stored as a helper so both bash and zsh handlers can call it
+_ht_cmd() {
+    local cmd="$1"; shift
+    if [[ "$cmd" =~ ^t([0-9]+)$ ]]; then
+        tail -n "${BASH_REMATCH[1]}" "$@"
+        return 0
+    elif [[ "$cmd" =~ ^h([0-9]+)$ ]]; then
+        head -n "${BASH_REMATCH[1]}" "$@"
+        return 0
+    fi
+    return 1
+}
+
+# Prompt switching
 bearmode() {
     ln -sf ~/.config/bash/bear_prompt.sh ~/.config/bash/prompt_active.sh
     source ~/.config/bash/prompt_active.sh
@@ -39,13 +51,7 @@ wildmode() {
     source ~/.config/bash/prompt_active.sh
     echo "Wild mode activated (•‿•)"
 }
-
-# Misc
-alias reload='source ~/.bashrc'
-alias path='echo $PATH | tr ":" "\n"'
-
 lamemode() {
-    # Restore shell default prompt and clean up bear/wild state
     if [ -n "$ZSH_VERSION" ]; then
         PS1="%n@%m %1~ %# "
         precmd() {}
@@ -53,10 +59,8 @@ lamemode() {
         PS1='\u@\h \W \$ '
         PROMPT_COMMAND=''
     fi
-    # Unset all bear state
     unset _bear_state _bear_color _bear_ear_color _bear_green _bear_pos \
           _bear_split _bear_count _bear_exit _bear_interval
-    # Unset all wild state
     unset _wild_state _wild_color _wild_pos _wild_split _wild_dir_hue \
           _wild_count _wild_exit _wild_interval _wild_face_left
     echo "Lame mode activated. Welcome back to the boring terminal."
