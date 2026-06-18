@@ -6,23 +6,37 @@ Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear and 
 
 ## Structure
 
+The repo is organized as stow packages — each top-level folder mirrors your home directory. Running `stow bash` symlinks `bash/.config/bash/` into `~/.config/bash/` automatically.
+
 ```
 dotfiles/
 ├── bash/
-│   ├── bear_prompt.sh        # reactive bear PS1 with drifting colors
-│   ├── wild_prompt.sh        # rotating cast of 90 faces in color
-│   ├── prompt_utils.sh       # history, colors, shell options
-│   ├── aliases_common.sh     # aliases that work everywhere
-│   ├── aliases_lxplus.sh     # lxplus/CERN specific
-│   └── aliases_mac.sh        # macOS specific
+│   └── .config/
+│       └── bash/
+│           ├── bear_prompt.sh        # reactive bear PS1
+│           ├── wild_prompt.sh        # rotating cast of 90 faces
+│           ├── prompt_utils.sh       # history, colors, shell options
+│           ├── aliases_common.sh     # aliases that work everywhere
+│           ├── aliases_lxplus.sh     # lxplus/CERN specific
+│           └── aliases_mac.sh        # macOS specific
 ├── git/
-│   └── gitconfig             # git aliases and defaults
-└── install.sh                # symlinks everything into place
+│   └── .gitconfig                    # git aliases and defaults
+├── install.sh                        # runs stow for all packages
+└── README.md
 ```
 
 ---
 
 ## Install
+
+### Prerequisites
+
+```bash
+# macOS
+brew install stow
+
+# lxplus — stow is already available at /usr/bin/stow
+```
 
 ### lxplus (bash, AFS)
 
@@ -39,23 +53,12 @@ source ~/.bashrc
 git clone git@github.com:thenicholasbarnett/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh
-```
-
-Then add the sourcing loop to `~/.zshrc`:
-
-```zsh
-for f in ~/.config/bash/*.sh; do
-    [[ "$f" == *bear_prompt.sh ]] && continue
-    [[ "$f" == *wild_prompt.sh ]] && continue
-    [ -f "$f" ] && source "$f"
-done
-```
-
-```bash
 source ~/.zshrc
 ```
 
-`install.sh` detects lxplus vs macOS and symlinks the right alias file. It creates `~/.config/bash/prompt_active.sh` pointing at `bear_prompt.sh` by default. Bear and wild prompt files are excluded from the auto-sourcing loop — only `prompt_active.sh` loads the active prompt.
+`install.sh` runs `stow bash` and `stow git`, which symlink everything into `~` by mirroring the package directory structure. It also creates `~/.config/bash/prompt_active.sh` pointing at `bear_prompt.sh` by default, and patches `~/.bashrc` or `~/.zshrc` with the sourcing loop.
+
+The sourcing loop skips `bear_prompt.sh` and `wild_prompt.sh` directly — only `prompt_active.sh` loads the active prompt, so both files can coexist without clobbering each other.
 
 ### Updating
 
@@ -63,7 +66,19 @@ source ~/.zshrc
 cd ~/dotfiles && git pull
 ```
 
-No re-sourcing needed — the symlinks in `~/.config/bash/` point directly into the repo.
+No re-stowing needed — the symlinks already point into the repo.
+
+### Adding a new stow package
+
+To track a new config (e.g. vim):
+
+```bash
+mkdir -p ~/dotfiles/vim/.config/nvim
+mv ~/.config/nvim/init.lua ~/dotfiles/vim/.config/nvim/
+cd ~/dotfiles
+stow --target="$HOME" vim
+git add vim && git commit -m "add vim config"
+```
 
 ---
 

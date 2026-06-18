@@ -1,46 +1,41 @@
 #!/usr/bin/env bash
-# install.sh — run once to symlink dotfiles into place
+# install.sh — use GNU stow to symlink dotfiles into place
 # Works on lxplus (AFS) and macOS
 
 set -e
 
 DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-mkdir -p ~/.config/bash
+cd "$DOTFILES"
+
+# Check stow is available
+if ! command -v stow &>/dev/null; then
+    echo "GNU stow not found. Install it first:"
+    echo "  macOS:  brew install stow"
+    echo "  lxplus: stow is available at /usr/bin/stow"
+    exit 1
+fi
 
 echo "Installing dotfiles from $DOTFILES..."
 
-# Prompt files live in repo but are NOT auto-sourced directly —
-# only the active one is symlinked as prompt_active.sh
-ln -sf "$DOTFILES/bash/bear_prompt.sh"    ~/.config/bash/bear_prompt.sh
-ln -sf "$DOTFILES/bash/wild_prompt.sh"    ~/.config/bash/wild_prompt.sh
+# Stow each package — stow mirrors the directory structure into $HOME
+stow --target="$HOME" --restow bash
+echo "  Stowed: bash (.config/bash/)"
 
-# Default active prompt: bear
-ln -sf "$DOTFILES/bash/bear_prompt.sh"    ~/.config/bash/prompt_active.sh
-echo "  Active prompt: bear (run 'wildmode' to switch)"
+stow --target="$HOME" --restow git
+echo "  Stowed: git (.gitconfig)"
 
-# Always symlink these
-ln -sf "$DOTFILES/bash/prompt_utils.sh"   ~/.config/bash/prompt_utils.sh
-ln -sf "$DOTFILES/bash/aliases_common.sh" ~/.config/bash/aliases_common.sh
-
-# Detect machine and symlink the right aliases
-if hostname | grep -q "lxplus"; then
-    ln -sf "$DOTFILES/bash/aliases_lxplus.sh" ~/.config/bash/aliases_local.sh
-    echo "  Detected lxplus — linking lxplus aliases"
-elif [[ "$OSTYPE" == "darwin"* ]]; then
-    ln -sf "$DOTFILES/bash/aliases_mac.sh" ~/.config/bash/aliases_local.sh
-    echo "  Detected macOS — linking mac aliases"
-else
-    echo "  Unknown machine type — skipping local aliases"
+# Create prompt_active.sh symlink pointing to bear by default
+# (stow handles the .config/bash/ dir, we just need this one extra link)
+if [ ! -f "$HOME/.config/bash/prompt_active.sh" ]; then
+    ln -sf "$HOME/.config/bash/bear_prompt.sh" "$HOME/.config/bash/prompt_active.sh"
+    echo "  Active prompt: bear (run 'wildmode' to switch)"
 fi
 
-# Symlink gitconfig
-ln -sf "$DOTFILES/git/gitconfig" ~/.gitconfig
-echo "  Linked gitconfig"
-
-# Add sourcing loop to ~/.bashrc if not already there
-# The loop sources everything EXCEPT bear_prompt.sh and wild_prompt.sh directly
-if ! grep -q "config/bash" ~/.bashrc; then
-    cat >> ~/.bashrc << 'EOF'
+# Patch ~/.bashrc on lxplus or ~/.zshrc on mac to source the loop
+_patch_shell_rc() {
+    local rcfile=$1
+    if ! grep -q "config/bash" "$rcfile" 2>/dev/null; then
+        cat >> "$rcfile" << 'EOF'
 
 # Source modular bash configs
 for f in ~/.config/bash/*.sh; do
@@ -49,10 +44,17 @@ for f in ~/.config/bash/*.sh; do
     [ -f "$f" ] && source "$f"
 done
 EOF
-    echo "  Patched ~/.bashrc"
-else
-    echo "  ~/.bashrc already patched, skipping"
+        echo "  Patched $rcfile"
+    else
+        echo "  $rcfile already patched, skipping"
+    fi
+}
+
+if hostname | grep -q "lxplus"; then
+    _patch_shell_rc "$HOME/.bashrc"
+elif [[ "$OSTYPE" == "darwin"* ]]; then
+    _patch_shell_rc "$HOME/.zshrc"
 fi
 
 echo ""
-echo "Done! Run: source ~/.bashrc"
+echo "Done! Run: source ~/.bashrc  (or ~/.zshrc on mac)"
