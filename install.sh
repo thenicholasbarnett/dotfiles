@@ -17,21 +17,38 @@ fi
 
 echo "Installing dotfiles from $DOTFILES..."
 
-# Stow each package — stow mirrors the directory structure into $HOME
+# Remove any old symlinks that predate stow (so stow can adopt cleanly)
+echo "  Clearing old symlinks..."
+for f in \
+    "$HOME/.config/bash/aliases_common.sh" \
+    "$HOME/.config/bash/aliases_lxplus.sh" \
+    "$HOME/.config/bash/aliases_local.sh" \
+    "$HOME/.config/bash/aliases_mac.sh" \
+    "$HOME/.config/bash/bear_prompt.sh" \
+    "$HOME/.config/bash/wild_prompt.sh" \
+    "$HOME/.config/bash/prompt_utils.sh" \
+    "$HOME/.config/bash/prompt_active.sh" \
+    "$HOME/.gitconfig"
+do
+    [ -L "$f" ] && rm "$f" && echo "    removed $f"
+done
+
+mkdir -p "$HOME/.config/bash"
+
+# Stow each package
 stow --target="$HOME" --restow bash
-echo "  Stowed: bash (.config/bash/)"
+echo "  Stowed: bash → ~/.config/bash/"
 
 stow --target="$HOME" --restow git
-echo "  Stowed: git (.gitconfig)"
+echo "  Stowed: git  → ~/.gitconfig"
 
-# Create prompt_active.sh symlink pointing to bear by default
-# (stow handles the .config/bash/ dir, we just need this one extra link)
+# Create prompt_active.sh pointing to bear by default
 if [ ! -f "$HOME/.config/bash/prompt_active.sh" ]; then
     ln -sf "$HOME/.config/bash/bear_prompt.sh" "$HOME/.config/bash/prompt_active.sh"
     echo "  Active prompt: bear (run 'wildmode' to switch)"
 fi
 
-# Patch ~/.bashrc on lxplus or ~/.zshrc on mac to source the loop
+# Patch shell rc file with sourcing loop
 _patch_shell_rc() {
     local rcfile=$1
     if ! grep -q "config/bash" "$rcfile" 2>/dev/null; then
@@ -57,4 +74,4 @@ elif [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 echo ""
-echo "Done! Run: source ~/.bashrc  (or ~/.zshrc on mac)"
+echo "Done! Run: source ~/.zshrc  (or ~/.bashrc on lxplus)"
