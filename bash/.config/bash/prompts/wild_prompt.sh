@@ -194,18 +194,8 @@ if [ -n "$ZSH_VERSION" ]; then
             return
         fi
 
-        # If eye color active, tint the inner chars of the face
-        # For faces with brackets: color inner portion with eye tint
-        if [ -n "$eyec" ] && [ ${#face} -gt 2 ]; then
-            local f_open="${face[1]}"
-            local f_inner="${face[2,-2]}"
-            local f_close="${face[-1]}"
-            face="${f_open}%F{${eyec}}${f_inner}%f${f_close}"
-        fi
-
-        # 20 color schemes — some single, some multicolor
-        # Color schemes — warmer, higher contrast, more readable
-        # Single colors: 0-9, Multicolor: 10-19
+        # Color schemes — single 0-9, multicolor 10-19
+        # Eye tint applied after, only on single-color schemes (0-9)
         case $_wild_color in
             0)  colored_face="%F{172}${face}%f"                                                 ;;  # golden
             1)  colored_face="%F{209}${face}%f"                                                 ;;  # coral
@@ -230,6 +220,18 @@ if [ -n "$ZSH_VERSION" ]; then
             19) colored_face="%F{218}${face[1,2]}%F{222}${face[3,-3]}%F{218}${face[-2,-1]}%f"  ;;  # pink/yellow/pink
             *)  colored_face="%F{172}${face}%f"                                                 ;;
         esac
+
+        # Apply eye tint on single-color schemes only, safe bracket faces only
+        if [ -n "$eyec" ] && (( _wild_color <= 9 )) && (( ${#face} >= 3 )); then
+            local fc="${face[1]}"
+            case "$fc" in
+                '('|'='|'['|'<')
+                    local inner="${face[2,-2]}"
+                    local lc="${face[-1]}"
+                    colored_face="%F{${eyec}}${fc}${inner}${lc}%f"
+                    ;;
+            esac
+        fi
 
         local dir="${(%):-%1~}"
         local len=${#dir}
@@ -260,14 +262,6 @@ else
         if [ $_wild_exit -ne 0 ]; then
             printf "\[\e[1;31m\](×_×)\[\e[0m\]"
             return
-        fi
-
-        # Apply eye tint to inner chars if active
-        if [ -n "$eyec" ] && [ ${#face} -gt 2 ]; then
-            local f_open="${face:0:1}"
-            local f_inner="${face:1:${#face}-2}"
-            local f_close="${face: -1}"
-            face="${f_open}\[\e[38;5;${eyec}m\]${f_inner}${r}${f_close}"
         fi
 
         local c1 c2
