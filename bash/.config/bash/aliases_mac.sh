@@ -4,6 +4,9 @@
 # SSH to lxplus nodes — no space, number attached directly
 # Usage: lxp813    →  ssh nbarnett@lxplus813.cern.ch
 #        lxplus813 →  same thing
+# Plain lxp or lxplus → ssh nbarnett@lxplus.cern.ch
+alias lxp='ssh nbarnett@lxplus.cern.ch'
+alias lxplus='ssh nbarnett@lxplus.cern.ch'
 
 _lxp_ssh() {
     local cmd="$1" node=""
