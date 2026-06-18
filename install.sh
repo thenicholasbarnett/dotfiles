@@ -59,8 +59,12 @@ for f in ~/.config/bash/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
 done
 
-# Source active prompt
-[ -f ~/.config/bash/prompts/prompt_active.sh ] && source ~/.config/bash/prompts/prompt_active.sh
+# Source prompt utilities and active prompt
+for f in ~/.config/bash/prompts/*.sh; do
+    [[ "$f" == *bear_prompt.sh ]] && continue
+    [[ "$f" == *wild_prompt.sh ]] && continue
+    [ -f "$f" ] && source "$f"
+done
 EOF
         echo "  Patched $rcfile"
     else
