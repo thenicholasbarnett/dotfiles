@@ -42,13 +42,13 @@ _ht_cmd() {
 
 # Prompt switching
 bearmode() {
-    ln -sf ~/.config/bash/bear_prompt.sh ~/.config/bash/prompt_active.sh
-    source ~/.config/bash/prompt_active.sh
+    ln -sf ~/.config/bash/prompts/bear_prompt.sh ~/.config/bash/prompts/prompt_active.sh
+    source ~/.config/bash/prompts/prompt_active.sh
     echo "Bear mode activated ʕ•ᴥ•ʔ"
 }
 wildmode() {
-    ln -sf ~/.config/bash/wild_prompt.sh ~/.config/bash/prompt_active.sh
-    source ~/.config/bash/prompt_active.sh
+    ln -sf ~/.config/bash/prompts/wild_prompt.sh ~/.config/bash/prompts/prompt_active.sh
+    source ~/.config/bash/prompts/prompt_active.sh
     echo "Wild mode activated (•‿•)"
 }
 lamemode() {

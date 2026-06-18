@@ -7,7 +7,6 @@ set -e
 DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
-# Check stow is available
 if ! command -v stow &>/dev/null; then
     echo "GNU stow not found. Install it first:"
     echo "  macOS:  brew install stow"
@@ -17,7 +16,7 @@ fi
 
 echo "Installing dotfiles from $DOTFILES..."
 
-# Remove any old symlinks that predate stow (so stow can adopt cleanly)
+# Remove old symlinks that predate stow or the new structure
 echo "  Clearing old symlinks..."
 for f in \
     "$HOME/.config/bash/aliases_common.sh" \
@@ -33,37 +32,39 @@ do
     [ -L "$f" ] && rm "$f" && echo "    removed $f"
 done
 
-mkdir -p "$HOME/.config/bash"
+mkdir -p "$HOME/.config/bash/prompts" "$HOME/.config/bash/aliases"
 
-# Stow each package
+# Stow packages
 stow --target="$HOME" --restow bash
-echo "  Stowed: bash → ~/.config/bash/"
+echo "  Stowed: bash → ~/.config/bash/{prompts,aliases}/"
 
 stow --target="$HOME" --restow git
 echo "  Stowed: git  → ~/.gitconfig"
 
-# Create prompt_active.sh pointing to bear by default
-if [ ! -f "$HOME/.config/bash/prompt_active.sh" ]; then
-    ln -sf "$HOME/.config/bash/bear_prompt.sh" "$HOME/.config/bash/prompt_active.sh"
+# Default active prompt: bear
+if [ ! -f "$HOME/.config/bash/prompts/prompt_active.sh" ]; then
+    ln -sf "$HOME/.config/bash/prompts/bear_prompt.sh" \
+           "$HOME/.config/bash/prompts/prompt_active.sh"
     echo "  Active prompt: bear (run 'wildmode' to switch)"
 fi
 
-# Patch shell rc file with sourcing loop
+# Patch shell rc with updated sourcing loop
 _patch_shell_rc() {
     local rcfile=$1
     if ! grep -q "config/bash" "$rcfile" 2>/dev/null; then
         cat >> "$rcfile" << 'EOF'
 
-# Source modular bash configs
-for f in ~/.config/bash/*.sh; do
-    [[ "$f" == *bear_prompt.sh ]] && continue
-    [[ "$f" == *wild_prompt.sh ]] && continue
+# Source aliases
+for f in ~/.config/bash/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
 done
+
+# Source active prompt
+[ -f ~/.config/bash/prompts/prompt_active.sh ] && source ~/.config/bash/prompts/prompt_active.sh
 EOF
         echo "  Patched $rcfile"
     else
-        echo "  $rcfile already patched, skipping"
+        echo "  $rcfile already patched — update the sourcing loop manually if needed"
     fi
 }
 
@@ -74,4 +75,4 @@ elif [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 echo ""
-echo "Done! Run: source ~/.zshrc  (or ~/.bashrc on lxplus)"
+echo "Done! Run: source ~/.bashrc  (or ~/.zshrc on mac)"

@@ -24,21 +24,20 @@ alias ts='tmux ls'                      # list sessions
 # Usage: lxp813    →  ssh lxplus813
 #        lxplus813 →  same thing
 command_not_found_handle() {
-    local cmd="$1"
+    local cmd="$1"; shift
+    # head/tail by number
+    _ht_cmd "$cmd" "$@" 2>/dev/null && return 0
+    # lxp node ssh
     local node=""
-
-    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]]; then
-        node="${BASH_REMATCH[1]}"
-    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then
-        node="${BASH_REMATCH[1]}"
+    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]];    then node="${BASH_REMATCH[1]}"
+    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then node="${BASH_REMATCH[1]}"
     fi
-
     if [ -n "$node" ]; then
         ssh lxplus${node}
-    else
-        echo "bash: $cmd: command not found"
-        return 127
+        return 0
     fi
+    echo "bash: $cmd: command not found" >&2
+    return 127
 }
 
 # Print current lxplus node name (e.g. lxplus813)

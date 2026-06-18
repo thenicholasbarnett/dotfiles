@@ -13,16 +13,31 @@ dotfiles/
 ├── bash/
 │   └── .config/
 │       └── bash/
-│           ├── bear_prompt.sh        # reactive bear PS1
-│           ├── wild_prompt.sh        # rotating cast of 90 faces
-│           ├── prompt_utils.sh       # history, colors, shell options
-│           ├── aliases_common.sh     # aliases that work everywhere
-│           ├── aliases_lxplus.sh     # lxplus/CERN specific
-│           └── aliases_mac.sh        # macOS specific
+│           ├── prompts/
+│           │   ├── bear_prompt.sh        # reactive bear PS1
+│           │   ├── wild_prompt.sh        # rotating cast of 90 faces
+│           │   └── prompt_active.sh      # symlink → active prompt (created by install.sh)
+│           └── aliases/
+│               ├── aliases_common.sh     # aliases that work everywhere
+│               ├── aliases_lxplus.sh     # lxplus/CERN specific
+│               ├── aliases_mac.sh        # macOS specific
+│               └── prompt_utils.sh       # history, colors, shell options
 ├── git/
-│   └── .gitconfig                    # git aliases and defaults
-├── install.sh                        # runs stow for all packages
+│   └── .gitconfig                        # git aliases and defaults
+├── install.sh                            # runs stow for all packages
 └── README.md
+```
+
+The shell rc file sources `aliases/` and `prompts/prompt_active.sh` separately:
+
+```zsh
+# Source aliases
+for f in ~/.config/bash/aliases/*.sh; do
+    [ -f "$f" ] && source "$f"
+done
+
+# Source active prompt
+[ -f ~/.config/bash/prompts/prompt_active.sh ] && source ~/.config/bash/prompts/prompt_active.sh
 ```
 
 ---
