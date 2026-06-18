@@ -6,6 +6,9 @@ alias cms='source /cvmfs/cms.cern.ch/cmsset_default.sh'
 alias crab='source /cvmfs/cms.cern.ch/crab3/crab.sh'
 alias voms='voms-proxy-init --rfc --voms cms -valid 192:00'
 
+# Grid proxy
+export X509_USER_PROXY=~/tmp/x509up_u164661
+
 # Directory shortcuts
 alias work='cd /afs/cern.ch/work/n/nbarnett'
 alias group='cd /eos/cms/store/group/phys_heavyions/nbarnett'
