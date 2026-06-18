@@ -55,11 +55,6 @@ _pick_wild() {
             else
                 if (( proll <= 83 )); then _wild_pos=0; else _wild_pos=1; fi
             fi
-                # currently middle: 75% go right, 23% go left
-                if (( proll <= 77 )); then _wild_pos=0
-                else                       _wild_pos=1
-                fi
-            fi
             # Step dir hue forward 1 or 2 stops around the wheel
             local hstep=$(( RANDOM % 2 + 1 ))
             _wild_dir_hue=$(( (_wild_dir_hue + hstep) % (_WILD_HUE_MAX + 1) ))
