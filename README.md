@@ -60,8 +60,8 @@ brew install stow
 ### lxplus (bash, AFS)
 
 ```bash
-git clone git@github.com:thenicholasbarnett/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ./install.sh
 source ~/.bashrc
 ```
@@ -69,8 +69,8 @@ source ~/.bashrc
 ### macOS (zsh)
 
 ```bash
-git clone git@github.com:thenicholasbarnett/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ./install.sh
 source ~/.zshrc
 ```
@@ -82,7 +82,7 @@ The sourcing loop skips `bear_prompt.sh` and `wild_prompt.sh` directly — only 
 ### Updating
 
 ```bash
-cd ~/dotfiles && git pull
+cd ~/.dotfiles && git pull
 ```
 
 No re-stowing needed — the symlinks already point into the repo.
@@ -92,9 +92,9 @@ No re-stowing needed — the symlinks already point into the repo.
 To track a new config (e.g. vim):
 
 ```bash
-mkdir -p ~/dotfiles/vim/.config/nvim
-mv ~/.config/nvim/init.lua ~/dotfiles/vim/.config/nvim/
-cd ~/dotfiles
+mkdir -p ~/.dotfiles/vim/.config/nvim
+mv ~/.config/nvim/init.lua ~/.dotfiles/vim/.config/nvim/
+cd ~/.dotfiles
 stow --target="$HOME" vim
 git add vim && git commit -m "add vim config"
 ```
@@ -241,10 +241,10 @@ honey gold → peach → coral → pink → lavender → sky → teal → mint �
 
 ```bash
 # Create the file
-vim ~/dotfiles/bash/my_module.sh
+vim ~/.dotfiles/bash/my_module.sh
 
 # Symlink it
-ln -sf ~/dotfiles/bash/my_module.sh ~/.config/bash/my_module.sh
+ln -sf ~/.dotfiles/bash/my_module.sh ~/.config/bash/my_module.sh
 
 # Reload
 source ~/.bashrc   # or source ~/.zshrc on mac
