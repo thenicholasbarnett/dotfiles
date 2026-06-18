@@ -12,8 +12,6 @@ export X509_USER_PROXY=~/tmp/x509up_u164661
 # Directory shortcuts
 alias work='cd /afs/cern.ch/work/n/nbarnett'
 alias group='cd /eos/cms/store/group/phys_heavyions/nbarnett'
-alias myeos='cd /eos/cms/store/group/phys_heavyions/nbarnett'
-alias eosmount='eos root://eoscms.cern.ch'
 
 # Tmux
 alias tt='tmux new-session -A -D -s'   # tt mysession — attach or create
