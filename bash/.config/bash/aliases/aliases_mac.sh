@@ -1,5 +1,6 @@
 # === aliases_mac.sh ===
 # Aliases and functions for macOS
+[[ "$OSTYPE" != darwin* ]] && return
 
 # SSH to lxplus nodes — no space, number attached directly
 # Usage: lxp813    →  ssh nbarnett@lxplus813.cern.ch

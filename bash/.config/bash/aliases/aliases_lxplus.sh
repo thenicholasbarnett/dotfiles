@@ -1,5 +1,6 @@
 # === aliases_lxplus.sh ===
 # Aliases and functions for lxplus / CERN environment
+hostname 2>/dev/null | grep -q lxplus || return
 
 # CMS environment
 alias cms='source /cvmfs/cms.cern.ch/cmsset_default.sh'
