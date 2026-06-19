@@ -40,16 +40,20 @@ SHELL_FILES=(
     bash/.config/bash/aliases/aliases_mac.sh
     bash/.config/bash/prompts/bear_prompt.sh
     bash/.config/bash/prompts/wild_prompt.sh
-    bash/.config/bash/prompts/prof_prompt.sh
     bash/.config/bash/prompts/prompt_utils.sh
 )
 for f in "${SHELL_FILES[@]}"; do
     check "bash -n '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly"
 done
-# aliases_common.sh uses zsh-only syntax (precmd() {}) inside lamemode — skip bash -n,
-# verify it parses under zsh instead
-check "zsh -n '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh' 2>/dev/null" \
-    "aliases_common.sh parses cleanly (zsh — has zsh-only syntax)"
+# These files use zsh-only syntax (precmd() {}, zle) inside ZSH_VERSION guards —
+# skip bash -n, verify they parse under zsh instead
+ZSH_ONLY_FILES=(
+    bash/.config/bash/aliases/aliases_common.sh
+    bash/.config/bash/prompts/prof_prompt.sh
+)
+for f in "${ZSH_ONLY_FILES[@]}"; do
+    check "zsh -n '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly (zsh — has zsh-only syntax)"
+done
 
 # ── Alias definitions ──────────────────────────────────────────────────────
 section "Alias definitions"

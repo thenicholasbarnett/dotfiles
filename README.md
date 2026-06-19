@@ -16,6 +16,7 @@ dotfiles/
 │           ├── prompts/
 │           │   ├── bear_prompt.sh        # reactive bear PS1
 │           │   ├── wild_prompt.sh        # rotating cast of 90 faces
+│           │   ├── prof_prompt.sh        # clean transient prompt
 │           │   ├── prompt_utils.sh       # history, colors, shell options
 │           │   └── prompt_active.sh      # symlink → active prompt (created by install.sh)
 │           └── aliases/
@@ -28,7 +29,7 @@ dotfiles/
 └── README.md
 ```
 
-The shell rc file sources `aliases/` and `prompts/` separately, skipping `bear_prompt.sh` and `wild_prompt.sh` directly so only `prompt_active.sh` sets the PS1:
+The shell rc file sources `aliases/` and `prompts/` separately, skipping the individual prompt files so only `prompt_active.sh` sets the PS1:
 
 ```zsh
 # Source aliases
@@ -40,6 +41,7 @@ done
 for f in ~/.config/bash/prompts/*.sh; do
     [[ "$f" == *bear_prompt.sh ]] && continue
     [[ "$f" == *wild_prompt.sh ]] && continue
+    [[ "$f" == *prof_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
 ```
@@ -106,10 +108,11 @@ git add vim && git commit -m "add vim config"
 ```bash
 bearmode    # switch to bear prompt
 wildmode    # switch to wild prompt
+profmode    # switch to professional prompt
 lamemode    # restore plain default prompt, unset all state
 ```
 
-`bearmode` and `wildmode` swap `~/.config/bash/prompt_active.sh` and reload instantly. `lamemode` bypasses the file system entirely — it sets a plain `user@host dir $` prompt directly in the current session and cleans up all bear/wild state variables, useful if something goes wrong or you just need a clean terminal fast.
+`bearmode`, `wildmode`, and `profmode` swap `~/.config/bash/prompt_active.sh` and reload instantly. `lamemode` bypasses the file system entirely — it sets a plain `user@host dir $` prompt directly in the current session and cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 
@@ -197,6 +200,26 @@ honey gold → peach → coral → pink → lavender → sky → teal → mint �
 **Eye color** — same distribution as bear mode, tints the inner characters of each face independently of the face color scheme.
 
 **On failure**: `(×_×) $` alone in red.
+
+---
+
+## Prof prompt
+
+A clean, minimal prompt. The current directory path appears in blue above a bold pink `>`. In zsh, the prompt is transient — previous prompts in scrollback collapse to just `>`, keeping the terminal clean:
+
+```
+~/projects/myapp
+> ls
+file1  file2
+
+~/projects/myapp
+> cd ..
+
+~/projects
+>
+```
+
+Only the current prompt shows the directory path. Previous paths disappear from scrollback as you work.
 
 ---
 

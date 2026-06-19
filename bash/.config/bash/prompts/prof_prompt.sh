@@ -1,34 +1,28 @@
 # === prof_prompt.sh ===
 # Clean two-line prompt: directory path above, > below
-# Path only prints after a real command (not on empty enter)
-
-_prof_ran_cmd=1
+# In zsh, previous prompts in scrollback collapse to just >
 
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
-    preexec() { _prof_ran_cmd=1; }
+    precmd() {}
 
-    precmd() {
-        if (( _prof_ran_cmd )); then
-            print -P '%F{75}%~%f'
-            _prof_ran_cmd=0
-        fi
+    PS1=$'\n%F{75}%~%f\n%B%F{218}>%f%b '
+
+    _prof_accept_line() {
+        PS1='%B%F{218}>%f%b '
+        zle .reset-prompt
+        PS1=$'\n%F{75}%~%f\n%B%F{218}>%f%b '
+        zle .accept-line
     }
-
-    PS1='> '
+    zle -N accept-line _prof_accept_line
 
 else
-    trap '_prof_ran_cmd=1' DEBUG
-
     _prof_precmd() {
-        if (( _prof_ran_cmd )); then
-            printf '\e[38;5;75m%s\e[0m\n' "${PWD/#$HOME/\~}"
-            _prof_ran_cmd=0
-        fi
+        printf '\n\e[38;5;75m%s\e[0m\n' "${PWD/#$HOME/\~}"
     }
 
     PROMPT_COMMAND='_prof_precmd'
-    PS1='> '
+    PS1=$'\e[1m\e[38;5;218m>\e[0m '
 fi
 # === end prof prompt ===

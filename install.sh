@@ -71,6 +71,7 @@ done
 for f in ~/.config/bash/prompts/*.sh; do
     [[ "$f" == *bear_prompt.sh ]] && continue
     [[ "$f" == *wild_prompt.sh ]] && continue
+    [[ "$f" == *prof_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
 EOF

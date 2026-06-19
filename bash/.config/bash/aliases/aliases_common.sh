@@ -42,11 +42,13 @@ _ht_cmd() {
 
 # Prompt switching
 bearmode() {
+    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
     ln -sf ~/.config/bash/prompts/bear_prompt.sh ~/.config/bash/prompts/prompt_active.sh
     source ~/.config/bash/prompts/prompt_active.sh
     echo "Bear mode activated ʕ•ᴥ•ʔ"
 }
 wildmode() {
+    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
     ln -sf ~/.config/bash/prompts/wild_prompt.sh ~/.config/bash/prompts/prompt_active.sh
     source ~/.config/bash/prompts/prompt_active.sh
     echo "Wild mode activated (•‿•)"
@@ -58,6 +60,7 @@ profmode() {
 }
 lamemode() {
     if [ -n "$ZSH_VERSION" ]; then
+        zle -A .accept-line accept-line 2>/dev/null
         PS1="%n@%m %1~ %# "
         precmd() {}
     else
