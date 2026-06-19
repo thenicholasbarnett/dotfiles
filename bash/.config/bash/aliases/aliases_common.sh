@@ -64,7 +64,7 @@ lamemode() {
         unset TMOUT
         unset -f TRAPALRM 2>/dev/null
         PS1="%n@%m %1~ %# "
-        precmd() {}
+        precmd() { :; }
     else
         PS1='\u@\h \W \$ '
         PROMPT_COMMAND=''

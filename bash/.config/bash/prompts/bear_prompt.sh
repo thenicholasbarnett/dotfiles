@@ -227,8 +227,6 @@ else
     _bear_dir_wheel=(22 28 29 35 36 65 71 72 78 79 107 108 114 115 150 151 157 158 114 108 72 71 65 36 35 29 28)
     _bear_dir_idx=0
 
-    PROMPT_COMMAND='_pick_bear; _bear_dir_idx=$(( (_bear_dir_idx + 1) % ${#_bear_dir_wheel[@]} ))'
-
     _bear_prompt_bash() {
         local face=$(_bear_get_face)
         local body=$(_bear_body_color)
@@ -274,6 +272,11 @@ else
         fi
     }
 
-    PS1='$(_bear_prompt_bash) '
+    _bear_render() {
+        _pick_bear
+        _bear_dir_idx=$(( (_bear_dir_idx + 1) % ${#_bear_dir_wheel[@]} ))
+        PS1="$(_bear_prompt_bash) "
+    }
+    PROMPT_COMMAND='_bear_render'
 fi
 # === end bear prompt ===

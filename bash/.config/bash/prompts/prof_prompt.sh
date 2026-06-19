@@ -7,7 +7,7 @@ if [ -n "$ZSH_VERSION" ]; then
     unset TMOUT
     unset -f TRAPALRM 2>/dev/null
 
-    precmd() {}
+    precmd() { :; }
 
     PS1=$'\n%F{75}%~%f\n%B%F{218}>%f%b '
 

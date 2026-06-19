@@ -259,8 +259,6 @@ else
     _wild_dir_wheel=(179 215 209 218 183 147 117 152 157 114 107 143 186 222 172 216)
     _wild_dir_idx=0
 
-    PROMPT_COMMAND='_pick_wild; _wild_dir_idx=$(( (_wild_dir_idx + 1) % ${#_wild_dir_wheel[@]} ))'
-
     _wild_prompt_bash() {
         local face=$(_wild_get_face)
         local dc=${_wild_dir_wheel[$_wild_dir_idx]}
@@ -315,6 +313,11 @@ else
         esac
     }
 
-    PS1='$(_wild_prompt_bash) '
+    _wild_render() {
+        _pick_wild
+        _wild_dir_idx=$(( (_wild_dir_idx + 1) % ${#_wild_dir_wheel[@]} ))
+        PS1="$(_wild_prompt_bash) "
+    }
+    PROMPT_COMMAND='_wild_render'
 fi
 # === end wild prompt ===
