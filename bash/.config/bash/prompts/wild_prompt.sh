@@ -55,9 +55,6 @@ _pick_wild() {
             else
                 if (( proll <= 83 )); then _wild_pos=0; else _wild_pos=1; fi
             fi
-            # Step dir hue forward 1 or 2 stops around the wheel
-            local hstep=$(( RANDOM % 2 + 1 ))
-            _wild_dir_hue=$(( (_wild_dir_hue + hstep) % (_WILD_HUE_MAX + 1) ))
             _pick_interval
         fi
     fi
@@ -181,21 +178,21 @@ _wild_gaussian_split() {
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
-    precmd() {
-        _pick_wild
+    _wild_dir_wheel=(179 215 209 218 183 147 117 152 157 114 107 143 186 222 172 216)
+    _wild_dir_idx=0
+
+    _wild_build_ps1() {
         local face=$(_wild_get_face)
-        local dc=$(_wild_dir_color)
+        local dc=${_wild_dir_wheel[$((_wild_dir_idx + 1))]}
         local eyec=$(_wild_eye_color_val)
         local loc="%F{${dc}}%1~%f"
         local colored_face
 
         if [ $_wild_exit -ne 0 ]; then
-            PS1="%F{196}(×_×)%f $ "
+            PS1="%F{196}(×_×)%f "
             return
         fi
 
-        # Color schemes — single 0-9, multicolor 10-19
-        # Eye tint applied after, only on single-color schemes (0-9)
         case $_wild_color in
             0)  colored_face="%F{172}${face}%f"                                                 ;;  # golden
             1)  colored_face="%F{209}${face}%f"                                                 ;;  # coral
@@ -207,7 +204,6 @@ if [ -n "$ZSH_VERSION" ]; then
             7)  colored_face="%F{117}${face}%f"                                                 ;;  # sky blue
             8)  colored_face="%F{157}${face}%f"                                                 ;;  # soft mint
             9)  colored_face="%F{222}${face}%f"                                                 ;;  # warm yellow
-            # multicolor — warm harmonious combos
             10) colored_face="%F{218}${face[1,2]}%F{209}${face[3,-3]}%F{218}${face[-2,-1]}%f"  ;;  # pink/coral/pink
             11) colored_face="%F{179}${face[1,2]}%F{172}${face[3,-3]}%F{179}${face[-2,-1]}%f"  ;;  # honey/gold/honey
             12) colored_face="%F{183}${face[1,2]}%F{218}${face[3,-3]}%F{183}${face[-2,-1]}%f"  ;;  # lavender/pink/lavender
@@ -221,7 +217,6 @@ if [ -n "$ZSH_VERSION" ]; then
             *)  colored_face="%F{172}${face}%f"                                                 ;;
         esac
 
-        # Apply eye tint on single-color schemes only, safe bracket faces only
         if [ -n "$eyec" ] && (( _wild_color <= 9 )) && (( ${#face} >= 3 )); then
             local fc="${face[1]}"
             case "$fc" in
@@ -236,24 +231,39 @@ if [ -n "$ZSH_VERSION" ]; then
         local dir="${(%):-%1~}"
         local len=${#dir}
         case $_wild_pos in
-            0) PS1="${loc} ${colored_face} $ "                                                          ;;
-            1) PS1="${colored_face} ${loc} $ "                                                          ;;
+            0) PS1="${loc} ${colored_face} " ;;
+            1) PS1="${colored_face} ${loc} " ;;
             2)
                 _wild_gaussian_split $len
                 local h1="${dir[1,${_wild_split}]}"
                 local h2="${dir[(( _wild_split + 1 )),-1]}"
-                PS1="%F{${dc}}${h1}%f ${colored_face} %F{${dc}}${h2}%f $ "
+                PS1="%F{${dc}}${h1}%f ${colored_face} %F{${dc}}${h2}%f "
                 ;;
         esac
     }
 
+    precmd() {
+        _pick_wild
+        _wild_build_ps1
+    }
+
+    TMOUT=2
+    TRAPALRM() {
+        _wild_dir_idx=$(( (_wild_dir_idx + 1) % ${#_wild_dir_wheel} ))
+        _wild_build_ps1
+        zle reset-prompt 2>/dev/null
+    }
+
 else
     # ── bash ─────────────────────────────────────────────────────────────
-    PROMPT_COMMAND='_pick_wild'
+    _wild_dir_wheel=(179 215 209 218 183 147 117 152 157 114 107 143 186 222 172 216)
+    _wild_dir_idx=0
+
+    PROMPT_COMMAND='_pick_wild; _wild_dir_idx=$(( (_wild_dir_idx + 1) % ${#_wild_dir_wheel[@]} ))'
 
     _wild_prompt_bash() {
         local face=$(_wild_get_face)
-        local dc=$(_wild_dir_color)
+        local dc=${_wild_dir_wheel[$_wild_dir_idx]}
         local eyec=$(_wild_eye_color_val)
         local loc="\[\e[38;5;${dc}m\]\W\[\e[0m\]"
         local r="\[\e[0m\]"
@@ -305,6 +315,6 @@ else
         esac
     }
 
-    PS1='$(_wild_prompt_bash) $ '
+    PS1='$(_wild_prompt_bash) '
 fi
 # === end wild prompt ===

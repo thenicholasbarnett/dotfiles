@@ -4,6 +4,8 @@
 
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
+    unset TMOUT
+    unset -f TRAPALRM 2>/dev/null
 
     precmd() {}
 

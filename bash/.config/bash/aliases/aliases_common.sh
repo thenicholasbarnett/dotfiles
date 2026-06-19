@@ -61,6 +61,8 @@ profmode() {
 lamemode() {
     if [ -n "$ZSH_VERSION" ]; then
         zle -A .accept-line accept-line 2>/dev/null
+        unset TMOUT
+        unset -f TRAPALRM 2>/dev/null
         PS1="%n@%m %1~ %# "
         precmd() {}
     else

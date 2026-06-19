@@ -78,7 +78,6 @@ _pick_bear() {
             _bear_color=$(( RANDOM % _BEAR_COLOR_POOL ))
             _bear_ear_color=$(( RANDOM % _BEAR_EAR_POOL ))
             _bear_eye_color=$(( RANDOM % _BEAR_EYE_POOL ))
-            _drift_green
             _pick_bear_pos
             _pick_bear_interval
         fi
@@ -169,27 +168,24 @@ _bear_ear_accent() {
 if [ -n "$ZSH_VERSION" ]; then
     setopt PROMPT_SUBST
 
-    precmd() {
-        _pick_bear
+    _bear_dir_wheel=(22 28 29 35 36 65 71 72 78 79 107 108 114 115 150 151 157 158 114 108 72 71 65 36 35 29 28)
+    _bear_dir_idx=0
+
+    _bear_build_ps1() {
         local face=$(_bear_get_face)
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
-        local gc=$(_bear_green_color)
+        local gc=${_bear_dir_wheel[$((_bear_dir_idx + 1))]}
         local eyec=$(_bear_get_eye_char)
         local colored_face
 
-        # Bear structure: ʕ EYE ᴥ EYE ʔ
-        # Extract the eye character from between ʕ and ᴥ
-        # Use parameter expansion — zsh arrays are 1-indexed
-        # Split face into: open(ʕ) eye(1char) nose(ᴥ) eye(1char) close(ʔ)
-        local f=("${(s::)face}")   # split into individual chars
+        local f=("${(s::)face}")
         local e_open="${f[1]}"
         local eye="${f[2]}"
         local nose="${f[3]}"
         local e_close="${f[5]}"
 
         if [ -n "$eyec" ]; then
-            # ear color | open | eye-color | eye | body-color | nose | eye-color | eye | ear-color | close
             colored_face="%F{${ear}}${e_open}%F{${eyec}}${eye}%F{${body}}${nose}%F{${eyec}}${eye}%F{${ear}}${e_close}%f"
         elif [ "$ear" != "$body" ]; then
             colored_face="%F{${ear}}${e_open}%F{${body}}${eye}${nose}${eye}%F{${ear}}${e_close}%f"
@@ -201,28 +197,43 @@ if [ -n "$ZSH_VERSION" ]; then
             local dir="${(%):-%1~}"
             local len=${#dir}
             case $_bear_pos in
-                0) PS1="%F{${gc}}${dir}%f ${colored_face} $ "                              ;;
-                1) PS1="${colored_face} %F{${gc}}${dir}%f $ "                              ;;
+                0) PS1="%F{${gc}}${dir}%f ${colored_face} " ;;
+                1) PS1="${colored_face} %F{${gc}}${dir}%f " ;;
                 2)
                     _gaussian_split $len
                     local h1="${dir[1,${_bear_split}]}"
                     local h2="${dir[(( _bear_split + 1 )),-1]}"
-                    PS1="%F{${gc}}${h1}%f ${colored_face} %F{${gc}}${h2}%f $ "
+                    PS1="%F{${gc}}${h1}%f ${colored_face} %F{${gc}}${h2}%f "
                     ;;
             esac
         else
-            PS1="%F{${body}}ʕ×ᴥ×ʔ%f $ "
+            PS1="%F{${body}}ʕ×ᴥ×ʔ%f "
         fi
     }
 
+    precmd() {
+        _pick_bear
+        _bear_build_ps1
+    }
+
+    TMOUT=2
+    TRAPALRM() {
+        _bear_dir_idx=$(( (_bear_dir_idx + 1) % ${#_bear_dir_wheel} ))
+        _bear_build_ps1
+        zle reset-prompt 2>/dev/null
+    }
+
 else
-    PROMPT_COMMAND='_pick_bear'
+    _bear_dir_wheel=(22 28 29 35 36 65 71 72 78 79 107 108 114 115 150 151 157 158 114 108 72 71 65 36 35 29 28)
+    _bear_dir_idx=0
+
+    PROMPT_COMMAND='_pick_bear; _bear_dir_idx=$(( (_bear_dir_idx + 1) % ${#_bear_dir_wheel[@]} ))'
 
     _bear_prompt_bash() {
         local face=$(_bear_get_face)
         local body=$(_bear_body_color)
         local ear=$(_bear_ear_accent "$body")
-        local gc=$(_bear_green_color)
+        local gc=${_bear_dir_wheel[$_bear_dir_idx]}
         local eyec=$(_bear_get_eye_char)
         local r="\[\e[0m\]"
         local gc_code="\[\e[38;5;${gc}m\]"
@@ -263,6 +274,6 @@ else
         fi
     }
 
-    PS1='$(_bear_prompt_bash) $ '
+    PS1='$(_bear_prompt_bash) '
 fi
 # === end bear prompt ===
