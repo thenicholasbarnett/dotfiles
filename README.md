@@ -6,7 +6,7 @@ Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear and 
 
 ## Structure
 
-The repo is organized as stow packages — each top-level folder mirrors your home directory. Running `stow bash` symlinks `bash/.config/bash/` into `~/.config/bash/` automatically.
+The repo is organized as stow packages — each top-level folder mirrors your home directory. If stow is available, `install.sh` uses it. Otherwise it falls back to manual symlinks, so no extra dependencies are needed on systems like lxplus.
 
 ```
 dotfiles/
@@ -25,7 +25,7 @@ dotfiles/
 │               └── aliases_mac.sh        # macOS specific
 ├── git/
 │   └── .gitconfig                        # git aliases and defaults
-├── install.sh                            # runs stow for all packages
+├── install.sh                            # stow or manual symlinks
 └── README.md
 ```
 
@@ -50,34 +50,16 @@ done
 
 ## Install
 
-### Prerequisites
-
 ```bash
-# macOS
-brew install stow
-
-# lxplus — stow is already available at /usr/bin/stow
-```
-
-### lxplus (bash, AFS)
-
-```bash
-git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
+git clone https://github.com/thenicholasbarnett/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh
-source ~/.bashrc
+source ~/.bashrc   # or source ~/.zshrc on mac
 ```
 
-### macOS (zsh)
+If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed. Either way it creates `~/.config/bash/prompt_active.sh` pointing at `bear_prompt.sh` by default, and patches `~/.bashrc` or `~/.zshrc` with the sourcing loop.
 
-```bash
-git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-./install.sh
-source ~/.zshrc
-```
-
-`install.sh` runs `stow bash` and `stow git`, which symlink everything into `~` by mirroring the package directory structure. It also creates `~/.config/bash/prompt_active.sh` pointing at `bear_prompt.sh` by default, and patches `~/.bashrc` or `~/.zshrc` with the sourcing loop.
+Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
 The sourcing loop skips `bear_prompt.sh` and `wild_prompt.sh` directly — only `prompt_active.sh` loads the active prompt, so both files can coexist without clobbering each other.
 
@@ -96,8 +78,7 @@ To track a new config (e.g. vim):
 ```bash
 mkdir -p ~/.dotfiles/vim/.config/nvim
 mv ~/.config/nvim/init.lua ~/.dotfiles/vim/.config/nvim/
-cd ~/.dotfiles
-stow --target="$HOME" vim
+cd ~/.dotfiles && ./install.sh
 git add vim && git commit -m "add vim config"
 ```
 
