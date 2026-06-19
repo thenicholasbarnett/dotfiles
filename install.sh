@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-# install.sh — use GNU stow to symlink dotfiles into place
+# install.sh — symlink dotfiles into place (stow or manual fallback)
 # Works on lxplus (AFS) and macOS
 
 set -e
 
 DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
-
-if ! command -v stow &>/dev/null; then
-    echo "GNU stow not found. Install it first:"
-    echo "  macOS:  brew install stow"
-    echo "  lxplus: stow is available at /usr/bin/stow"
-    exit 1
-fi
 
 echo "Installing dotfiles from $DOTFILES..."
 
@@ -42,12 +35,23 @@ done
 
 mkdir -p "$HOME/.config/bash/prompts" "$HOME/.config/bash/aliases"
 
-# Stow packages
-stow --target="$HOME" --restow bash
-echo "  Stowed: bash → ~/.config/bash/{prompts,aliases}/"
-
-stow --target="$HOME" --restow git
-echo "  Stowed: git  → ~/.gitconfig"
+if command -v stow &>/dev/null; then
+    stow --target="$HOME" --restow bash
+    echo "  Stowed: bash → ~/.config/bash/{prompts,aliases}/"
+    stow --target="$HOME" --restow git
+    echo "  Stowed: git  → ~/.gitconfig"
+else
+    echo "  stow not found — falling back to manual symlinks"
+    for f in "$DOTFILES"/bash/.config/bash/aliases/*.sh; do
+        ln -sf "$f" "$HOME/.config/bash/aliases/$(basename "$f")"
+    done
+    for f in "$DOTFILES"/bash/.config/bash/prompts/*.sh; do
+        ln -sf "$f" "$HOME/.config/bash/prompts/$(basename "$f")"
+    done
+    ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
+    echo "  Linked: bash → ~/.config/bash/{prompts,aliases}/"
+    echo "  Linked: git  → ~/.gitconfig"
+fi
 
 # Default active prompt: bear
 if [ ! -f "$HOME/.config/bash/prompts/prompt_active.sh" ]; then
