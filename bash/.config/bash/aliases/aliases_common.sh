@@ -51,6 +51,11 @@ wildmode() {
     source ~/.config/bash/prompts/prompt_active.sh
     echo "Wild mode activated (•‿•)"
 }
+profmode() {
+    ln -sf ~/.config/bash/prompts/prof_prompt.sh ~/.config/bash/prompts/prompt_active.sh
+    source ~/.config/bash/prompts/prompt_active.sh
+    echo "Prof mode activated"
+}
 lamemode() {
     if [ -n "$ZSH_VERSION" ]; then
         PS1="%n@%m %1~ %# "

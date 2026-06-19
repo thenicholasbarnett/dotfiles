@@ -21,6 +21,7 @@ EXPECTED_FILES=(
     bash/.config/bash/aliases/aliases_mac.sh
     bash/.config/bash/prompts/bear_prompt.sh
     bash/.config/bash/prompts/wild_prompt.sh
+    bash/.config/bash/prompts/prof_prompt.sh
     bash/.config/bash/prompts/prompt_utils.sh
     git/.gitconfig
 )
@@ -39,6 +40,7 @@ SHELL_FILES=(
     bash/.config/bash/aliases/aliases_mac.sh
     bash/.config/bash/prompts/bear_prompt.sh
     bash/.config/bash/prompts/wild_prompt.sh
+    bash/.config/bash/prompts/prof_prompt.sh
     bash/.config/bash/prompts/prompt_utils.sh
 )
 for f in "${SHELL_FILES[@]}"; do
@@ -73,7 +75,7 @@ done
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
 
-COMMON_FUNCTIONS=(_ht_cmd bearmode wildmode lamemode)
+COMMON_FUNCTIONS=(_ht_cmd bearmode wildmode profmode lamemode)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
     check "grep -q '${fn}()' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
@@ -154,6 +156,8 @@ check "grep -q 'bear_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_com
     "bearmode references bear_prompt.sh"
 check "grep -q 'wild_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
     "wildmode references wild_prompt.sh"
+check "grep -q 'prof_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+    "profmode references prof_prompt.sh"
 check "grep -q 'prompt_active.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
     "mode switching uses prompt_active.sh symlink"
 
@@ -168,6 +172,10 @@ check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh
     "wild_prompt.sh handles zsh"
 check "grep -q 'PROMPT_COMMAND' '$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh'" \
     "wild_prompt.sh handles bash"
+check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prof_prompt.sh'" \
+    "prof_prompt.sh handles zsh"
+check "grep -q 'PROMPT_COMMAND' '$DOTFILES/bash/.config/bash/prompts/prof_prompt.sh'" \
+    "prof_prompt.sh handles bash"
 check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prompt_utils.sh'" \
     "prompt_utils.sh guards bash-only options"
 
