@@ -40,7 +40,7 @@ command_not_found_handle() {
 }
 
 # Print current lxplus node name (e.g. lxplus813)
-alias 'lxp?'='hostname'
+alias 'lxq'='hostname'
 
 # Condor
 alias condorq='condor_q'
