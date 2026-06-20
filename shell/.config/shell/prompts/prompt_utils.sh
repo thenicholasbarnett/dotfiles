@@ -1,6 +1,8 @@
 # === prompt_utils.sh ===
 # General shell quality-of-life settings
 
+: "${_ORIG_PS1:=$PS1}"
+
 # Show git branch in prompt-ready variable
 parse_git_branch() {
     git branch 2>/dev/null | grep '*' | sed 's/* //'
