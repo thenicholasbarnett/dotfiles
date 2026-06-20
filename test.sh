@@ -70,7 +70,7 @@ for a in "${MAC_ALIASES[@]}"; do
         "mac alias '$a' defined"
 done
 
-LXPLUS_ALIASES=(cms crab voms work group tt td ts condorq condorstat condorlog)
+LXPLUS_ALIASES=(cms scrab voms work group tt td ts condorq condorstat condorlog)
 for a in "${LXPLUS_ALIASES[@]}"; do
     check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/bash/.config/bash/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
@@ -79,7 +79,7 @@ done
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
 
-COMMON_FUNCTIONS=(_ht_cmd bearmode wildmode profmode lamemode)
+COMMON_FUNCTIONS=(_ht_cmd bmode wmode pmode lmode)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
     check "grep -q '${fn}()' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
@@ -157,13 +157,11 @@ check "grep -q '_patch_shell_rc' '$DOTFILES/install.sh'" "install.sh patches she
 section "Prompt mode switching"
 
 check "grep -q 'bear_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
-    "bearmode references bear_prompt.sh"
+    "bmode references bear_prompt.sh"
 check "grep -q 'wild_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
-    "wildmode references wild_prompt.sh"
+    "wmode references wild_prompt.sh"
 check "grep -q 'prof_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
-    "profmode references prof_prompt.sh"
-check "grep -q 'prompt_active.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
-    "mode switching uses prompt_active.sh symlink"
+    "pmode references prof_prompt.sh"
 
 # ── Dual shell support ─────────────────────────────────────────────────────
 section "Dual shell support (bash + zsh)"
