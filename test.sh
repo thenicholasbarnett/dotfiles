@@ -148,7 +148,6 @@ check "grep -q 'defaultBranch = main' '$DOTFILES/git/.gitconfig'" "default branc
 section "Vim config"
 
 check "grep -q 'set number' '$DOTFILES/vim/.vimrc'" "vim has line numbers"
-check "grep -q 'set relativenumber' '$DOTFILES/vim/.vimrc'" "vim has relative line numbers"
 
 # ── Tmux config ────────────────────────────────────────────────────────────
 section "Tmux config"

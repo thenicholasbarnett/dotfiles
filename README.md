@@ -241,10 +241,7 @@ Minimal `.vimrc` with quality-of-life defaults:
 
 | Setting | What it does |
 |---|---|
-| `number` | Shows absolute line number on the current line |
-| `relativenumber` | Shows relative line numbers above/below the cursor |
-
-Relative line numbers make vim motions faster — you can see exactly how many lines to jump with `5j`, `12k`, etc. without counting.
+| `number` | Shows line numbers |
 
 ---
 
