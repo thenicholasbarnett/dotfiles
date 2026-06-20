@@ -14,11 +14,6 @@ export X509_USER_PROXY=~/tmp/x509up_u164661
 alias work='cd /afs/cern.ch/work/n/nbarnett'
 alias group='cd /eos/cms/store/group/phys_heavyions/nbarnett'
 
-# Tmux
-alias tt='tmux new-session -A -D -s'   # tt mysession — attach or create
-alias td='tmux kill-session -t'         # td mysession — kill session
-alias ts='tmux ls'                      # list sessions
-
 # SSH to lxplus nodes — no space, number attached directly
 # Usage: lxp813    →  ssh lxplus813
 #        lxplus813 →  same thing

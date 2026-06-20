@@ -6,11 +6,12 @@ Shell, editor, and multiplexer configuration for lxplus (CERN/CMS) and macOS. Fe
 
 ## Structure
 
-The repo is organized as stow packages — each top-level folder mirrors your home directory. If stow is available, `install.sh` uses it. Otherwise it falls back to manual symlinks, so no extra dependencies are needed on systems like lxplus.
+The repo is organized as stow packages — each top-level folder mirrors your home directory. Complete `.bashrc` and `.zshrc` files live in the repo and get symlinked into place, so the shell config is fully version-controlled with nothing to manually maintain.
 
 ```
 dotfiles/
 ├── bash/
+│   ├── .bashrc                           # complete bashrc (sources everything below)
 │   └── .config/
 │       └── bash/
 │           ├── prompts/
@@ -18,11 +19,13 @@ dotfiles/
 │           │   ├── wild_prompt.sh        # rotating cast of 90 faces
 │           │   ├── prof_prompt.sh        # clean transient prompt
 │           │   ├── prompt_utils.sh       # history, colors, shell options
-│           │   └── prompt_active.sh      # default prompt (lamemode), switch with bmode/rmode/etc.
+│           │   └── prompt_active.sh      # default prompt (lamemode)
 │           └── aliases/
 │               ├── aliases_common.sh     # aliases that work everywhere
 │               ├── aliases_lxplus.sh     # lxplus/CERN specific
 │               └── aliases_mac.sh        # macOS specific
+├── zsh/
+│   └── .zshrc                            # complete zshrc (sources same config as bash)
 ├── git/
 │   └── .gitconfig                        # git aliases and defaults
 ├── vim/
@@ -30,12 +33,12 @@ dotfiles/
 ├── tmux/
 │   └── .tmux.conf                        # tmux settings
 ├── install.sh                            # stow or manual symlinks
-└── README.md
+└── test.sh                               # validate structure, syntax, aliases
 ```
 
-The shell rc file sources `aliases/` and `prompts/` separately, skipping the individual prompt files so only `prompt_active.sh` (the default) sets the PS1:
+Both `.bashrc` and `.zshrc` source the same alias and prompt files from `~/.config/bash/`. The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `bmode`, `wmode`, `pmode`, or `rmode`:
 
-```zsh
+```bash
 # Source aliases
 for f in ~/.config/bash/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
@@ -50,6 +53,8 @@ for f in ~/.config/bash/prompts/*.sh; do
 done
 ```
 
+The `.bashrc` also sources `/etc/bashrc` for system defaults (needed on lxplus/CentOS).
+
 ---
 
 ## Install
@@ -61,22 +66,19 @@ cd ~/.dotfiles
 source ~/.bashrc   # or source ~/.zshrc on mac
 ```
 
-If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed.
+If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it falls back to manual symlinks — no extra dependencies needed. This matters on systems like lxplus where stow isn't available.
 
 `install.sh` handles all packages:
 
 | Package | Symlinks |
 |---|---|
-| `bash` | `~/.config/bash/{prompts,aliases}/` |
+| `bash` | `~/.bashrc`, `~/.config/bash/{prompts,aliases}/` |
+| `zsh` | `~/.zshrc` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
 | `tmux` | `~/.tmux.conf` |
 
-The default prompt is lamemode (plain `user@host dir %`). Use `rmode` to randomly pick a fancy prompt, or `bmode`/`wmode`/`pmode` to choose one directly.
-
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
-
-The sourcing loop skips `bear_prompt.sh` and `wild_prompt.sh` directly — only `prompt_active.sh` loads the active prompt, so both files can coexist without clobbering each other.
 
 ### Updating
 
@@ -268,13 +270,16 @@ To reload tmux config in a running session: `tmux source ~/.tmux.conf`
 
 ## Aliases
 
-### Common (lxplus + mac)
+### Common (everywhere)
 | Alias | Does |
 |---|---|
 | `ll` | `ls -lah` |
 | `..` / `...` / `....` | go up 1 / 2 / 3 directories |
 | `gs` / `gp` / `gl` | git status / push / log graph |
 | `gb` / `gd` / `ga` / `gc` | git branch / diff / add / commit -m |
+| `tt name` | attach or create tmux session |
+| `td name` | kill tmux session |
+| `ts` | list tmux sessions |
 | `t50 file` / `h20 file` | tail/head with any number (e.g. `t100 log.txt`) |
 | `bmode` / `wmode` / `pmode` | switch to bear / wild / prof prompt |
 | `rmode` | random prompt |
@@ -284,16 +289,18 @@ To reload tmux config in a running session: `tmux source ~/.tmux.conf`
 | Alias / Command | Does |
 |---|---|
 | `lxp813` or `lxplus813` | `ssh lxplus813` (any node number) |
-| `lxp?` | print current node name |
+| `lxq` | print current node name |
 | `cms` | source CMS environment |
 | `voms` | `voms-proxy-init --voms cms` |
 | `scrab` | source CRAB3 |
-| `myeos` | `cd` to personal EOS directory |
+| `work` | `cd` to AFS work directory |
+| `group` | `cd` to EOS group directory |
 | `condorq` / `condorstat` | HTCondor queue / status |
 
 ### macOS only
 | Alias / Command | Does |
 |---|---|
+| `lxp` / `lxplus` | `ssh nbarnett@lxplus.cern.ch` |
 | `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` |
 | `code` | open in VS Code |
 | `brewup` | update + upgrade + cleanup Homebrew |
@@ -332,7 +339,7 @@ This checks:
 - Shell syntax is valid (`bash -n` / `zsh -n`)
 - All aliases and functions are defined in the right files
 - Bear and wild prompt face pools match their declared pool sizes
-- Git config has required sections
-- Stow package structure is correct
+- Git, vim, and tmux configs have required sections
+- Stow package structure is correct (bash, zsh, git, vim, tmux)
 - Install script references all packages
 - No hardcoded `/Users/` or `/home/` paths (portability)

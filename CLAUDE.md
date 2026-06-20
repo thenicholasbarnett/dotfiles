@@ -17,7 +17,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 ## Architecture
 
-**Stow packages:** `bash/.config/bash/` maps to `~/.config/bash/`, `git/.gitconfig` maps to `~/.gitconfig`. The shell rc file (`~/.bashrc` or `~/.zshrc`) sources everything via two glob loops — one for `aliases/*.sh`, one for `prompts/*.sh`. The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup.
+**Stow packages:** `bash/.bashrc` maps to `~/.bashrc`, `bash/.config/bash/` maps to `~/.config/bash/`, `zsh/.zshrc` maps to `~/.zshrc`, `git/.gitconfig` maps to `~/.gitconfig`. Both rc files are complete and version-controlled — they source everything via two glob loops (one for `aliases/*.sh`, one for `prompts/*.sh`). The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup. If `stow` is not available (e.g. lxplus), `install.sh` falls back to manual symlinks.
 
 **Prompt system:** `prompt_active.sh` sets a plain default (lamemode). The three fancy prompts (`bear_prompt.sh`, `wild_prompt.sh`, `prof_prompt.sh`) are sourced on-demand via mode-switching functions (`bmode`, `wmode`, `pmode`, `rmode`, `lmode`) defined in `aliases_common.sh`. Each prompt file must work in both bash and zsh — they use `ZSH_VERSION` guards for shell-specific hooks (`PROMPT_COMMAND` vs `precmd`/`zle`).
 

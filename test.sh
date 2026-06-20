@@ -16,6 +16,7 @@ section "File structure"
 
 EXPECTED_FILES=(
     install.sh
+    bash/.bashrc
     bash/.config/bash/aliases/aliases_common.sh
     bash/.config/bash/aliases/aliases_lxplus.sh
     bash/.config/bash/aliases/aliases_mac.sh
@@ -23,6 +24,7 @@ EXPECTED_FILES=(
     bash/.config/bash/prompts/wild_prompt.sh
     bash/.config/bash/prompts/prof_prompt.sh
     bash/.config/bash/prompts/prompt_utils.sh
+    zsh/.zshrc
     git/.gitconfig
     vim/.vimrc
     tmux/.tmux.conf
@@ -38,6 +40,7 @@ section "Shell syntax (bash -n)"
 
 SHELL_FILES=(
     install.sh
+    bash/.bashrc
     bash/.config/bash/aliases/aliases_lxplus.sh
     bash/.config/bash/aliases/aliases_mac.sh
     bash/.config/bash/prompts/bear_prompt.sh
@@ -52,6 +55,7 @@ done
 ZSH_ONLY_FILES=(
     bash/.config/bash/aliases/aliases_common.sh
     bash/.config/bash/prompts/prof_prompt.sh
+    zsh/.zshrc
 )
 for f in "${ZSH_ONLY_FILES[@]}"; do
     check "zsh -n '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly (zsh — has zsh-only syntax)"
@@ -60,7 +64,7 @@ done
 # ── Alias definitions ──────────────────────────────────────────────────────
 section "Alias definitions"
 
-COMMON_ALIASES=(ll la gs gp gl gb gd ga gc path)
+COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts path)
 for a in "${COMMON_ALIASES[@]}"; do
     check "grep -q \"alias ${a}=\" '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
         "common alias '$a' defined"
@@ -72,7 +76,7 @@ for a in "${MAC_ALIASES[@]}"; do
         "mac alias '$a' defined"
 done
 
-LXPLUS_ALIASES=(cms scrab voms work group tt td ts condorq condorstat condorlog)
+LXPLUS_ALIASES=(cms scrab voms work group condorq condorstat condorlog)
 for a in "${LXPLUS_ALIASES[@]}"; do
     check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/bash/.config/bash/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
@@ -155,7 +159,10 @@ check "grep -q 'send-prefix' '$DOTFILES/tmux/.tmux.conf'" "tmux sends prefix to 
 # ── Stow structure ─────────────────────────────────────────────────────────
 section "Stow package structure"
 
+check "[ -f '$DOTFILES/bash/.bashrc' ]" "bash package has .bashrc at root (stow-ready)"
 check "[ -d '$DOTFILES/bash/.config' ]" "bash package has .config/ (stow-ready)"
+check "[ -d '$DOTFILES/zsh' ]" "zsh package directory exists"
+check "[ -f '$DOTFILES/zsh/.zshrc' ]" "zsh package has .zshrc at root (stow-ready)"
 check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
@@ -168,11 +175,10 @@ section "Install script"
 
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 check "grep -q 'stow.*--target.*--restow bash' '$DOTFILES/install.sh'" "install.sh stows bash package"
+check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
 check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
 check "grep -q 'stow.*--target.*--restow tmux' '$DOTFILES/install.sh'" "install.sh stows tmux package"
-check "grep -q 'bear_prompt.sh' '$DOTFILES/install.sh'" "install.sh sets default prompt to bear"
-check "grep -q '_patch_shell_rc' '$DOTFILES/install.sh'" "install.sh patches shell rc file"
 
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
@@ -205,9 +211,9 @@ check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prompt_utils.s
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────

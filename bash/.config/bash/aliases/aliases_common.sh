@@ -22,6 +22,11 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
+# Tmux
+alias tt='tmux new-session -A -D -s'
+alias td='tmux kill-session -t'
+alias ts='tmux ls'
+
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
 

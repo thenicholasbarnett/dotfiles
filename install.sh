@@ -37,7 +37,9 @@ mkdir -p "$HOME/.config/bash/prompts" "$HOME/.config/bash/aliases"
 
 if command -v stow &>/dev/null; then
     stow --target="$HOME" --restow bash
-    echo "  Stowed: bash → ~/.config/bash/{prompts,aliases}/"
+    echo "  Stowed: bash → ~/.bashrc, ~/.config/bash/{prompts,aliases}/"
+    stow --target="$HOME" --restow zsh
+    echo "  Stowed: zsh  → ~/.zshrc"
     stow --target="$HOME" --restow git
     echo "  Stowed: git  → ~/.gitconfig"
     stow --target="$HOME" --restow vim
@@ -46,53 +48,22 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: tmux → ~/.tmux.conf"
 else
     echo "  stow not found — falling back to manual symlinks"
+    ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     for f in "$DOTFILES"/bash/.config/bash/aliases/*.sh; do
         ln -sf "$f" "$HOME/.config/bash/aliases/$(basename "$f")"
     done
     for f in "$DOTFILES"/bash/.config/bash/prompts/*.sh; do
         ln -sf "$f" "$HOME/.config/bash/prompts/$(basename "$f")"
     done
+    ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
     ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
-    echo "  Linked: bash → ~/.config/bash/{prompts,aliases}/"
+    echo "  Linked: bash → ~/.bashrc, ~/.config/bash/{prompts,aliases}/"
+    echo "  Linked: zsh  → ~/.zshrc"
     echo "  Linked: git  → ~/.gitconfig"
     echo "  Linked: vim  → ~/.vimrc"
     echo "  Linked: tmux → ~/.tmux.conf"
-fi
-
-# prompt_active.sh now randomly picks a prompt per session — no symlink needed
-echo "  Active prompt: random (picks bear/wild/prof each session)"
-
-# Patch shell rc with updated sourcing loop
-_patch_shell_rc() {
-    local rcfile=$1
-    if ! grep -q "config/bash" "$rcfile" 2>/dev/null; then
-        cat >> "$rcfile" << 'EOF'
-
-# Source aliases
-for f in ~/.config/bash/aliases/*.sh; do
-    [ -f "$f" ] && source "$f"
-done
-
-# Source prompt utilities and active prompt
-for f in ~/.config/bash/prompts/*.sh; do
-    [[ "$f" == *bear_prompt.sh ]] && continue
-    [[ "$f" == *wild_prompt.sh ]] && continue
-    [[ "$f" == *prof_prompt.sh ]] && continue
-    [ -f "$f" ] && source "$f"
-done
-EOF
-        echo "  Patched $rcfile"
-    else
-        echo "  $rcfile already patched — update the sourcing loop manually if needed"
-    fi
-}
-
-if hostname | grep -q "lxplus"; then
-    _patch_shell_rc "$HOME/.bashrc"
-elif [[ "$OSTYPE" == "darwin"* ]]; then
-    _patch_shell_rc "$HOME/.zshrc"
 fi
 
 echo ""
