@@ -53,12 +53,8 @@ else
     echo "  Linked: git  → ~/.gitconfig"
 fi
 
-# Default active prompt: bear
-if [ ! -f "$HOME/.config/bash/prompts/prompt_active.sh" ]; then
-    ln -sf "$HOME/.config/bash/prompts/bear_prompt.sh" \
-           "$HOME/.config/bash/prompts/prompt_active.sh"
-    echo "  Active prompt: bear (run 'wildmode' to switch)"
-fi
+# prompt_active.sh now randomly picks a prompt per session — no symlink needed
+echo "  Active prompt: random (picks bear/wild/prof each session)"
 
 # Patch shell rc with updated sourcing loop
 _patch_shell_rc() {

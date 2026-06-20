@@ -41,24 +41,33 @@ _ht_cmd() {
 }
 
 # Prompt switching
-bearmode() {
+bmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    ln -sf ~/.config/bash/prompts/bear_prompt.sh ~/.config/bash/prompts/prompt_active.sh
-    source ~/.config/bash/prompts/prompt_active.sh
+    source ~/.config/bash/prompts/bear_prompt.sh
     echo "Bear mode activated ʕ•ᴥ•ʔ"
 }
-wildmode() {
+wmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    ln -sf ~/.config/bash/prompts/wild_prompt.sh ~/.config/bash/prompts/prompt_active.sh
-    source ~/.config/bash/prompts/prompt_active.sh
+    source ~/.config/bash/prompts/wild_prompt.sh
     echo "Wild mode activated (•‿•)"
 }
-profmode() {
-    ln -sf ~/.config/bash/prompts/prof_prompt.sh ~/.config/bash/prompts/prompt_active.sh
-    source ~/.config/bash/prompts/prompt_active.sh
+pmode() {
+    source ~/.config/bash/prompts/prof_prompt.sh
     echo "Prof mode activated"
 }
-lamemode() {
+rmode() {
+    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
+    local _prompts=(
+        ~/.config/bash/prompts/bear_prompt.sh
+        ~/.config/bash/prompts/wild_prompt.sh
+        ~/.config/bash/prompts/prof_prompt.sh
+    )
+    local _pick=$(( RANDOM % ${#_prompts[@]} ))
+    [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
+    source "${_prompts[$_pick]}"
+    echo "Random mode activated 🎲"
+}
+lmode() {
     if [ -n "$ZSH_VERSION" ]; then
         zle -A .accept-line accept-line 2>/dev/null
         unset TMOUT
