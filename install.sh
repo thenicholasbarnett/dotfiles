@@ -40,6 +40,10 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: bash → ~/.config/bash/{prompts,aliases}/"
     stow --target="$HOME" --restow git
     echo "  Stowed: git  → ~/.gitconfig"
+    stow --target="$HOME" --restow vim
+    echo "  Stowed: vim  → ~/.vimrc"
+    stow --target="$HOME" --restow tmux
+    echo "  Stowed: tmux → ~/.tmux.conf"
 else
     echo "  stow not found — falling back to manual symlinks"
     for f in "$DOTFILES"/bash/.config/bash/aliases/*.sh; do
@@ -49,8 +53,12 @@ else
         ln -sf "$f" "$HOME/.config/bash/prompts/$(basename "$f")"
     done
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
+    ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
+    ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
     echo "  Linked: bash → ~/.config/bash/{prompts,aliases}/"
     echo "  Linked: git  → ~/.gitconfig"
+    echo "  Linked: vim  → ~/.vimrc"
+    echo "  Linked: tmux → ~/.tmux.conf"
 fi
 
 # prompt_active.sh now randomly picks a prompt per session — no symlink needed
