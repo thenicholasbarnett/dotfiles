@@ -75,4 +75,4 @@ else
 fi
 
 echo ""
-echo -e "Done! Run: \e[1;32msource ~/.bashrc\e[0m or \e[1;32msource ~/.zshrc\e[0m"
+printf "Done! Run: \e[1;32msource ~/.bashrc\e[0m or \e[1;32msource ~/.zshrc\e[0m\n"
