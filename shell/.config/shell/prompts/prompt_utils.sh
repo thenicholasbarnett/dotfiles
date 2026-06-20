@@ -1,15 +1,6 @@
 # === prompt_utils.sh ===
 # General shell quality-of-life settings
 
-if [ -z "$_ORIG_PS1" ]; then
-    if [ -n "$PS1" ]; then
-        _ORIG_PS1="$PS1"
-    elif [ -n "$ZSH_VERSION" ]; then
-        _ORIG_PS1="%m%# "
-    else
-        _ORIG_PS1="\u@\h \w \$ "
-    fi
-fi
 
 # Show git branch in prompt-ready variable
 parse_git_branch() {
