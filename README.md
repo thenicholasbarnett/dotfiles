@@ -68,6 +68,8 @@ source ~/.bashrc   # or source ~/.zshrc on mac
 
 If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it falls back to manual symlinks — no extra dependencies needed. This matters on systems like lxplus where stow isn't available.
 
+If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) already exist as regular files, `install.sh` backs them up to `<file>.bak` before creating the symlinks. Existing symlinks are replaced in place.
+
 `install.sh` handles all packages:
 
 | Package | Symlinks |

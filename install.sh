@@ -33,6 +33,14 @@ do
     [ -L "$f" ] && rm "$f" && echo "    removed $f"
 done
 
+# Back up existing rc files that would conflict with stow
+for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.tmux.conf" "$HOME/.gitconfig"; do
+    if [ -f "$f" ] && [ ! -L "$f" ]; then
+        mv "$f" "${f}.bak"
+        echo "    backed up $f → ${f}.bak"
+    fi
+done
+
 mkdir -p "$HOME/.config/bash/prompts" "$HOME/.config/bash/aliases"
 
 if command -v stow &>/dev/null; then
