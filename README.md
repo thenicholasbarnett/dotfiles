@@ -124,7 +124,7 @@ rmode       # randomly pick bear, wild, or prof
 lmode       # back to plain default, unset all state
 ```
 
-Each command sources the prompt directly and takes effect instantly. `lmode` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
+Each command sources the prompt directly and takes effect instantly — no confirmation message, just the new prompt. `lmode` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 

@@ -49,16 +49,13 @@ _ht_cmd() {
 bmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
     source ~/.config/shell/prompts/bear_prompt.sh
-    echo "Bear mode activated ʕ•ᴥ•ʔ"
 }
 wmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
     source ~/.config/shell/prompts/wild_prompt.sh
-    echo "Wild mode activated (•‿•)"
 }
 pmode() {
     source ~/.config/shell/prompts/prof_prompt.sh
-    echo "Prof mode activated"
 }
 rmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
@@ -70,7 +67,6 @@ rmode() {
     local _pick=$(( RANDOM % ${#_prompts[@]} ))
     [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
     source "${_prompts[$_pick]}"
-    echo "Random mode activated 🎲"
 }
 lmode() {
     if [ -n "$ZSH_VERSION" ]; then
@@ -86,5 +82,4 @@ lmode() {
           _bear_split _bear_count _bear_exit _bear_interval
     unset _wild_state _wild_color _wild_pos _wild_split _wild_dir_hue \
           _wild_count _wild_exit _wild_interval _wild_face_left
-    echo "Lame mode activated. Welcome back to the boring terminal."
 }
