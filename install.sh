@@ -75,4 +75,4 @@ else
 fi
 
 echo ""
-echo "Done! Run: source ~/.bashrc  (or ~/.zshrc on mac)"
+echo -e "Done! Run: \e[1;32msource ~/.bashrc\e[0m or \e[1;32msource ~/.zshrc\e[0m"
