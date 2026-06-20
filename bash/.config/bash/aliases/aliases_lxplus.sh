@@ -4,7 +4,7 @@ hostname 2>/dev/null | grep -q lxplus || return
 
 # CMS environment
 alias cms='source /cvmfs/cms.cern.ch/cmsset_default.sh'
-alias crab='source /cvmfs/cms.cern.ch/crab3/crab.sh'
+alias scrab='source /cvmfs/cms.cern.ch/crab3/crab.sh'
 alias voms='voms-proxy-init --rfc --voms cms -valid 192:00'
 
 # Grid proxy
