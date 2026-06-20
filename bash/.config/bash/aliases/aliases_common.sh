@@ -75,7 +75,6 @@ lmode() {
         PS1="%n@%m %1~ %# "
         precmd() { :; }
     else
-        PS1='\u@\h \W \$ '
         PROMPT_COMMAND=''
     fi
     unset _bear_state _bear_color _bear_ear_color _bear_green _bear_pos \

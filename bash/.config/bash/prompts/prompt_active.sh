@@ -7,6 +7,5 @@ if [ -n "$ZSH_VERSION" ]; then
     PS1="%n@%m %1~ %# "
     precmd() { :; }
 else
-    PS1='\u@\h \W \$ '
     PROMPT_COMMAND=''
 fi

@@ -24,6 +24,8 @@ EXPECTED_FILES=(
     bash/.config/bash/prompts/prof_prompt.sh
     bash/.config/bash/prompts/prompt_utils.sh
     git/.gitconfig
+    vim/.vimrc
+    tmux/.tmux.conf
 )
 for f in "${EXPECTED_FILES[@]}"; do
     check "[ -f '$DOTFILES/$f' ]" "$f exists"
@@ -137,12 +139,29 @@ check "grep -q '^\[core\]' '$DOTFILES/git/.gitconfig'" "git config has [core] se
 check "grep -q '^\[alias\]' '$DOTFILES/git/.gitconfig'" "git config has [alias] section"
 check "grep -q 'defaultBranch = main' '$DOTFILES/git/.gitconfig'" "default branch is main"
 
+# ── Vim config ─────────────────────────────────────────────────────────────
+section "Vim config"
+
+check "grep -q 'set number' '$DOTFILES/vim/.vimrc'" "vim has line numbers"
+check "grep -q 'set relativenumber' '$DOTFILES/vim/.vimrc'" "vim has relative line numbers"
+
+# ── Tmux config ────────────────────────────────────────────────────────────
+section "Tmux config"
+
+check "grep -q 'unbind C-b' '$DOTFILES/tmux/.tmux.conf'" "tmux unbinds default prefix"
+check "grep -q 'prefix C-Space' '$DOTFILES/tmux/.tmux.conf'" "tmux prefix is C-Space"
+check "grep -q 'send-prefix' '$DOTFILES/tmux/.tmux.conf'" "tmux sends prefix to nested sessions"
+
 # ── Stow structure ─────────────────────────────────────────────────────────
 section "Stow package structure"
 
 check "[ -d '$DOTFILES/bash/.config' ]" "bash package has .config/ (stow-ready)"
 check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
+check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
+check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
+check "[ -d '$DOTFILES/tmux' ]" "tmux package directory exists"
+check "[ -f '$DOTFILES/tmux/.tmux.conf' ]" "tmux package has .tmux.conf at root (stow-ready)"
 
 # ── Install script sanity ──────────────────────────────────────────────────
 section "Install script"
@@ -150,6 +169,8 @@ section "Install script"
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 check "grep -q 'stow.*--target.*--restow bash' '$DOTFILES/install.sh'" "install.sh stows bash package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
+check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
+check "grep -q 'stow.*--target.*--restow tmux' '$DOTFILES/install.sh'" "install.sh stows tmux package"
 check "grep -q 'bear_prompt.sh' '$DOTFILES/install.sh'" "install.sh sets default prompt to bear"
 check "grep -q '_patch_shell_rc' '$DOTFILES/install.sh'" "install.sh patches shell rc file"
 
@@ -184,9 +205,9 @@ check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prompt_utils.s
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────
