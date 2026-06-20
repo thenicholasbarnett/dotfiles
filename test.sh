@@ -17,13 +17,14 @@ section "File structure"
 EXPECTED_FILES=(
     install.sh
     bash/.bashrc
-    bash/.config/bash/aliases/aliases_common.sh
-    bash/.config/bash/aliases/aliases_lxplus.sh
-    bash/.config/bash/aliases/aliases_mac.sh
-    bash/.config/bash/prompts/bear_prompt.sh
-    bash/.config/bash/prompts/wild_prompt.sh
-    bash/.config/bash/prompts/prof_prompt.sh
-    bash/.config/bash/prompts/prompt_utils.sh
+    shell/.config/shell/aliases/aliases_common.sh
+    shell/.config/shell/aliases/aliases_lxplus.sh
+    shell/.config/shell/aliases/aliases_mac.sh
+    shell/.config/shell/prompts/bear_prompt.sh
+    shell/.config/shell/prompts/wild_prompt.sh
+    shell/.config/shell/prompts/prof_prompt.sh
+    shell/.config/shell/prompts/prompt_utils.sh
+    shell/.config/shell/prompts/prompt_active.sh
     zsh/.zshrc
     git/.gitconfig
     vim/.vimrc
@@ -41,11 +42,11 @@ section "Shell syntax (bash -n)"
 SHELL_FILES=(
     install.sh
     bash/.bashrc
-    bash/.config/bash/aliases/aliases_lxplus.sh
-    bash/.config/bash/aliases/aliases_mac.sh
-    bash/.config/bash/prompts/bear_prompt.sh
-    bash/.config/bash/prompts/wild_prompt.sh
-    bash/.config/bash/prompts/prompt_utils.sh
+    shell/.config/shell/aliases/aliases_lxplus.sh
+    shell/.config/shell/aliases/aliases_mac.sh
+    shell/.config/shell/prompts/bear_prompt.sh
+    shell/.config/shell/prompts/wild_prompt.sh
+    shell/.config/shell/prompts/prompt_utils.sh
 )
 for f in "${SHELL_FILES[@]}"; do
     check "bash -n '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly"
@@ -53,8 +54,8 @@ done
 # These files use zsh-only syntax (precmd() {}, zle) inside ZSH_VERSION guards —
 # skip bash -n, verify they parse under zsh instead
 ZSH_ONLY_FILES=(
-    bash/.config/bash/aliases/aliases_common.sh
-    bash/.config/bash/prompts/prof_prompt.sh
+    shell/.config/shell/aliases/aliases_common.sh
+    shell/.config/shell/prompts/prof_prompt.sh
     zsh/.zshrc
 )
 for f in "${ZSH_ONLY_FILES[@]}"; do
@@ -66,19 +67,19 @@ section "Alias definitions"
 
 COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts path)
 for a in "${COMMON_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\" '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+    check "grep -q \"alias ${a}=\" '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
         "common alias '$a' defined"
 done
 
 MAC_ALIASES=(lxp lxplus code showfiles hidefiles pbp pbc brewup)
 for a in "${MAC_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/bash/.config/bash/aliases/aliases_mac.sh'" \
+    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
         "mac alias '$a' defined"
 done
 
 LXPLUS_ALIASES=(cms scrab voms work group condorq condorstat condorlog)
 for a in "${LXPLUS_ALIASES[@]}"; do
-    check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/bash/.config/bash/aliases/aliases_lxplus.sh'" \
+    check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
 done
 
@@ -87,39 +88,39 @@ section "Function definitions"
 
 COMMON_FUNCTIONS=(_ht_cmd bmode wmode pmode lmode)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
-    check "grep -q '${fn}()' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+    check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
 done
 
-check "grep -q '_lxp_ssh()' '$DOTFILES/bash/.config/bash/aliases/aliases_mac.sh'" \
+check "grep -q '_lxp_ssh()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
     "function '_lxp_ssh' in aliases_mac.sh"
-check "grep -q 'command_not_found_handle()' '$DOTFILES/bash/.config/bash/aliases/aliases_mac.sh'" \
+check "grep -q 'command_not_found_handle()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
     "function 'command_not_found_handle' in aliases_mac.sh"
-check "grep -q 'command_not_found_handler()' '$DOTFILES/bash/.config/bash/aliases/aliases_mac.sh'" \
+check "grep -q 'command_not_found_handler()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
     "function 'command_not_found_handler' in aliases_mac.sh (zsh)"
 
 BEAR_FUNCTIONS=(_pick_bear_interval _drift_green _gaussian_split _pick_bear_pos _pick_bear
                 _bear_get_face _bear_get_eye_char _bear_green_color _bear_body_color _bear_ear_accent)
 for fn in "${BEAR_FUNCTIONS[@]}"; do
-    check "grep -q '${fn}()' '$DOTFILES/bash/.config/bash/prompts/bear_prompt.sh'" \
+    check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/prompts/bear_prompt.sh'" \
         "function '$fn' in bear_prompt.sh"
 done
 
 WILD_FUNCTIONS=(_pick_interval _pick_wild _wild_get_face _wild_dir_color
                 _wild_eye_color_val _wild_gaussian_split)
 for fn in "${WILD_FUNCTIONS[@]}"; do
-    check "grep -q '${fn}()' '$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh'" \
+    check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/prompts/wild_prompt.sh'" \
         "function '$fn' in wild_prompt.sh"
 done
 
-check "grep -q 'parse_git_branch()' '$DOTFILES/bash/.config/bash/prompts/prompt_utils.sh'" \
+check "grep -q 'parse_git_branch()' '$DOTFILES/shell/.config/shell/prompts/prompt_utils.sh'" \
     "function 'parse_git_branch' in prompt_utils.sh"
 
 # ── Bear prompt face pool ──────────────────────────────────────────────────
 section "Bear prompt face pool"
 
-BEAR_POOL_SIZE=$(grep '_BEAR_POOL_SIZE=' "$DOTFILES/bash/.config/bash/prompts/bear_prompt.sh" | head -1 | grep -o '[0-9]*')
-BEAR_FACE_CASES=$(sed -n '/_bear_get_face/,/esac/p' "$DOTFILES/bash/.config/bash/prompts/bear_prompt.sh" \
+BEAR_POOL_SIZE=$(grep '_BEAR_POOL_SIZE=' "$DOTFILES/shell/.config/shell/prompts/bear_prompt.sh" | head -1 | grep -o '[0-9]*')
+BEAR_FACE_CASES=$(sed -n '/_bear_get_face/,/esac/p' "$DOTFILES/shell/.config/shell/prompts/bear_prompt.sh" \
     | grep -oE '[0-9]+\)' | wc -l | tr -d ' ')
 check "(( BEAR_FACE_CASES >= BEAR_POOL_SIZE ))" \
     "bear face pool covers all $BEAR_POOL_SIZE states ($BEAR_FACE_CASES case entries)"
@@ -127,8 +128,8 @@ check "(( BEAR_FACE_CASES >= BEAR_POOL_SIZE ))" \
 # ── Wild prompt face pool ──────────────────────────────────────────────────
 section "Wild prompt face pool"
 
-WILD_POOL_SIZE=$(grep '_WILD_POOL_SIZE=' "$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh" | head -1 | grep -o '[0-9]*')
-WILD_FACE_CASES=$(sed -n '/_wild_get_face/,/esac/p' "$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh" \
+WILD_POOL_SIZE=$(grep '_WILD_POOL_SIZE=' "$DOTFILES/shell/.config/shell/prompts/wild_prompt.sh" | head -1 | grep -o '[0-9]*')
+WILD_FACE_CASES=$(sed -n '/_wild_get_face/,/esac/p' "$DOTFILES/shell/.config/shell/prompts/wild_prompt.sh" \
     | grep -oE '[0-9]+\)' | wc -l | tr -d ' ')
 check "(( WILD_FACE_CASES >= WILD_POOL_SIZE ))" \
     "wild face pool covers all $WILD_POOL_SIZE states ($WILD_FACE_CASES case entries)"
@@ -160,7 +161,9 @@ check "grep -q 'send-prefix' '$DOTFILES/tmux/.tmux.conf'" "tmux sends prefix to 
 section "Stow package structure"
 
 check "[ -f '$DOTFILES/bash/.bashrc' ]" "bash package has .bashrc at root (stow-ready)"
-check "[ -d '$DOTFILES/bash/.config' ]" "bash package has .config/ (stow-ready)"
+check "[ -d '$DOTFILES/shell' ]" "shell package directory exists"
+check "[ -d '$DOTFILES/shell/.config/shell/aliases' ]" "shell package has aliases/ (stow-ready)"
+check "[ -d '$DOTFILES/shell/.config/shell/prompts' ]" "shell package has prompts/ (stow-ready)"
 check "[ -d '$DOTFILES/zsh' ]" "zsh package directory exists"
 check "[ -f '$DOTFILES/zsh/.zshrc' ]" "zsh package has .zshrc at root (stow-ready)"
 check "[ -d '$DOTFILES/git' ]" "git package directory exists"
@@ -175,6 +178,7 @@ section "Install script"
 
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 check "grep -q 'stow.*--target.*--restow bash' '$DOTFILES/install.sh'" "install.sh stows bash package"
+check "grep -q 'stow.*--target.*--restow shell' '$DOTFILES/install.sh'" "install.sh stows shell package"
 check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
 check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
@@ -183,37 +187,37 @@ check "grep -q 'stow.*--target.*--restow tmux' '$DOTFILES/install.sh'" "install.
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
 
-check "grep -q 'bear_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+check "grep -q 'bear_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
     "bmode references bear_prompt.sh"
-check "grep -q 'wild_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+check "grep -q 'wild_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
     "wmode references wild_prompt.sh"
-check "grep -q 'prof_prompt.sh' '$DOTFILES/bash/.config/bash/aliases/aliases_common.sh'" \
+check "grep -q 'prof_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
     "pmode references prof_prompt.sh"
 
 # ── Dual shell support ─────────────────────────────────────────────────────
 section "Dual shell support (bash + zsh)"
 
-check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/bear_prompt.sh'" \
+check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/bear_prompt.sh'" \
     "bear_prompt.sh handles zsh"
-check "grep -q 'PROMPT_COMMAND' '$DOTFILES/bash/.config/bash/prompts/bear_prompt.sh'" \
+check "grep -q 'PROMPT_COMMAND' '$DOTFILES/shell/.config/shell/prompts/bear_prompt.sh'" \
     "bear_prompt.sh handles bash"
-check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh'" \
+check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/wild_prompt.sh'" \
     "wild_prompt.sh handles zsh"
-check "grep -q 'PROMPT_COMMAND' '$DOTFILES/bash/.config/bash/prompts/wild_prompt.sh'" \
+check "grep -q 'PROMPT_COMMAND' '$DOTFILES/shell/.config/shell/prompts/wild_prompt.sh'" \
     "wild_prompt.sh handles bash"
-check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prof_prompt.sh'" \
+check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/prof_prompt.sh'" \
     "prof_prompt.sh handles zsh"
-check "grep -q 'PROMPT_COMMAND' '$DOTFILES/bash/.config/bash/prompts/prof_prompt.sh'" \
+check "grep -q 'PROMPT_COMMAND' '$DOTFILES/shell/.config/shell/prompts/prof_prompt.sh'" \
     "prof_prompt.sh handles bash"
-check "grep -q 'ZSH_VERSION' '$DOTFILES/bash/.config/bash/prompts/prompt_utils.sh'" \
+check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/prompt_utils.sh'" \
     "prompt_utils.sh guards bash-only options"
 
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────

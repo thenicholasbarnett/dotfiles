@@ -28,6 +28,14 @@ for f in \
     "$HOME/.config/bash/prompts/wild_prompt.sh" \
     "$HOME/.config/bash/prompts/prompt_utils.sh" \
     "$HOME/.config/bash/prompts/prompt_active.sh" \
+    "$HOME/.config/shell/aliases/aliases_common.sh" \
+    "$HOME/.config/shell/aliases/aliases_lxplus.sh" \
+    "$HOME/.config/shell/aliases/aliases_mac.sh" \
+    "$HOME/.config/shell/prompts/bear_prompt.sh" \
+    "$HOME/.config/shell/prompts/wild_prompt.sh" \
+    "$HOME/.config/shell/prompts/prof_prompt.sh" \
+    "$HOME/.config/shell/prompts/prompt_utils.sh" \
+    "$HOME/.config/shell/prompts/prompt_active.sh" \
     "$HOME/.gitconfig"
 do
     [ -L "$f" ] && rm "$f" && echo "    removed $f"
@@ -41,11 +49,13 @@ for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.tmux.conf" "$HOME
     fi
 done
 
-mkdir -p "$HOME/.config/bash/prompts" "$HOME/.config/bash/aliases"
+mkdir -p "$HOME/.config/shell/prompts" "$HOME/.config/shell/aliases"
 
 if command -v stow &>/dev/null; then
     stow --target="$HOME" --restow bash
-    echo "  Stowed: bash → ~/.bashrc, ~/.config/bash/{prompts,aliases}/"
+    echo "  Stowed: bash  → ~/.bashrc"
+    stow --target="$HOME" --restow shell
+    echo "  Stowed: shell → ~/.config/shell/{prompts,aliases}/"
     stow --target="$HOME" --restow zsh
     echo "  Stowed: zsh  → ~/.zshrc"
     stow --target="$HOME" --restow git
@@ -57,17 +67,18 @@ if command -v stow &>/dev/null; then
 else
     echo "  stow not found — falling back to manual symlinks"
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
-    for f in "$DOTFILES"/bash/.config/bash/aliases/*.sh; do
-        ln -sf "$f" "$HOME/.config/bash/aliases/$(basename "$f")"
+    for f in "$DOTFILES"/shell/.config/shell/aliases/*.sh; do
+        ln -sf "$f" "$HOME/.config/shell/aliases/$(basename "$f")"
     done
-    for f in "$DOTFILES"/bash/.config/bash/prompts/*.sh; do
-        ln -sf "$f" "$HOME/.config/bash/prompts/$(basename "$f")"
+    for f in "$DOTFILES"/shell/.config/shell/prompts/*.sh; do
+        ln -sf "$f" "$HOME/.config/shell/prompts/$(basename "$f")"
     done
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
     ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
-    echo "  Linked: bash → ~/.bashrc, ~/.config/bash/{prompts,aliases}/"
+    echo "  Linked: bash  → ~/.bashrc"
+    echo "  Linked: shell → ~/.config/shell/{prompts,aliases}/"
     echo "  Linked: zsh  → ~/.zshrc"
     echo "  Linked: git  → ~/.gitconfig"
     echo "  Linked: vim  → ~/.vimrc"

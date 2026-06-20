@@ -11,9 +11,12 @@ The repo is organized as stow packages — each top-level folder mirrors your ho
 ```
 dotfiles/
 ├── bash/
-│   ├── .bashrc                           # complete bashrc (sources everything below)
+│   └── .bashrc                           # complete bashrc (sources shell config)
+├── zsh/
+│   └── .zshrc                            # complete zshrc (sources shell config)
+├── shell/
 │   └── .config/
-│       └── bash/
+│       └── shell/
 │           ├── prompts/
 │           │   ├── bear_prompt.sh        # reactive bear PS1
 │           │   ├── wild_prompt.sh        # rotating cast of 90 faces
@@ -24,8 +27,6 @@ dotfiles/
 │               ├── aliases_common.sh     # aliases that work everywhere
 │               ├── aliases_lxplus.sh     # lxplus/CERN specific
 │               └── aliases_mac.sh        # macOS specific
-├── zsh/
-│   └── .zshrc                            # complete zshrc (sources same config as bash)
 ├── git/
 │   └── .gitconfig                        # git aliases and defaults
 ├── vim/
@@ -36,16 +37,16 @@ dotfiles/
 └── test.sh                               # validate structure, syntax, aliases
 ```
 
-Both `.bashrc` and `.zshrc` source the same alias and prompt files from `~/.config/bash/`. The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `bmode`, `wmode`, `pmode`, or `rmode`:
+Both `.bashrc` and `.zshrc` source the same alias and prompt files from the `shell` package (`~/.config/shell/`). The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `bmode`, `wmode`, `pmode`, or `rmode`:
 
 ```bash
 # Source aliases
-for f in ~/.config/bash/aliases/*.sh; do
+for f in ~/.config/shell/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
 done
 
 # Source prompt utilities and active prompt
-for f in ~/.config/bash/prompts/*.sh; do
+for f in ~/.config/shell/prompts/*.sh; do
     [[ "$f" == *bear_prompt.sh ]] && continue
     [[ "$f" == *wild_prompt.sh ]] && continue
     [[ "$f" == *prof_prompt.sh ]] && continue
@@ -74,8 +75,9 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 
 | Package | Symlinks |
 |---|---|
-| `bash` | `~/.bashrc`, `~/.config/bash/{prompts,aliases}/` |
+| `bash` | `~/.bashrc` |
 | `zsh` | `~/.zshrc` |
+| `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
 | `tmux` | `~/.tmux.conf` |
@@ -342,6 +344,6 @@ This checks:
 - All aliases and functions are defined in the right files
 - Bear and wild prompt face pools match their declared pool sizes
 - Git, vim, and tmux configs have required sections
-- Stow package structure is correct (bash, zsh, git, vim, tmux)
+- Stow package structure is correct (bash, shell, zsh, git, vim, tmux)
 - Install script references all packages
 - No hardcoded `/Users/` or `/home/` paths (portability)

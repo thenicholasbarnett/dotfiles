@@ -48,24 +48,24 @@ _ht_cmd() {
 # Prompt switching
 bmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    source ~/.config/bash/prompts/bear_prompt.sh
+    source ~/.config/shell/prompts/bear_prompt.sh
     echo "Bear mode activated ʕ•ᴥ•ʔ"
 }
 wmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    source ~/.config/bash/prompts/wild_prompt.sh
+    source ~/.config/shell/prompts/wild_prompt.sh
     echo "Wild mode activated (•‿•)"
 }
 pmode() {
-    source ~/.config/bash/prompts/prof_prompt.sh
+    source ~/.config/shell/prompts/prof_prompt.sh
     echo "Prof mode activated"
 }
 rmode() {
     [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
     local _prompts=(
-        ~/.config/bash/prompts/bear_prompt.sh
-        ~/.config/bash/prompts/wild_prompt.sh
-        ~/.config/bash/prompts/prof_prompt.sh
+        ~/.config/shell/prompts/bear_prompt.sh
+        ~/.config/shell/prompts/wild_prompt.sh
+        ~/.config/shell/prompts/prof_prompt.sh
     )
     local _pick=$(( RANDOM % ${#_prompts[@]} ))
     [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
