@@ -4,8 +4,9 @@
 if [ -n "$ZSH_VERSION" ]; then
     unset TMOUT
     unset -f TRAPALRM 2>/dev/null
-    PS1="%n@%m %1~ %# "
+    unset PS1
     precmd() { :; }
 else
+    unset PS1
     PROMPT_COMMAND=''
 fi

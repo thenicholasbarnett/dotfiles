@@ -114,7 +114,7 @@ mv ~/.vimrc ~/.dotfiles/vim/.vimrc
 
 ## Switching prompts
 
-New shells start in lamemode (plain `user@host dir %`). Switch anytime:
+New shells start in lamemode (the system default prompt). Switch anytime:
 
 ```bash
 prompt bear       # or: prompt b
@@ -124,7 +124,7 @@ prompt random     # or: prompt r — randomly pick bear, wild, or prof
 prompt lame       # or: prompt l — back to plain default, unset all state
 ```
 
-Each command sources the prompt directly and takes effect instantly — no confirmation message, just the new prompt. `prompt lame` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
+Each command sources the prompt directly and takes effect instantly — no confirmation message, just the new prompt. `prompt lame` unsets PS1 to restore the system default prompt and cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 
