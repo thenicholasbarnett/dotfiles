@@ -1,6 +1,6 @@
 # dotfiles
 
-Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, and a modular sourcing system that works across bash and zsh.
+Shell, editor, and multiplexer configuration for lxplus (CERN/CMS) and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, vim and tmux configs, and a modular sourcing system that works across bash and zsh.
 
 ---
 
@@ -25,6 +25,10 @@ dotfiles/
 │               └── aliases_mac.sh        # macOS specific
 ├── git/
 │   └── .gitconfig                        # git aliases and defaults
+├── vim/
+│   └── .vimrc                            # vim settings
+├── tmux/
+│   └── .tmux.conf                        # tmux settings
 ├── install.sh                            # stow or manual symlinks
 └── README.md
 ```
@@ -57,7 +61,18 @@ cd ~/.dotfiles
 source ~/.bashrc   # or source ~/.zshrc on mac
 ```
 
-If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed. The default prompt is lamemode (plain `user@host dir %`). Use `rmode` to randomly pick a fancy prompt, or `bmode`/`wmode`/`pmode` to choose one directly.
+If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed.
+
+`install.sh` handles all packages:
+
+| Package | Symlinks |
+|---|---|
+| `bash` | `~/.config/bash/{prompts,aliases}/` |
+| `git` | `~/.gitconfig` |
+| `vim` | `~/.vimrc` |
+| `tmux` | `~/.tmux.conf` |
+
+The default prompt is lamemode (plain `user@host dir %`). Use `rmode` to randomly pick a fancy prompt, or `bmode`/`wmode`/`pmode` to choose one directly.
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
@@ -73,13 +88,20 @@ No re-stowing needed — the symlinks already point into the repo.
 
 ### Adding a new stow package
 
-To track a new config (e.g. vim):
+To track a new config (e.g. alacritty):
 
 ```bash
-mkdir -p ~/.dotfiles/vim/.config/nvim
-mv ~/.config/nvim/init.lua ~/.dotfiles/vim/.config/nvim/
+mkdir -p ~/.dotfiles/alacritty/.config/alacritty
+mv ~/.config/alacritty/alacritty.toml ~/.dotfiles/alacritty/.config/alacritty/
 cd ~/.dotfiles && ./install.sh
-git add vim && git commit -m "add vim config"
+git add alacritty && git commit -m "add alacritty config"
+```
+
+For configs that live directly in `$HOME` (like `.vimrc`), the file goes at the package root:
+
+```bash
+mkdir -p ~/.dotfiles/vim
+mv ~/.vimrc ~/.dotfiles/vim/.vimrc
 ```
 
 ---
@@ -207,18 +229,53 @@ Only the current prompt shows the directory path. Previous paths disappear from 
 
 ---
 
+## Vim
+
+Minimal `.vimrc` with quality-of-life defaults:
+
+| Setting | What it does |
+|---|---|
+| `number` | Shows absolute line number on the current line |
+| `relativenumber` | Shows relative line numbers above/below the cursor |
+
+Relative line numbers make vim motions faster — you can see exactly how many lines to jump with `5j`, `12k`, etc. without counting.
+
+---
+
+## Tmux
+
+Minimal `.tmux.conf` with one key change:
+
+| Setting | What it does |
+|---|---|
+| `prefix C-Space` | Remaps the prefix from `C-b` to `C-Space` |
+
+`C-Space` is easier to reach than `C-b` and doesn't conflict with readline shortcuts. All default tmux bindings work the same, just with the new prefix. For example:
+
+| Action | Keys |
+|---|---|
+| New window | `C-Space c` |
+| Next/prev window | `C-Space n` / `C-Space p` |
+| Split horizontal | `C-Space "` |
+| Split vertical | `C-Space %` |
+| Switch panes | `C-Space o` |
+| Detach | `C-Space d` |
+| List sessions | `C-Space s` |
+
+To reload tmux config in a running session: `tmux source ~/.tmux.conf`
+
+---
+
 ## Aliases
 
 ### Common (lxplus + mac)
 | Alias | Does |
 |---|---|
 | `ll` | `ls -lah` |
-| `..` / `...` | go up 1 / 2 directories |
+| `..` / `...` / `....` | go up 1 / 2 / 3 directories |
 | `gs` / `gp` / `gl` | git status / push / log graph |
-| `gd` / `ga` / `gc` | git diff / add / commit -m |
-| `head20` / `tail20` | first / last 20 lines |
-| `logcheck` | `tail -n 50` — great for condor logs |
-| `reload` | `source ~/.bashrc` |
+| `gb` / `gd` / `ga` / `gc` | git branch / diff / add / commit -m |
+| `t50 file` / `h20 file` | tail/head with any number (e.g. `t100 log.txt`) |
 | `bmode` / `wmode` / `pmode` | switch to bear / wild / prof prompt |
 | `rmode` | random prompt |
 | `lmode` | restore plain default prompt |
@@ -230,7 +287,7 @@ Only the current prompt shows the directory path. Previous paths disappear from 
 | `lxp?` | print current node name |
 | `cms` | source CMS environment |
 | `voms` | `voms-proxy-init --voms cms` |
-| `crab` | source CRAB3 |
+| `scrab` | source CRAB3 |
 | `myeos` | `cd` to personal EOS directory |
 | `condorq` / `condorstat` | HTCondor queue / status |
 
@@ -245,17 +302,37 @@ Only the current prompt shows the directory path. Previous paths disappear from 
 
 ---
 
-## Adding new modules
+## Git config
+
+Managed via `git/.gitconfig`. Includes:
+
+| Alias | Expands to |
+|---|---|
+| `git st` | `git status` |
+| `git co` | `git checkout` |
+| `git br` | `git branch` |
+| `git lg` | `git log --oneline --graph --decorate` |
+| `git undo` | `git reset HEAD~1 --mixed` |
+| `git unstage` | `git reset HEAD --` |
+
+Defaults: vim as editor, `autocrlf = input`, `push.default = simple`, `pull.rebase = false`, default branch `main`.
+
+---
+
+## Testing
+
+Run the test suite to validate everything:
 
 ```bash
-# Create the file
-vim ~/.dotfiles/bash/my_module.sh
-
-# Symlink it
-ln -sf ~/.dotfiles/bash/my_module.sh ~/.config/bash/my_module.sh
-
-# Reload
-source ~/.bashrc   # or source ~/.zshrc on mac
+./test.sh
 ```
 
-The auto-sourcing loop picks it up automatically on next login.
+This checks:
+- All expected files exist and are executable where needed
+- Shell syntax is valid (`bash -n` / `zsh -n`)
+- All aliases and functions are defined in the right files
+- Bear and wild prompt face pools match their declared pool sizes
+- Git config has required sections
+- Stow package structure is correct
+- Install script references all packages
+- No hardcoded `/Users/` or `/home/` paths (portability)
