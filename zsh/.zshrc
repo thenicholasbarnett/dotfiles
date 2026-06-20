@@ -1,5 +1,20 @@
 # .zshrc
 
+# Conda (macOS only)
+if [[ "$OSTYPE" == darwin* ]]; then
+    __conda_setup="$("$HOME/anaconda3/bin/conda" 'shell.zsh' 'hook' 2>/dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
+    else
+        if [ -f "$HOME/anaconda3/etc/profile.d/conda.sh" ]; then
+            . "$HOME/anaconda3/etc/profile.d/conda.sh"
+        else
+            export PATH="$HOME/anaconda3/bin:$PATH"
+        fi
+    fi
+    unset __conda_setup
+fi
+
 # Source aliases
 for f in ~/.config/bash/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
@@ -12,3 +27,5 @@ for f in ~/.config/bash/prompts/*.sh; do
     [[ "$f" == *prof_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
+
+export PATH="$HOME/.local/bin:$PATH"
