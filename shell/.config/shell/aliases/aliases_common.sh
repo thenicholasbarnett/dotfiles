@@ -46,40 +46,48 @@ _ht_cmd() {
 }
 
 # Prompt switching
-bmode() {
-    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    source ~/.config/shell/prompts/bear_prompt.sh
-}
-wmode() {
-    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    source ~/.config/shell/prompts/wild_prompt.sh
-}
-pmode() {
-    source ~/.config/shell/prompts/prof_prompt.sh
-}
-rmode() {
-    [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
-    local _prompts=(
-        ~/.config/shell/prompts/bear_prompt.sh
-        ~/.config/shell/prompts/wild_prompt.sh
-        ~/.config/shell/prompts/prof_prompt.sh
-    )
-    local _pick=$(( RANDOM % ${#_prompts[@]} ))
-    [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
-    source "${_prompts[$_pick]}"
-}
-lmode() {
-    if [ -n "$ZSH_VERSION" ]; then
-        zle -A .accept-line accept-line 2>/dev/null
-        unset TMOUT
-        unset -f TRAPALRM 2>/dev/null
-        PS1="%n@%m %1~ %# "
-        precmd() { :; }
-    else
-        PROMPT_COMMAND=''
-    fi
-    unset _bear_state _bear_color _bear_ear_color _bear_green _bear_pos \
-          _bear_split _bear_count _bear_exit _bear_interval
-    unset _wild_state _wild_color _wild_pos _wild_split _wild_dir_hue \
-          _wild_count _wild_exit _wild_interval _wild_face_left
+prompt() {
+    case "$1" in
+        b|bear)
+            [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
+            source ~/.config/shell/prompts/bear_prompt.sh
+            ;;
+        w|wild)
+            [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
+            source ~/.config/shell/prompts/wild_prompt.sh
+            ;;
+        p|prof)
+            source ~/.config/shell/prompts/prof_prompt.sh
+            ;;
+        r|random)
+            [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
+            local _prompts=(
+                ~/.config/shell/prompts/bear_prompt.sh
+                ~/.config/shell/prompts/wild_prompt.sh
+                ~/.config/shell/prompts/prof_prompt.sh
+            )
+            local _pick=$(( RANDOM % ${#_prompts[@]} ))
+            [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
+            source "${_prompts[$_pick]}"
+            ;;
+        l|lame)
+            if [ -n "$ZSH_VERSION" ]; then
+                zle -A .accept-line accept-line 2>/dev/null
+                unset TMOUT
+                unset -f TRAPALRM 2>/dev/null
+                PS1="%n@%m %1~ %# "
+                precmd() { :; }
+            else
+                PROMPT_COMMAND=''
+            fi
+            unset _bear_state _bear_color _bear_ear_color _bear_green _bear_pos \
+                  _bear_split _bear_count _bear_exit _bear_interval
+            unset _wild_state _wild_color _wild_pos _wild_split _wild_dir_hue \
+                  _wild_count _wild_exit _wild_interval _wild_face_left
+            ;;
+        *)
+            echo "Usage: prompt {b|bear|w|wild|p|prof|r|random|l|lame}"
+            return 1
+            ;;
+    esac
 }

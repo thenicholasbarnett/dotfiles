@@ -37,7 +37,7 @@ dotfiles/
 └── test.sh                               # validate structure, syntax, aliases
 ```
 
-Both `.bashrc` and `.zshrc` source the same alias and prompt files from the `shell` package (`~/.config/shell/`). The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `bmode`, `wmode`, `pmode`, or `rmode`:
+Both `.bashrc` and `.zshrc` source the same alias and prompt files from the `shell` package (`~/.config/shell/`). The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `prompt bear`, `prompt wild`, `prompt prof`, or `prompt random`:
 
 ```bash
 # Source aliases
@@ -117,14 +117,14 @@ mv ~/.vimrc ~/.dotfiles/vim/.vimrc
 New shells start in lamemode (plain `user@host dir %`). Switch anytime:
 
 ```bash
-bmode       # bear prompt
-wmode       # wild prompt
-pmode       # professional prompt
-rmode       # randomly pick bear, wild, or prof
-lmode       # back to plain default, unset all state
+prompt bear       # or: prompt b
+prompt wild       # or: prompt w
+prompt prof       # or: prompt p
+prompt random     # or: prompt r — randomly pick bear, wild, or prof
+prompt lame       # or: prompt l — back to plain default, unset all state
 ```
 
-Each command sources the prompt directly and takes effect instantly — no confirmation message, just the new prompt. `lmode` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
+Each command sources the prompt directly and takes effect instantly — no confirmation message, just the new prompt. `prompt lame` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 
@@ -285,9 +285,9 @@ To reload tmux config in a running session: `tmux source ~/.tmux.conf`
 | `td name` | kill tmux session |
 | `ts` | list tmux sessions |
 | `t50 file` / `h20 file` | tail/head with any number (e.g. `t100 log.txt`) |
-| `bmode` / `wmode` / `pmode` | switch to bear / wild / prof prompt |
-| `rmode` | random prompt |
-| `lmode` | restore plain default prompt |
+| `prompt bear` / `wild` / `prof` | switch to bear / wild / prof prompt |
+| `prompt random` | random prompt |
+| `prompt lame` | restore plain default prompt |
 
 ### lxplus only
 | Alias / Command | Does |

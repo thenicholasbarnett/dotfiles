@@ -1,5 +1,5 @@
 # === prompt_active.sh ===
-# Default: lamemode. Switch with bearmode, wildmode, profmode, randommode.
+# Default: lamemode. Switch with: prompt bear, prompt wild, prompt prof, prompt random.
 
 if [ -n "$ZSH_VERSION" ]; then
     unset TMOUT

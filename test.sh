@@ -86,7 +86,7 @@ done
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
 
-COMMON_FUNCTIONS=(_ht_cmd bmode wmode pmode lmode)
+COMMON_FUNCTIONS=(_ht_cmd prompt)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
     check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
@@ -188,11 +188,11 @@ check "grep -q 'stow.*--target.*--restow tmux' '$DOTFILES/install.sh'" "install.
 section "Prompt mode switching"
 
 check "grep -q 'bear_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
-    "bmode references bear_prompt.sh"
+    "prompt function references bear_prompt.sh"
 check "grep -q 'wild_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
-    "wmode references wild_prompt.sh"
+    "prompt function references wild_prompt.sh"
 check "grep -q 'prof_prompt.sh' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
-    "pmode references prof_prompt.sh"
+    "prompt function references prof_prompt.sh"
 
 # ── Dual shell support ─────────────────────────────────────────────────────
 section "Dual shell support (bash + zsh)"
