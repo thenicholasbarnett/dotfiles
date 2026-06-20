@@ -1,6 +1,6 @@
 # dotfiles
 
-Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear and wild prompts, CMS-specific aliases, and a modular sourcing system that works across bash and zsh.
+Shell configuration for lxplus (CERN/CMS) and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, and a modular sourcing system that works across bash and zsh.
 
 ---
 
@@ -18,7 +18,7 @@ dotfiles/
 │           │   ├── wild_prompt.sh        # rotating cast of 90 faces
 │           │   ├── prof_prompt.sh        # clean transient prompt
 │           │   ├── prompt_utils.sh       # history, colors, shell options
-│           │   └── prompt_active.sh      # symlink → active prompt (created by install.sh)
+│           │   └── prompt_active.sh      # default prompt (lamemode), switch with bmode/rmode/etc.
 │           └── aliases/
 │               ├── aliases_common.sh     # aliases that work everywhere
 │               ├── aliases_lxplus.sh     # lxplus/CERN specific
@@ -29,7 +29,7 @@ dotfiles/
 └── README.md
 ```
 
-The shell rc file sources `aliases/` and `prompts/` separately, skipping the individual prompt files so only `prompt_active.sh` sets the PS1:
+The shell rc file sources `aliases/` and `prompts/` separately, skipping the individual prompt files so only `prompt_active.sh` (the default) sets the PS1:
 
 ```zsh
 # Source aliases
@@ -57,7 +57,7 @@ cd ~/.dotfiles
 source ~/.bashrc   # or source ~/.zshrc on mac
 ```
 
-If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed. Either way it creates `~/.config/bash/prompt_active.sh` pointing at `bear_prompt.sh` by default, and patches `~/.bashrc` or `~/.zshrc` with the sourcing loop.
+If `stow` is installed (macOS: `brew install stow`), `install.sh` uses it. Otherwise it creates the symlinks directly — no extra dependencies needed. The default prompt is lamemode (plain `user@host dir %`). Use `rmode` to randomly pick a fancy prompt, or `bmode`/`wmode`/`pmode` to choose one directly.
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
@@ -86,14 +86,17 @@ git add vim && git commit -m "add vim config"
 
 ## Switching prompts
 
+New shells start in lamemode (plain `user@host dir %`). Switch anytime:
+
 ```bash
-bearmode    # switch to bear prompt
-wildmode    # switch to wild prompt
-profmode    # switch to professional prompt
-lamemode    # restore plain default prompt, unset all state
+bmode       # bear prompt
+wmode       # wild prompt
+pmode       # professional prompt
+rmode       # randomly pick bear, wild, or prof
+lmode       # back to plain default, unset all state
 ```
 
-`bearmode`, `wildmode`, and `profmode` swap `~/.config/bash/prompt_active.sh` and reload instantly. `lamemode` bypasses the file system entirely — it sets a plain `user@host dir $` prompt directly in the current session and cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
+Each command sources the prompt directly and takes effect instantly. `lmode` also cleans up all state variables, useful if something goes wrong or you just need a clean terminal fast.
 
 ---
 
@@ -216,8 +219,9 @@ Only the current prompt shows the directory path. Previous paths disappear from 
 | `head20` / `tail20` | first / last 20 lines |
 | `logcheck` | `tail -n 50` — great for condor logs |
 | `reload` | `source ~/.bashrc` |
-| `bearmode` / `wildmode` | switch prompts |
-| `lamemode` | restore plain default prompt |
+| `bmode` / `wmode` / `pmode` | switch to bear / wild / prof prompt |
+| `rmode` | random prompt |
+| `lmode` | restore plain default prompt |
 
 ### lxplus only
 | Alias / Command | Does |
