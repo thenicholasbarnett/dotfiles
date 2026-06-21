@@ -78,6 +78,7 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
+| `reference-sheets` | `~/reference-sheets/{shell,vim}-reference.txt` |
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
@@ -239,6 +240,10 @@ Minimal `.vimrc` with quality-of-life defaults:
 | Setting | What it does |
 |---|---|
 | `number` | Shows line numbers |
+| `clipboard=unnamedplus` | System clipboard for yank/paste |
+| `syntax on` | Syntax highlighting |
+
+A portable vim reference sheet is included — run `help vim` to see movement, editing, text objects, search/replace, windows, marks, and registers.
 
 ---
 
