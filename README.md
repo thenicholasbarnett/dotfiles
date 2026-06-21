@@ -46,9 +46,6 @@ dotfiles/
 │   └── .config/waybar/
 │       ├── config.jsonc                  # bar modules and layout
 │       └── style.css                     # bar styling
-├── swaylock/
-│   └── .config/swaylock/
-│       └── config                        # (legacy, replaced by hyprlock)
 ├── install.sh                            # stow or manual symlinks
 └── test.sh                               # validate structure, syntax, aliases
 ```
@@ -100,7 +97,6 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `hypr` | `~/.config/hypr/{hyprland.lua,hyprlock.conf}` |
 | `kitty` | `~/.config/kitty/{kitty.conf,current-theme.conf,themes/}` |
 | `waybar` | `~/.config/waybar/{config.jsonc,style.css}` |
-| `swaylock` | `~/.config/swaylock/config` |
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 

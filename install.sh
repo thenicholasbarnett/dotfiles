@@ -70,8 +70,6 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: kitty → ~/.config/kitty/"
     stow --target="$HOME" --restow waybar
     echo "  Stowed: waybar → ~/.config/waybar/"
-    stow --target="$HOME" --restow swaylock
-    echo "  Stowed: swaylock → ~/.config/swaylock/"
 else
     echo "  stow not found — falling back to manual symlinks"
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
