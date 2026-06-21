@@ -6,8 +6,8 @@ DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PASS=0
 FAIL=0
 
-pass() { ((PASS++)); printf "  \e[32m✓\e[0m %s\n" "$1"; }
-fail() { ((FAIL++)); printf "  \e[31m✗\e[0m %s\n" "$1"; }
+pass() { PASS=$((PASS + 1)); printf "  \e[32m✓\e[0m %s\n" "$1"; }
+fail() { FAIL=$((FAIL + 1)); printf "  \e[31m✗\e[0m %s\n" "$1"; }
 check() { if eval "$1"; then pass "$2"; else fail "$2"; fi; }
 section() { printf "\n\e[1m%s\e[0m\n" "$1"; }
 
@@ -161,6 +161,14 @@ check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
+
+# ── Pictures (non-stow image storage) ─────────────────────────────────────
+section "Pictures directory"
+
+check "[ -d '$DOTFILES/pictures/warhol' ]" "pictures/warhol/ exists"
+check "[ -d '$DOTFILES/pictures/warhol/endangered-species' ]" "pictures/warhol/endangered-species/ exists"
+check "[ -d '$DOTFILES/pictures/warhol/space-fruit' ]" "pictures/warhol/space-fruit/ exists"
+check "[ -d '$DOTFILES/pictures/warhol/grapes' ]" "pictures/warhol/grapes/ exists"
 
 # ── Install script sanity ──────────────────────────────────────────────────
 section "Install script"
