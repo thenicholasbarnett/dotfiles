@@ -29,8 +29,25 @@ alias ts='tmux ls'
 
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
-alias keybindings='cat ~/keybindings.txt'
-alias aliases='cat ~/aliases-reference.txt'
+help() {
+    local dir="$HOME/reference-sheets"
+    if [ -z "$1" ]; then
+        echo "There are reference sheets for:"
+        for f in "$dir"/*-reference.txt; do
+            [ -f "$f" ] && echo "  $(basename "$f" -reference.txt)"
+        done
+        echo ""
+        echo "Usage: help <topic>"
+        return
+    fi
+    local file="$dir/$1-reference.txt"
+    if [ -f "$file" ]; then
+        cat "$file"
+    else
+        echo "No reference sheet for '$1'. Run 'help' to see available topics."
+        return 1
+    fi
+}
 
 # head/tail by number — t50 file.log → tail -n 50 file.log
 #                        h20 file.cpp → head -n 20 file.cpp

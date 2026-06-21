@@ -29,3 +29,6 @@ for f in ~/.config/shell/prompts/*.sh; do
 done
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# Source machine-local config if present
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local

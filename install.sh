@@ -62,6 +62,8 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: git  → ~/.gitconfig"
     stow --target="$HOME" --restow vim
     echo "  Stowed: vim  → ~/.vimrc"
+    stow --target="$HOME" --restow reference-sheets
+    echo "  Stowed: reference-sheets → ~/reference-sheets/"
 else
     echo "  stow not found — falling back to manual symlinks"
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
@@ -74,6 +76,10 @@ else
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
+    mkdir -p "$HOME/reference-sheets"
+    for f in "$DOTFILES"/reference-sheets/reference-sheets/*.txt; do
+        ln -sf "$f" "$HOME/reference-sheets/$(basename "$f")"
+    done
     echo "  Linked: bash  → ~/.bashrc"
     echo "  Linked: shell → ~/.config/shell/{prompts,aliases}/"
     echo "  Linked: zsh  → ~/.zshrc"

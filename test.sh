@@ -82,10 +82,18 @@ for a in "${LXPLUS_ALIASES[@]}"; do
         "lxplus alias '$a' defined"
 done
 
+# ── Platform guards ───────────────────────────────────────────────────────
+section "Platform guards"
+
+check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh' | grep -q 'return'" \
+    "lxplus aliases have platform guard"
+check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh' | grep -q 'return'" \
+    "mac aliases have platform guard"
+
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
 
-COMMON_FUNCTIONS=(_ht_cmd prompt)
+COMMON_FUNCTIONS=(_ht_cmd prompt help)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
     check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
@@ -161,6 +169,24 @@ check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
+check "[ -d '$DOTFILES/reference-sheets' ]" "reference-sheets package directory exists"
+check "[ -d '$DOTFILES/reference-sheets/reference-sheets' ]" "reference-sheets package has reference-sheets/ (stow-ready)"
+
+# ── Reference sheets ─────────────────────────────────────────────────────
+section "Reference sheets"
+
+REFERENCE_SHEETS=(shell neovim alias)
+for rs in "${REFERENCE_SHEETS[@]}"; do
+    check "[ -f '$DOTFILES/reference-sheets/reference-sheets/${rs}-reference.txt' ]" \
+        "${rs}-reference.txt exists in package"
+done
+
+if [ -d "$HOME/reference-sheets" ]; then
+    for rs in "${REFERENCE_SHEETS[@]}"; do
+        check "[ -f '$HOME/reference-sheets/${rs}-reference.txt' ]" \
+            "${rs}-reference.txt installed to ~/reference-sheets/"
+    done
+fi
 
 # ── Pictures (non-stow image storage) ─────────────────────────────────────
 section "Pictures directory"
@@ -179,6 +205,7 @@ check "grep -q 'stow.*--target.*--restow shell' '$DOTFILES/install.sh'" "install
 check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
 check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
+check "grep -q 'stow.*--target.*--restow reference-sheets' '$DOTFILES/install.sh'" "install.sh stows reference-sheets package"
 
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
