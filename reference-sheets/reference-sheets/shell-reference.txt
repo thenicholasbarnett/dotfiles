@@ -1,1 +1,42 @@
-/home/nicky/arch-love/shell-reference.txt
+
+Shell Line Editing
+
+  Navigation
+    Ctrl + A                beginning of line
+    Ctrl + E                end of line
+    Ctrl + F                forward one character
+    Ctrl + B                back one character
+    Alt  + F                forward one word
+    Alt  + B                back one word
+
+  Deleting
+    Ctrl + U                clear line (before cursor)
+    Ctrl + K                delete to end of line
+    Ctrl + W                delete word before cursor
+    Alt  + D                delete word after cursor
+    Ctrl + D                delete character under cursor
+    Ctrl + H                backspace
+
+  Editing
+    Ctrl + Y                paste last deleted text
+    Ctrl + T                swap characters
+    Alt  + T                swap words
+    Alt  + U                uppercase word
+    Alt  + L                lowercase word
+
+  History
+    Ctrl + R                search history (reverse)
+    Ctrl + P / Up           previous command
+    Ctrl + N / Down         next command
+    Alt  + .                last argument of previous command
+    !!                      repeat last command
+    !$                      last argument of previous command
+
+  Control
+    Ctrl + C                cancel current command
+    Ctrl + Z                suspend process (fg to resume)
+    Ctrl + L                clear screen
+    Ctrl + D                exit shell (if line is empty)
+    Ctrl + S                freeze terminal output
+    Ctrl + Q                unfreeze terminal output
+

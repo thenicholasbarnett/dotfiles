@@ -1,0 +1,99 @@
+Vim
+
+  Movement
+    h / j / k / l           left / down / up / right
+    w                       next word
+    b                       previous word
+    e                       end of word
+    0                       beginning of line
+    $                       end of line
+    ^                       first non-blank character
+    gg                      top of file
+    G                       bottom of file
+    Ctrl + U                half page up
+    Ctrl + D                half page down
+    {                       previous paragraph
+    }                       next paragraph
+    %                       matching bracket
+
+  Modes
+    i                       insert before cursor
+    a                       insert after cursor
+    I                       insert at beginning of line
+    A                       insert at end of line
+    o                       new line below and insert
+    O                       new line above and insert
+    v                       visual mode (select)
+    V                       visual line mode
+    Ctrl + V                visual block mode
+    R                       replace mode
+    Esc                     back to normal mode
+
+  Editing
+    dd                      delete line
+    dw                      delete word
+    d$  / D                 delete to end of line
+    cc                      change whole line
+    cw                      change word
+    x                       delete character
+    r                       replace character
+    u                       undo
+    Ctrl + R                redo
+    .                       repeat last action
+    >>                      indent line
+    <<                      unindent line
+    ~                       toggle case of character
+    J                       join line below
+    yy                      copy whole line
+    p                       paste below
+    P                       paste above
+
+  Text Objects
+    ciw                     change inner word
+    ci"                     change inside quotes
+    ci(                     change inside parentheses
+    diw                     delete inner word
+    di"                     delete inside quotes
+    di(                     delete inside parentheses
+    yiw                     yank inner word
+    vi{                     select inside braces
+
+  Search and Replace
+    /                       search forward
+    ?                       search backward
+    n                       next match
+    N                       previous match
+    *                       search word under cursor
+    :noh                    clear search highlight
+    :%s/old/new/g           replace all in file
+    :%s/old/new/gc          replace all with confirmation
+
+  Files and Buffers
+    :w                      save
+    :q                      quit
+    :wq                     save and quit
+    :q!                     quit without saving
+    :e <file>               open file
+    :bn / :bp               next / previous buffer
+    :ls                     list buffers
+
+  Windows
+    :split                  horizontal split
+    :vsplit                 vertical split
+    Ctrl + W then h/j/k/l   move between splits
+    Ctrl + W then q         close split
+    Ctrl + W then =         equalize split sizes
+
+  Marks and Jumps
+    m<letter>               set mark
+    '<letter>               jump to mark
+    Ctrl + O                jump back
+    Ctrl + I                jump forward
+    :123                    go to line 123
+
+  Registers
+    "<letter>y              yank into register
+    "<letter>p              paste from register
+    "+y                     yank to system clipboard
+    "+p                     paste from system clipboard
+    :reg                    show registers
