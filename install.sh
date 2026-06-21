@@ -42,7 +42,7 @@ do
 done
 
 # Back up existing rc files that would conflict with stow
-for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.tmux.conf" "$HOME/.gitconfig"; do
+for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig"; do
     if [ -f "$f" ] && [ ! -L "$f" ]; then
         mv "$f" "${f}.bak"
         echo "    backed up $f → ${f}.bak"
@@ -62,14 +62,6 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: git  → ~/.gitconfig"
     stow --target="$HOME" --restow vim
     echo "  Stowed: vim  → ~/.vimrc"
-    stow --target="$HOME" --restow tmux
-    echo "  Stowed: tmux → ~/.tmux.conf"
-    stow --target="$HOME" --restow hypr
-    echo "  Stowed: hypr → ~/.config/hypr/"
-    stow --target="$HOME" --restow kitty
-    echo "  Stowed: kitty → ~/.config/kitty/"
-    stow --target="$HOME" --restow waybar
-    echo "  Stowed: waybar → ~/.config/waybar/"
 else
     echo "  stow not found — falling back to manual symlinks"
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
@@ -82,13 +74,11 @@ else
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
-    ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
     echo "  Linked: bash  → ~/.bashrc"
     echo "  Linked: shell → ~/.config/shell/{prompts,aliases}/"
     echo "  Linked: zsh  → ~/.zshrc"
     echo "  Linked: git  → ~/.gitconfig"
     echo "  Linked: vim  → ~/.vimrc"
-    echo "  Linked: tmux → ~/.tmux.conf"
 fi
 
 echo ""

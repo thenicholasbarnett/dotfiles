@@ -1,6 +1,6 @@
 # dotfiles
 
-Shell, editor, and desktop configuration for Arch Linux (Hyprland), lxplus (CERN/CMS), and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, vim and tmux configs, Hyprland/hyprlock/kitty/waybar configs, and a modular sourcing system that works across bash and zsh.
+Shell, editor, and configuration for lxplus (CERN/CMS), macOS, and Arch Linux. Features animated bear, wild, and professional prompts, CMS-specific aliases, vim config, and a modular sourcing system that works across bash and zsh.
 
 ---
 
@@ -31,21 +31,6 @@ dotfiles/
 │   └── .gitconfig                        # git aliases and defaults
 ├── vim/
 │   └── .vimrc                            # vim settings
-├── tmux/
-│   └── .tmux.conf                        # tmux settings
-├── hypr/
-│   └── .config/hypr/
-│       ├── hyprland.lua                  # Hyprland compositor config
-│       └── hyprlock.conf                 # lock screen config
-├── kitty/
-│   └── .config/kitty/
-│       ├── kitty.conf                    # terminal settings
-│       ├── current-theme.conf            # active color theme
-│       └── themes/                       # saved theme collection
-├── waybar/
-│   └── .config/waybar/
-│       ├── config.jsonc                  # bar modules and layout
-│       └── style.css                     # bar styling
 ├── install.sh                            # stow or manual symlinks
 └── test.sh                               # validate structure, syntax, aliases
 ```
@@ -93,10 +78,6 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
-| `tmux` | `~/.tmux.conf` |
-| `hypr` | `~/.config/hypr/{hyprland.lua,hyprlock.conf}` |
-| `kitty` | `~/.config/kitty/{kitty.conf,current-theme.conf,themes/}` |
-| `waybar` | `~/.config/waybar/{config.jsonc,style.css}` |
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
@@ -258,30 +239,6 @@ Minimal `.vimrc` with quality-of-life defaults:
 | Setting | What it does |
 |---|---|
 | `number` | Shows line numbers |
-
----
-
-## Tmux
-
-Minimal `.tmux.conf` with one key change:
-
-| Setting | What it does |
-|---|---|
-| `prefix C-Space` | Remaps the prefix from `C-b` to `C-Space` |
-
-`C-Space` is easier to reach than `C-b` and doesn't conflict with readline shortcuts. All default tmux bindings work the same, just with the new prefix. For example:
-
-| Action | Keys |
-|---|---|
-| New window | `C-Space c` |
-| Next/prev window | `C-Space n` / `C-Space p` |
-| Split horizontal | `C-Space "` |
-| Split vertical | `C-Space %` |
-| Switch panes | `C-Space o` |
-| Detach | `C-Space d` |
-| List sessions | `C-Space s` |
-
-To reload tmux config in a running session: `tmux source ~/.tmux.conf`
 
 ---
 

@@ -28,7 +28,6 @@ EXPECTED_FILES=(
     zsh/.zshrc
     git/.gitconfig
     vim/.vimrc
-    tmux/.tmux.conf
 )
 for f in "${EXPECTED_FILES[@]}"; do
     check "[ -f '$DOTFILES/$f' ]" "$f exists"
@@ -149,13 +148,6 @@ section "Vim config"
 
 check "grep -q 'set number' '$DOTFILES/vim/.vimrc'" "vim has line numbers"
 
-# ── Tmux config ────────────────────────────────────────────────────────────
-section "Tmux config"
-
-check "grep -q 'unbind C-b' '$DOTFILES/tmux/.tmux.conf'" "tmux unbinds default prefix"
-check "grep -q 'prefix C-Space' '$DOTFILES/tmux/.tmux.conf'" "tmux prefix is C-Space"
-check "grep -q 'send-prefix' '$DOTFILES/tmux/.tmux.conf'" "tmux sends prefix to nested sessions"
-
 # ── Stow structure ─────────────────────────────────────────────────────────
 section "Stow package structure"
 
@@ -169,8 +161,6 @@ check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
-check "[ -d '$DOTFILES/tmux' ]" "tmux package directory exists"
-check "[ -f '$DOTFILES/tmux/.tmux.conf' ]" "tmux package has .tmux.conf at root (stow-ready)"
 
 # ── Install script sanity ──────────────────────────────────────────────────
 section "Install script"
@@ -181,7 +171,6 @@ check "grep -q 'stow.*--target.*--restow shell' '$DOTFILES/install.sh'" "install
 check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
 check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
-check "grep -q 'stow.*--target.*--restow tmux' '$DOTFILES/install.sh'" "install.sh stows tmux package"
 
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
@@ -214,9 +203,9 @@ check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/prompt_utils
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/tmux/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────
