@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-Shell dotfiles for three platforms: macOS (zsh), CERN lxplus (bash), and Arch Linux (zsh). Organized as GNU stow packages — each top-level folder (`bash/`, `git/`) mirrors `$HOME`.
+Shell dotfiles for three platforms: macOS (zsh), CERN lxplus (bash), and Arch Linux (zsh). Organized as GNU stow packages — each top-level folder (`bash/`, `git/`) mirrors `$HOME`. This repo only tracks portable configs that work across all machines — machine-specific desktop configs (Hyprland, kitty, waybar) live directly on the Arch machine, not in this repo.
 
 ## Commands
 
@@ -17,7 +17,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 ## Architecture
 
-**Stow packages:** `bash/.bashrc` maps to `~/.bashrc`, `shell/.config/shell/` maps to `~/.config/shell/`, `zsh/.zshrc` maps to `~/.zshrc`, `git/.gitconfig` maps to `~/.gitconfig`,  The `shell` package contains aliases and prompts shared by both shells. Both rc files source everything via two glob loops (one for `aliases/*.sh`, one for `prompts/*.sh`). The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup. If `stow` is not available (e.g. lxplus), `install.sh` falls back to manual symlinks.
+**Stow packages:** `bash/.bashrc` maps to `~/.bashrc`, `shell/.config/shell/` maps to `~/.config/shell/`, `zsh/.zshrc` maps to `~/.zshrc`, `git/.gitconfig` maps to `~/.gitconfig`, `vim/.vimrc` maps to `~/.vimrc`. The `shell` package contains aliases and prompts shared by both shells. Both rc files source everything via two glob loops (one for `aliases/*.sh`, one for `prompts/*.sh`). The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup. If `stow` is not available (e.g. lxplus), `install.sh` falls back to manual symlinks.
 
 **Prompt system:** `prompt_active.sh` captures the system default PS1 into `_ORIG_PS1` at startup (with fallbacks to `%m%# ` for zsh and `\u@\h \w \$ ` for bash if PS1 is unset). The three fancy prompts (`bear_prompt.sh`, `wild_prompt.sh`, `prof_prompt.sh`) are sourced on-demand via the `prompt` function (e.g. `prompt bear`, `prompt wild`, `prompt prof`, `prompt random`, `prompt lame`) defined in `aliases_common.sh` (in the `shell` package). `prompt lame` restores `_ORIG_PS1` so it returns to whatever the machine's default prompt was. Each prompt file must work in both bash and zsh — they use `ZSH_VERSION` guards for shell-specific hooks (`PROMPT_COMMAND` vs `precmd`/`zle`).
 
@@ -42,6 +42,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 - **Hostname:** love
 - **User:** nicky
 - **CPU:** i5-13600K (Intel integrated GPU, no discrete)
+- **Monitor:** LG HDR WQHD (3840x2160) via HDMI-A-2
 - **NVMe SSD:** Samsung 980 Pro 2TB — dual boot Windows 11 + Arch Linux
 - **HDD:** WD Blue 1TB — Ubuntu (untouched)
 - **Motherboard:** MSI (Click BIOS 5)
@@ -77,15 +78,20 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 - sddm enabled as login manager
 
 ### Hyprland Stack (Wayland — primary session)
-- hyprland, wayland, xorg-xwayland
+- hyprland (v0.55.4), wayland, xorg-xwayland
+- hyprlock (v0.9.5 — lock screen, replaced swaylock)
 - waybar (status bar)
-- mako (notifications)
-- wofi (app launcher — bound to Super + D)
+- wofi (app launcher — bound to Super + R)
 - kitty (terminal)
 - hyprpaper (wallpaper daemon — installed, not yet configured)
-- swaylock (lock screen — installed, not yet configured)
 - polkit-gnome (auth agent)
 - xdg-desktop-portal-hyprland, xdg-desktop-portal
+- wev (Wayland event viewer — for debugging key input)
+
+### Image / Media
+- imv (Wayland-native image viewer — use from terminal: `imv ~/Pictures/`)
+- gwenview (KDE image viewer — installed but Dolphin file association not working yet, see Known Issues)
+- imagemagick (image manipulation — crop borders etc.)
 
 ### i3 Stack (X11 — secondary session, not yet configured)
 - i3-wm, xorg-server, xorg-xinit
@@ -100,16 +106,22 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 - intel-media-driver, mesa (GPU)
 - ttf-dejavu, ttf-liberation, noto-fonts
 - firefox, htop, unzip, wget, curl, openssh
-- dolphin (file manager GUI), ranger (file manager terminal)
+- dolphin (file manager GUI), kde-cli-tools (required for Dolphin to open files)
+- ranger (file manager terminal)
 - mousepad (simple text editor)
 - wl-clipboard (Wayland clipboard)
+- grim, slurp (screenshots)
 - bluez, bluez-utils, blueman (Bluetooth — installed and enabled, bluetooth.service running)
 - nodejs, npm, claude-code
 - yay (AUR helper — built from source)
 
+### NOT installed (needed)
+- mako (notifications — listed in autostart but never installed!)
+- spotify-launcher
+
 ### Bluetooth Devices
 - Logitech Pebble mouse (D1:E8:07:97:23:77) — paired and trusted
-- NuPhy Air75 keyboard — paired and trusted (set win/mac switch to win for Linux)
+- NuPhy Air75 keyboard — paired and trusted (win/mac switch must be on Win for Super key to work as Mod4)
 
 ### SSH
 - ed25519 key generated, added to GitHub
@@ -117,7 +129,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 ## Hyprland Config
 
-Config file: `~/.config/hypr/hyprland.lua` (Lua format, NOT .conf format)
+Config file: `~/.config/hypr/hyprland.lua` (Lua format, NOT .conf format — not tracked in dotfiles repo)
 
 Important syntax notes:
 - Keybinds: `hl.bind(mainMod .. " + KEY", hl.dsp.exec_cmd("command"))` for external commands
@@ -126,18 +138,14 @@ Important syntax notes:
 - Do NOT use .conf syntax like `exec-once =` or `bind =` — those will break the config
 
 ### Currently in autostart block:
-- nm-applet
-- waybar
 - kitty (terminal on login)
+- hyprpaper
+- nm-applet
+- waybar & hyprpaper & mako
+- polkit-gnome
+- dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
 
-### Still need to add to autostart:
-- `/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1`
-- `dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP`
-- mako
-- hyprpaper (once configured)
-- blueman-applet
-
-### Key bindings (check config for exact syntax):
+### Key bindings:
 - Super + Enter — open kitty
 - Super + C — close window
 - Super + Q — exit Hyprland
@@ -147,13 +155,41 @@ Important syntax notes:
 - Super + M — mousepad
 - Super + P — pseudo layout
 - Super + J — toggle split (dwindle)
-- Super + L — hyprlock (lock screen)
+- Super + L — lock screen (via ~/.local/bin/lock → hyprlock)
 - Super + 1-0 — switch workspace
 - Super + Shift + 1-0 — move window to workspace
+- Super + arrow keys — move focus
+- Super + Ctrl + arrow keys — resize window
 - Super + drag — move floating window
-- Super + right-drag — resize window
+- Super + right-drag — resize floating window
+- Media keys (volume, brightness, playerctl) work while locked
 
-## Kitty Config (~/.config/kitty/kitty.conf)
+### Window rules:
+- imv windows float automatically
+- XWayland drag fix rule
+- Suppress maximize events globally
+
+## Lock Screen Setup (hyprlock)
+
+- Config: `~/.config/hypr/hyprlock.conf` (not in dotfiles repo)
+- Wrapper script: `~/.local/bin/lock` — picks random painting from `~/Pictures/wallpapers/lock/`, symlinks to `/tmp/hyprlock-wallpaper.jpg`, launches hyprlock
+- Password input: centered, hidden until keypress, Tokyo Night color scheme (cyan border, dark input field)
+- TTY escape hatch: Ctrl+Alt+F2 for virtual console, `killall hyprlock`, Ctrl+Alt+F1 to return
+
+### Wallpaper collection structure:
+```
+~/Pictures/
+├── monet/                    # source files (4 paintings)
+├── van-gogh/                 # source files (15 paintings)
+├── warhol/                   # wallpaper downloads (19 images, uncurated)
+├── basquiat/                 # wallpaper downloads (19 images, uncurated)
+├── haring/                   # wallpaper downloads (18 images, uncurated)
+└── wallpapers/
+    └── lock/                 # symlinks to monet/ and van-gogh/ — this is what the lock script reads
+```
+To add/remove paintings from lock rotation: add/remove symlinks in `~/Pictures/wallpapers/lock/` (not the source files in artist dirs).
+
+## Kitty Config (~/.config/kitty/kitty.conf) — not in dotfiles repo
 
 Current settings:
 ```
@@ -168,36 +204,51 @@ map ctrl+shift+backspace set_background_opacity default
 include current-theme.conf
 ```
 
-Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/kitty/current-theme.conf`.
+Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/kitty/current-theme.conf`. Saved themes in `~/.config/kitty/themes/`: Tokyo Night, Catppuccin Frappé, Rosé Pine.
+
+## Known Issues
+
+- **Dolphin file associations broken:** Double-clicking images in Dolphin shows "select program" popup every time. Root cause is xdg-desktop-portal integration on non-Plasma Hyprland. The XDG_CURRENT_DESKTOP typo was fixed — may resolve after a full reboot. Workaround: use `imv ~/Pictures/folder/` or `gwenview ~/Pictures/folder/` from terminal.
+- **test.sh has pre-existing bug:** `((PASS++))` returns exit code 1 when PASS is 0, and `set -e` kills the script on the first test. Not related to any config changes.
 
 ## TODO — Not Yet Done
 
 ### High Priority
-1. ~~**Lock screen**~~ — DONE. Switched from swaylock to hyprlock (ext-session-lock-v1 protocol). Config at ~/.config/hypr/hyprlock.conf, keybind Super + L via ~/.local/bin/lock wrapper that picks a random painting.
-2. **Hyprpaper config** — create ~/.config/hypr/hyprpaper.conf, add to autostart.
-3. ~~**Wallpaper collection**~~ — DONE (partial). Lock screen paintings in ~/Pictures/wallpapers/lock/ (symlinks to ~/Pictures/monet/ and ~/Pictures/van-gogh/). Warhol, Haring, Basquiat collections in ~/Pictures/ for browsing. Still want: Warhol Space Fruit and Endangered Species high-res (save manually from Sotheby's).
-4. ~~**Random lock wallpaper**~~ — DONE. ~/.local/bin/lock picks a random painting from ~/Pictures/wallpapers/lock/ on each lock. Still need: hyprpaper random wallpaper for desktop.
-5. **Random kitty theme script** — ~/.local/bin/kitty-random that picks from ~/.config/kitty/themes/ on each new terminal launch. Replace kitty with kitty-random in Hyprland keybind/autostart.
-6. ~~**Keybinds help script**~~ — DONE. Claude Code keybindings: `keys` alias (~/claude-keybindings.txt). All aliases: `aliases` alias (~/aliases-reference.txt). Still want a Hyprland keybinds reference script at ~/.local/bin/keybinds.
-7. ~~**Bluetooth mouse + keyboard**~~ — DONE. Logitech Pebble + NuPhy Air75 paired via bluetoothctl.
-8. **Add missing items to Hyprland autostart** — mako (not installed yet!), hyprpaper, blueman-applet. polkit-gnome and dbus-update-activation-environment already in autostart (XDG_CURRENT_DESKTOP typo fixed).
+1. **Hyprpaper config** — create ~/.config/hypr/hyprpaper.conf, add to autostart. Random wallpaper script for desktop background.
+2. **Install mako** — `sudo pacman -S mako`. It's in the autostart block but was never installed.
+3. **Random kitty theme script** — ~/.local/bin/kitty-random that picks from ~/.config/kitty/themes/ on each new terminal launch. Replace kitty with kitty-random in Hyprland keybind/autostart.
+4. **Warhol high-res art** — Space Fruit and Endangered Species series. Not available via museum APIs (copyrighted). Save manually from Sotheby's auction pages using browser inspect/download.
+5. **Curate downloaded art** — browse ~/Pictures/warhol/, basquiat/, haring/ with `imv` and delete unwanted images. Symlink keepers into lock/ if desired.
+6. **Fix Dolphin file associations** — reboot first (portal fix may resolve it). If not, investigate xdg-desktop-portal-gtk as fallback portal.
 
 ### Medium Priority
-9. **Waybar customization** — modules, sizing (currently too small), styling with CSS.
-10. **waypaper** — install from AUR (`yay -S waypaper`) for GUI wallpaper picker.
-11. ~~**Dotfiles expansion**~~ — DONE. kitty, hypr, waybar, swaylock added as stow packages. Spotify still needs installing (`sudo pacman -S spotify-launcher`).
+7. **Waybar customization** — modules, sizing (currently too small), styling with CSS.
+8. **waypaper** — install from AUR (`yay -S waypaper`) for GUI wallpaper picker.
+9. **Hyprland keybinds reference** — ~/.local/bin/keybinds script showing all custom keybinds.
+10. **Add blueman-applet to autostart** — Bluetooth tray icon.
 
 ### Lower Priority
-12. **i3/X11 session setup** — i3 is installed but not configured. Secondary session for learning X11 paradigm.
-13. **CERN USB (Ventoy)** — reformat the 60GB USB with Ventoy for multi-ISO boot tool. Name TBD (brainstorming physics/CMS/arc themed names).
-14. **Ubuntu GRUB** — boot into Ubuntu, edit /etc/default/grub to make its GRUB menu visible, run sudo update-grub.
+11. **i3/X11 session setup** — i3 is installed but not configured. Secondary session for learning X11 paradigm.
+12. **CERN USB (Ventoy)** — reformat the 60GB USB with Ventoy for multi-ISO boot tool. Name TBD (brainstorming physics/CMS/arc themed names).
+13. **Ubuntu GRUB** — boot into Ubuntu, edit /etc/default/grub to make its GRUB menu visible, run sudo update-grub.
+14. **Spotify** — `sudo pacman -S spotify-launcher`.
+15. **Fix test.sh bug** — `((PASS++))` fails on first call due to `set -e`. Change to `(( ++PASS ))` or `PASS=$((PASS + 1))`.
+
+### Done
+- ~~Lock screen~~ — hyprlock with random wallpaper via ~/.local/bin/lock
+- ~~Wallpaper collection~~ — 19 Monet/Van Gogh paintings from AIC, Met Museum, Wikimedia Commons
+- ~~Keybinds help~~ — `keybindings` and `aliases` shell aliases
+- ~~Bluetooth~~ — Logitech Pebble + NuPhy Air75 paired
+- ~~Dotfiles stow packages~~ — decided to keep repo portable (shell/vim/git only); desktop configs stay local
+- ~~XDG_CURRENT_DESKTOP typo~~ — fixed DEKSTOP → DESKTOP in hyprland.lua autostart
 
 ## Nicky's Preferences
 
 - Warm, enthusiastic collaboration — lean into creative decisions like naming and theming
-- Art lover: pop art (Basquiat, Haring, Warhol), impressionists (Van Gogh, Degas, Renoir), Picasso. Has a Basquiat-esque tattoo. Frequents Art Institute of Chicago, MoMA NYC, SFMOMA.
+- Art lover: pop art (Basquiat, Haring, Warhol), impressionists (Van Gogh, Monet, Degas, Renoir), Picasso. Has a Basquiat-esque tattoo. Frequents Art Institute of Chicago, MoMA NYC, SFMOMA.
 - Vim user (not neovim) — wants portable .vimrc across machines including lxplus
 - Machine names follow an emotional theme: love (Arch), Happy (Ubuntu), Windows TBD
 - Physics background — CERN/CMS connections, visits to CERN, lxplus SSH access
 - Prefers Ctrl+C/V for copy/paste everywhere (no Shift)
 - Don't be dismissive about fun stuff — naming, theming, aesthetics matter
+- Dotfiles repo = portable configs only. Machine-specific desktop configs stay local.
