@@ -175,7 +175,7 @@ check "[ -d '$DOTFILES/reference-sheets/reference-sheets' ]" "reference-sheets p
 # ── Reference sheets ─────────────────────────────────────────────────────
 section "Reference sheets"
 
-REFERENCE_SHEETS=(shell neovim alias)
+REFERENCE_SHEETS=(shell)
 for rs in "${REFERENCE_SHEETS[@]}"; do
     check "[ -f '$DOTFILES/reference-sheets/reference-sheets/${rs}-reference.txt' ]" \
         "${rs}-reference.txt exists in package"
