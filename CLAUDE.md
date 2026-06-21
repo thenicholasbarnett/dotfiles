@@ -181,9 +181,6 @@ Important syntax notes:
 ~/Pictures/
 ├── monet/                    # source files (4 paintings)
 ├── van-gogh/                 # source files (15 paintings)
-├── warhol/                   # wallpaper downloads (19 images, uncurated)
-├── basquiat/                 # wallpaper downloads (19 images, uncurated)
-├── haring/                   # wallpaper downloads (18 images, uncurated)
 └── wallpapers/
     └── lock/                 # symlinks to monet/ and van-gogh/ — this is what the lock script reads
 ```
@@ -217,8 +214,8 @@ Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/
 1. **Hyprpaper config** — create ~/.config/hypr/hyprpaper.conf, add to autostart. Random wallpaper script for desktop background.
 2. **Install mako** — `sudo pacman -S mako`. It's in the autostart block but was never installed.
 3. **Random kitty theme script** — ~/.local/bin/kitty-random that picks from ~/.config/kitty/themes/ on each new terminal launch. Replace kitty with kitty-random in Hyprland keybind/autostart.
-4. **Warhol high-res art** — Space Fruit and Endangered Species series. Not available via museum APIs (copyrighted). Save manually from Sotheby's auction pages using browser inspect/download.
-5. **Curate downloaded art** — browse ~/Pictures/warhol/, basquiat/, haring/ with `imv` and delete unwanted images. Symlink keepers into lock/ if desired.
+4. **Warhol high-res art** — Space Fruit and Endangered Species series. Not available via museum APIs (copyrighted). Save manually from Sotheby's auction pages using browser inspect/download. Create ~/Pictures/warhol/ and symlink into lock/ once collected.
+5. **Haring & Basquiat art** — wallpaper site downloads were low quality. Need to find better sources manually (Sotheby's, museum sites via browser).
 6. **Fix Dolphin file associations** — reboot first (portal fix may resolve it). If not, investigate xdg-desktop-portal-gtk as fallback portal.
 
 ### Medium Priority
