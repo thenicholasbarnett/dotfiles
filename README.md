@@ -1,6 +1,6 @@
 # dotfiles
 
-Shell, editor, and multiplexer configuration for lxplus (CERN/CMS) and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, vim and tmux configs, and a modular sourcing system that works across bash and zsh.
+Shell, editor, and desktop configuration for Arch Linux (Hyprland), lxplus (CERN/CMS), and macOS. Features animated bear, wild, and professional prompts, CMS-specific aliases, vim and tmux configs, Hyprland/hyprlock/kitty/waybar configs, and a modular sourcing system that works across bash and zsh.
 
 ---
 
@@ -33,6 +33,22 @@ dotfiles/
 │   └── .vimrc                            # vim settings
 ├── tmux/
 │   └── .tmux.conf                        # tmux settings
+├── hypr/
+│   └── .config/hypr/
+│       ├── hyprland.lua                  # Hyprland compositor config
+│       └── hyprlock.conf                 # lock screen config
+├── kitty/
+│   └── .config/kitty/
+│       ├── kitty.conf                    # terminal settings
+│       ├── current-theme.conf            # active color theme
+│       └── themes/                       # saved theme collection
+├── waybar/
+│   └── .config/waybar/
+│       ├── config.jsonc                  # bar modules and layout
+│       └── style.css                     # bar styling
+├── swaylock/
+│   └── .config/swaylock/
+│       └── config                        # (legacy, replaced by hyprlock)
 ├── install.sh                            # stow or manual symlinks
 └── test.sh                               # validate structure, syntax, aliases
 ```
@@ -81,6 +97,10 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
 | `tmux` | `~/.tmux.conf` |
+| `hypr` | `~/.config/hypr/{hyprland.lua,hyprlock.conf}` |
+| `kitty` | `~/.config/kitty/{kitty.conf,current-theme.conf,themes/}` |
+| `waybar` | `~/.config/waybar/{config.jsonc,style.css}` |
+| `swaylock` | `~/.config/swaylock/config` |
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 

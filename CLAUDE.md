@@ -17,7 +17,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 ## Architecture
 
-**Stow packages:** `bash/.bashrc` maps to `~/.bashrc`, `shell/.config/shell/` maps to `~/.config/shell/`, `zsh/.zshrc` maps to `~/.zshrc`, `git/.gitconfig` maps to `~/.gitconfig`. The `shell` package contains aliases and prompts shared by both shells. Both rc files source everything via two glob loops (one for `aliases/*.sh`, one for `prompts/*.sh`). The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup. If `stow` is not available (e.g. lxplus), `install.sh` falls back to manual symlinks.
+**Stow packages:** `bash/.bashrc` maps to `~/.bashrc`, `shell/.config/shell/` maps to `~/.config/shell/`, `zsh/.zshrc` maps to `~/.zshrc`, `git/.gitconfig` maps to `~/.gitconfig`, `kitty/.config/kitty/` maps to `~/.config/kitty/`, `hypr/.config/hypr/` maps to `~/.config/hypr/`, `waybar/.config/waybar/` maps to `~/.config/waybar/`, `swaylock/.config/swaylock/` maps to `~/.config/swaylock/`. The `shell` package contains aliases and prompts shared by both shells. Both rc files source everything via two glob loops (one for `aliases/*.sh`, one for `prompts/*.sh`). The prompts loop explicitly skips `bear_prompt.sh`, `wild_prompt.sh`, and `prof_prompt.sh` so only `prompt_active.sh` and `prompt_utils.sh` load at startup. If `stow` is not available (e.g. lxplus), `install.sh` falls back to manual symlinks.
 
 **Prompt system:** `prompt_active.sh` captures the system default PS1 into `_ORIG_PS1` at startup (with fallbacks to `%m%# ` for zsh and `\u@\h \w \$ ` for bash if PS1 is unset). The three fancy prompts (`bear_prompt.sh`, `wild_prompt.sh`, `prof_prompt.sh`) are sourced on-demand via the `prompt` function (e.g. `prompt bear`, `prompt wild`, `prompt prof`, `prompt random`, `prompt lame`) defined in `aliases_common.sh` (in the `shell` package). `prompt lame` restores `_ORIG_PS1` so it returns to whatever the machine's default prompt was. Each prompt file must work in both bash and zsh — they use `ZSH_VERSION` guards for shell-specific hooks (`PROMPT_COMMAND` vs `precmd`/`zle`).
 
@@ -103,9 +103,13 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 - dolphin (file manager GUI), ranger (file manager terminal)
 - mousepad (simple text editor)
 - wl-clipboard (Wayland clipboard)
-- bluez, bluez-utils, blueman (Bluetooth)
+- bluez, bluez-utils, blueman (Bluetooth — installed and enabled, bluetooth.service running)
 - nodejs, npm, claude-code
 - yay (AUR helper — built from source)
+
+### Bluetooth Devices
+- Logitech Pebble mouse (D1:E8:07:97:23:77) — paired and trusted
+- NuPhy Air75 keyboard — paired and trusted (set win/mac switch to win for Linux)
 
 ### SSH
 - ed25519 key generated, added to GitHub
@@ -136,9 +140,14 @@ Important syntax notes:
 ### Key bindings (check config for exact syntax):
 - Super + Enter — open kitty
 - Super + C — close window
-- Super + D — wofi app launcher
-- Super + M — exit Hyprland
-- Super + L — swaylock (needs to be added)
+- Super + Q — exit Hyprland
+- Super + D — dolphin (file manager)
+- Super + V — toggle floating window
+- Super + R — wofi app launcher
+- Super + M — mousepad
+- Super + P — pseudo layout
+- Super + J — toggle split (dwindle)
+- Super + L — hyprlock (lock screen)
 - Super + 1-0 — switch workspace
 - Super + Shift + 1-0 — move window to workspace
 - Super + drag — move floating window
@@ -164,19 +173,19 @@ Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/
 ## TODO — Not Yet Done
 
 ### High Priority
-1. **Swaylock config** — create ~/.config/swaylock/config with indicator ring, colors, and wallpaper support. Add Super + L keybind to Hyprland config.
+1. ~~**Lock screen**~~ — DONE. Switched from swaylock to hyprlock (ext-session-lock-v1 protocol). Config at ~/.config/hypr/hyprlock.conf, keybind Super + L via ~/.local/bin/lock wrapper that picks a random painting.
 2. **Hyprpaper config** — create ~/.config/hypr/hyprpaper.conf, add to autostart.
-3. **Wallpaper collection** — save paintings to ~/Pictures/wallpapers/home/ (Warhol — endangered animals, space fruit series) and ~/Pictures/wallpapers/lock/ (Van Gogh). Sources: artic.edu, metmuseum.org, Google Arts & Culture, wikiart.org, Sotheby's.
-4. **Random wallpaper scripts** — lock screen picks random painting from lock/, hyprpaper picks from home/.
+3. ~~**Wallpaper collection**~~ — DONE (partial). Lock screen paintings in ~/Pictures/wallpapers/lock/ (symlinks to ~/Pictures/monet/ and ~/Pictures/van-gogh/). Warhol, Haring, Basquiat collections in ~/Pictures/ for browsing. Still want: Warhol Space Fruit and Endangered Species high-res (save manually from Sotheby's).
+4. ~~**Random lock wallpaper**~~ — DONE. ~/.local/bin/lock picks a random painting from ~/Pictures/wallpapers/lock/ on each lock. Still need: hyprpaper random wallpaper for desktop.
 5. **Random kitty theme script** — ~/.local/bin/kitty-random that picks from ~/.config/kitty/themes/ on each new terminal launch. Replace kitty with kitty-random in Hyprland keybind/autostart.
-6. **Keybinds help script** — ~/.local/bin/keybinds showing all custom keybinds.
-7. **Bluetooth mouse** — pair via bluetoothctl or blueman.
-8. **Add missing items to Hyprland autostart** — polkit-gnome, dbus-update-activation-environment, mako, hyprpaper, blueman-applet.
+6. ~~**Keybinds help script**~~ — DONE. Claude Code keybindings: `keys` alias (~/claude-keybindings.txt). All aliases: `aliases` alias (~/aliases-reference.txt). Still want a Hyprland keybinds reference script at ~/.local/bin/keybinds.
+7. ~~**Bluetooth mouse + keyboard**~~ — DONE. Logitech Pebble + NuPhy Air75 paired via bluetoothctl.
+8. **Add missing items to Hyprland autostart** — mako (not installed yet!), hyprpaper, blueman-applet. polkit-gnome and dbus-update-activation-environment already in autostart (XDG_CURRENT_DESKTOP typo fixed).
 
 ### Medium Priority
 9. **Waybar customization** — modules, sizing (currently too small), styling with CSS.
 10. **waypaper** — install from AUR (`yay -S waypaper`) for GUI wallpaper picker.
-11. **Dotfiles expansion** — consider adding kitty, hyprland, waybar, swaylock configs as stow packages in the dotfiles repo.
+11. ~~**Dotfiles expansion**~~ — DONE. kitty, hypr, waybar, swaylock added as stow packages. Spotify still needs installing (`sudo pacman -S spotify-launcher`).
 
 ### Lower Priority
 12. **i3/X11 session setup** — i3 is installed but not configured. Secondary session for learning X11 paradigm.

@@ -29,6 +29,8 @@ alias ts='tmux ls'
 
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
+alias keybindings='cat ~/keybindings.txt'
+alias aliases='cat ~/aliases-reference.txt'
 
 # head/tail by number — t50 file.log → tail -n 50 file.log
 #                        h20 file.cpp → head -n 20 file.cpp
