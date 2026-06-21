@@ -251,9 +251,10 @@ Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/
 ## TODO — Not Yet Done
 
 ### High Priority
-1. **Random kitty theme script** — ~/.local/bin/kitty-random that picks from ~/.config/kitty/themes/ on each new terminal launch. Replace kitty with kitty-random in Hyprland keybind/autostart.
-2. **Haring & Basquiat art** — wallpaper site downloads were low quality. Need to find better sources manually (Sotheby's, museum sites via browser).
-3. **Fix Dolphin file associations** — reboot first (portal fix may resolve it). If not, investigate xdg-desktop-portal-gtk as fallback portal.
+1. **Waybar customization** — modules, sizing (currently too small), styling with CSS. Browse JaKooLit/Hyprland-Dots, prasanthrangan/hyprdots, and Waybar wiki examples for inspiration.
+2. **Cursor theme** — install Bibata (`yay -S bibata-cursor-theme`) or catppuccin-cursors, set via `hl.env("XCURSOR_THEME", "theme-name")` in hyprland.lua.
+3. **Haring & Basquiat art** — wallpaper site downloads were low quality. Need to find better sources manually (Sotheby's, museum sites via browser).
+4. **Fix Dolphin file associations** — reboot first (portal fix may resolve it). If not, investigate xdg-desktop-portal-gtk as fallback portal.
 
 ### Medium Priority
 4. **Waybar customization** — modules, sizing (currently too small), styling with CSS.
@@ -281,6 +282,7 @@ Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/
 - ~~Dotfiles stow packages~~ — decided to keep repo portable (shell/vim/git only); desktop configs stay local
 - ~~XDG_CURRENT_DESKTOP typo~~ — fixed DEKSTOP → DESKTOP in hyprland.lua autostart
 - ~~Autostart cleanup~~ — fixed duplicate hyprpaper, each process on its own exec_cmd line
+- ~~Random kitty theme~~ — ~/.local/bin/kitty-random picks from Tokyo Night, Catppuccin Frappe, Rose Pine. Hyprland terminal variable updated to use it.
 
 ## Nicky's Preferences
 
@@ -292,3 +294,17 @@ Theme is set via `kitty +kitten themes` interactive picker, saved to `~/.config/
 - Prefers Ctrl+C/V for copy/paste everywhere (no Shift)
 - Don't be dismissive about fun stuff — naming, theming, aesthetics matter
 - Dotfiles repo = portable configs only. Machine-specific desktop configs stay local.
+
+## Helper Scripts (~/.local/bin/) — not in dotfiles repo
+
+- `lock` — picks random lock wallpaper, symlinks to /tmp, launches hyprlock
+- `kitty-random` — launches kitty with a random theme from ~/.config/kitty/themes/
+- `spotify-toggle` — launches spotify-launcher or attempts to focus existing window (focus WIP)
+
+## Hyprland Lua Config Gotchas
+
+- `hyprctl dispatch <cmd> <args>` fails with Lua config — it tries to parse args as Lua. Use `hyprctl eval 'hl.dsp...()'` for runtime dispatches from scripts.
+- `hyprctl hyprpaper wallpaper "MONITOR,/path"` still works (bypasses Lua parser).
+- Window rule `size` and `move` fields: string format like `"1400 900"` didn't work either. Resize windows via eval or scripts instead.
+- XWayland apps (like Spotify) don't render properly in special workspaces — they show as empty dark overlays. Use regular workspaces for XWayland apps instead.
+- Autostart: each process needs its own `hl.exec_cmd()` line. Chaining with `&` (e.g. `waybar & mako`) causes duplicate processes.
