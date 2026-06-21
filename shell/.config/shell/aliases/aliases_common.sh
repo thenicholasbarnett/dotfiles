@@ -30,7 +30,7 @@ alias ts='tmux ls'
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
 help() {
-    local dir="$HOME/reference-sheets"
+    local dir="${REFERENCE_SHEETS_DIR:-$HOME/reference-sheets}"
     if [ -z "$1" ]; then
         echo "There are reference sheets for:"
         for f in "$dir"/*-reference.txt; do
