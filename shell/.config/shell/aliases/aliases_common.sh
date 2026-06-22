@@ -30,9 +30,11 @@ alias ts='tmux ls'
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
 help() {
-    local dir="${REFERENCE_SHEETS_DIR:-$HOME/reference-sheets}"
+    local dir="${REFERENCE_SHEETS_DIR:-$HOME/reference-txt}"
     if [ -z "$1" ]; then
+        echo ""
         echo "There are reference sheets for:"
+        echo ""
         for f in "$dir"/*-reference.txt; do
             [ -f "$f" ] && echo "  $(basename "$f" -reference.txt)"
         done
@@ -78,12 +80,17 @@ prompt() {
         p|prof)
             source ~/.config/shell/prompts/prof_prompt.sh
             ;;
+        s|starship)
+            [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
+            source ~/.config/shell/prompts/starship_prompt.sh
+            ;;
         r|random)
             [ -n "$ZSH_VERSION" ] && zle -A .accept-line accept-line 2>/dev/null
             local _prompts=(
                 ~/.config/shell/prompts/bear_prompt.sh
                 ~/.config/shell/prompts/wild_prompt.sh
                 ~/.config/shell/prompts/prof_prompt.sh
+                ~/.config/shell/prompts/starship_prompt.sh
             )
             local _pick=$(( RANDOM % ${#_prompts[@]} ))
             [ -n "$ZSH_VERSION" ] && _pick=$(( _pick + 1 ))
@@ -106,7 +113,7 @@ prompt() {
                   _wild_count _wild_exit _wild_interval _wild_face_left
             ;;
         *)
-            echo "Usage: prompt {b|bear|w|wild|p|prof|r|random|l|lame}"
+            echo "Usage: prompt {b|bear|w|wild|p|prof|s|starship|r|random|l|lame}"
             return 1
             ;;
     esac

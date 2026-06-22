@@ -21,6 +21,7 @@ dotfiles/
 │           │   ├── bear_prompt.sh        # reactive bear PS1
 │           │   ├── wild_prompt.sh        # rotating cast of 90 faces
 │           │   ├── prof_prompt.sh        # clean transient prompt
+│           │   ├── starship_prompt.sh   # starship cross-shell prompt
 │           │   ├── prompt_utils.sh       # history, colors, shell options
 │           │   └── prompt_active.sh      # default prompt (lamemode)
 │           └── aliases/
@@ -35,7 +36,7 @@ dotfiles/
 └── test.sh                               # validate structure, syntax, aliases
 ```
 
-Both `.bashrc` and `.zshrc` source the same alias and prompt files from the `shell` package (`~/.config/shell/`). The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `prompt bear`, `prompt wild`, `prompt prof`, or `prompt random`:
+Both `.bashrc` and `.zshrc` source the same alias and prompt files from the `shell` package (`~/.config/shell/`). The sourcing loop skips the individual prompt files so only `prompt_active.sh` (lamemode) loads at startup — the fancy prompts are activated on demand via `prompt bear`, `prompt wild`, `prompt prof`, `prompt starship`, or `prompt random`:
 
 ```bash
 # Source aliases
@@ -48,6 +49,7 @@ for f in ~/.config/shell/prompts/*.sh; do
     [[ "$f" == *bear_prompt.sh ]] && continue
     [[ "$f" == *wild_prompt.sh ]] && continue
     [[ "$f" == *prof_prompt.sh ]] && continue
+    [[ "$f" == *starship_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
 ```
@@ -78,7 +80,7 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
-| `reference-sheets` | `~/reference-sheets/{shell,vim}-reference.txt` |
+| `reference-txt` | `~/reference-txt/{shell,vim}-reference.txt` |
 
 Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
 
@@ -118,7 +120,8 @@ New shells start in lamemode (the system default prompt). Switch anytime:
 prompt bear       # or: prompt b
 prompt wild       # or: prompt w
 prompt prof       # or: prompt p
-prompt random     # or: prompt r — randomly pick bear, wild, or prof
+prompt starship   # or: prompt s — cross-shell starship prompt (requires starship)
+prompt random     # or: prompt r — randomly pick bear, wild, prof, or starship
 prompt lame       # or: prompt l — back to plain default, unset all state
 ```
 
@@ -260,7 +263,7 @@ A portable vim reference sheet is included — run `help vim` to see movement, e
 | `td name` | kill tmux session |
 | `ts` | list tmux sessions |
 | `t50 file` / `h20 file` | tail/head with any number (e.g. `t100 log.txt`) |
-| `prompt bear` / `wild` / `prof` | switch to bear / wild / prof prompt |
+| `prompt bear` / `wild` / `prof` / `starship` | switch prompt mode |
 | `prompt random` | random prompt |
 | `prompt lame` | restore plain default prompt |
 

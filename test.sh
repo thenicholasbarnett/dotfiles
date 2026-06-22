@@ -169,22 +169,22 @@ check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
-check "[ -d '$DOTFILES/reference-sheets' ]" "reference-sheets package directory exists"
-check "[ -d '$DOTFILES/reference-sheets/reference-sheets' ]" "reference-sheets package has reference-sheets/ (stow-ready)"
+check "[ -d '$DOTFILES/reference-txt' ]" "reference-txt package directory exists"
+check "[ -d '$DOTFILES/reference-txt/reference-txt' ]" "reference-txt package has reference-txt/ (stow-ready)"
 
 # ── Reference sheets ─────────────────────────────────────────────────────
 section "Reference sheets"
 
 REFERENCE_SHEETS=(shell)
 for rs in "${REFERENCE_SHEETS[@]}"; do
-    check "[ -f '$DOTFILES/reference-sheets/reference-sheets/${rs}-reference.txt' ]" \
+    check "[ -f '$DOTFILES/reference-txt/reference-txt/${rs}-reference.txt' ]" \
         "${rs}-reference.txt exists in package"
 done
 
-if [ -d "$HOME/reference-sheets" ]; then
+if [ -d "$HOME/reference-txt" ]; then
     for rs in "${REFERENCE_SHEETS[@]}"; do
-        check "[ -f '$HOME/reference-sheets/${rs}-reference.txt' ]" \
-            "${rs}-reference.txt installed to ~/reference-sheets/"
+        check "[ -f '$HOME/reference-txt/${rs}-reference.txt' ]" \
+            "${rs}-reference.txt installed to ~/reference-txt/"
     done
 fi
 
@@ -205,7 +205,7 @@ check "grep -q 'stow.*--target.*--restow shell' '$DOTFILES/install.sh'" "install
 check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
 check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
 check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
-check "grep -q 'stow.*--target.*--restow reference-sheets' '$DOTFILES/install.sh'" "install.sh stows reference-sheets package"
+check "grep -q 'stow.*--target.*--restow reference-txt' '$DOTFILES/install.sh'" "install.sh stows reference-txt package"
 
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
