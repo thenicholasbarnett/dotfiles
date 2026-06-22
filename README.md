@@ -34,6 +34,8 @@ dotfiles/
 │   └── .gitconfig                        # git aliases and defaults
 ├── vim/
 │   └── .vimrc                            # vim settings
+├── tmux/
+│   └── .tmux.conf                        # tmux config (Ctrl+Space prefix)
 ├── install.sh                            # stow or manual symlinks
 └── test.sh                               # validate structure, syntax, aliases
 ```
@@ -82,7 +84,8 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
 | `vim` | `~/.vimrc` |
-| `reference-txt` | `~/reference-txt/{shell,vim}-reference.txt` |
+| `tmux` | `~/.tmux.conf` |
+| `reference-txt` | `~/reference-txt/{shell,vim,tmux}-reference.txt` |
 
 Platform-specific alias files have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely. `aliases_not_lxplus.sh` loads on any non-lxplus machine (SSH to lxplus), while `aliases_mac.sh`, `aliases_arch.sh`, and `aliases_lxplus.sh` are platform-specific.
 
@@ -249,6 +252,28 @@ Minimal `.vimrc` with quality-of-life defaults:
 | `syntax on` | Syntax highlighting |
 
 A portable vim reference sheet is included — run `help vim` to see movement, editing, text objects, search/replace, windows, marks, and registers.
+
+---
+
+## Tmux
+
+Portable tmux config with no plugins or external dependencies — works on any tmux 2.4+ including lxplus8 (tmux 2.7).
+
+| Setting | What it does |
+|---|---|
+| `Ctrl+Space` prefix | Replaces the default `Ctrl+b` |
+| `\|` / `-` | Split panes horizontal / vertical (in current path) |
+| `h` / `j` / `k` / `l` | Navigate panes (vim-style) |
+| `H` / `J` / `K` / `L` | Resize panes |
+| Vi copy mode | `Enter` → copy mode, `v` → select, `y` → yank |
+| Mouse | Click panes, drag to resize, scroll |
+| `screen-256color` | Universal terminal type (lxplus compatible) |
+| 50k scrollback | Default is 2k |
+| 10ms escape delay | Default 500ms makes vim sluggish |
+| Windows from 1 | No more reaching for 0 |
+| `r` | Reload config |
+
+Run `help tmux` to see the full reference sheet covering sessions, windows, panes, copy mode, and navigation.
 
 ---
 
