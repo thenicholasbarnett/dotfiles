@@ -11,7 +11,8 @@ The repo is organized as stow packages — each top-level folder mirrors your ho
 ```
 dotfiles/
 ├── bash/
-│   └── .bashrc                           # complete bashrc (sources shell config)
+│   ├── .bashrc                           # complete bashrc (sources shell config)
+│   └── .inputrc                          # readline config (no bell, all platforms)
 ├── zsh/
 │   └── .zshrc                            # complete zshrc (sources shell config)
 ├── shell/
@@ -79,7 +80,7 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 
 | Package | Symlinks |
 |---|---|
-| `bash` | `~/.bashrc` |
+| `bash` | `~/.bashrc`, `~/.inputrc` |
 | `zsh` | `~/.zshrc` |
 | `shell` | `~/.config/shell/{prompts,aliases}/` |
 | `git` | `~/.gitconfig` |
@@ -117,6 +118,12 @@ mv ~/.vimrc ~/.dotfiles/vim/.vimrc
 
 ---
 
+## No bells
+
+Terminal bells are disabled everywhere. Zsh has `unsetopt BEEP` in `.zshrc`, and `~/.inputrc` sets `bell-style none` for all readline apps (bash, python REPL, node, psql, gdb, etc.). No more beeping on tab completion.
+
+---
+
 ## Switching prompts
 
 New shells start in lamemode (the system default prompt). Switch anytime:
@@ -134,7 +141,8 @@ Each command sources the prompt directly and takes effect instantly — no confi
 
 ---
 
-## Bear prompt
+<details>
+<summary><h2>Bear prompt</h2></summary>
 
 A reactive bear flanks (or splits) the current directory name. Four things roll independently on a randomized interval:
 
@@ -190,9 +198,12 @@ d ʕ≖ᴥ≖ʔ otfiles $         ← middle edge (rare)
 | 5% | 16–25 commands |
 | 2% | 26–40 commands |
 
+</details>
+
 ---
 
-## Wild prompt
+<details>
+<summary><h2>Wild prompt</h2></summary>
 
 A rotating cast of **90 faces** across five tiers. Four things roll independently each interval, same timing distribution as bear mode:
 
@@ -219,9 +230,12 @@ honey gold → peach → coral → pink → lavender → sky → teal → mint �
 
 **On failure**: `(×_×) $` alone in red.
 
+</details>
+
 ---
 
-## Prof prompt
+<details>
+<summary><h2>Prof prompt</h2></summary>
 
 A clean, minimal prompt. The current directory path appears in blue above a bold pink `>`. In zsh, the prompt is transient — previous prompts in scrollback collapse to just `>`, keeping the terminal clean:
 
@@ -238,6 +252,8 @@ file1  file2
 ```
 
 Only the current prompt shows the directory path. Previous paths disappear from scrollback as you work.
+
+</details>
 
 ---
 
