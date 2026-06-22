@@ -25,9 +25,11 @@ dotfiles/
 │           │   ├── prompt_utils.sh       # history, colors, shell options
 │           │   └── prompt_active.sh      # default prompt (lamemode)
 │           └── aliases/
+│               ├── aliases_arch.sh       # Arch Linux specific
 │               ├── aliases_common.sh     # aliases that work everywhere
 │               ├── aliases_lxplus.sh     # lxplus/CERN specific
-│               └── aliases_mac.sh        # macOS specific
+│               ├── aliases_mac.sh        # macOS specific
+│               └── aliases_not_lxplus.sh # SSH to lxplus (all personal machines)
 ├── git/
 │   └── .gitconfig                        # git aliases and defaults
 ├── vim/
@@ -82,7 +84,7 @@ If any target files (`.bashrc`, `.zshrc`, `.vimrc`, `.tmux.conf`, `.gitconfig`) 
 | `vim` | `~/.vimrc` |
 | `reference-txt` | `~/reference-txt/{shell,vim}-reference.txt` |
 
-Platform-specific alias files (`aliases_mac.sh`, `aliases_lxplus.sh`) have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely.
+Platform-specific alias files have guards that bail out early on the wrong platform, so all files can be symlinked everywhere safely. `aliases_not_lxplus.sh` loads on any non-lxplus machine (SSH to lxplus), while `aliases_mac.sh`, `aliases_arch.sh`, and `aliases_lxplus.sh` are platform-specific.
 
 ### Updating
 
@@ -279,11 +281,15 @@ A portable vim reference sheet is included — run `help vim` to see movement, e
 | `group` | `cd` to EOS group directory |
 | `condorq` / `condorstat` | HTCondor queue / status |
 
-### macOS only
+### Not lxplus (all personal machines)
 | Alias / Command | Does |
 |---|---|
 | `lxp` / `lxplus` | `ssh nbarnett@lxplus.cern.ch` |
 | `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` |
+
+### macOS only
+| Alias / Command | Does |
+|---|---|
 | `code` | open in VS Code |
 | `brewup` | update + upgrade + cleanup Homebrew |
 | `showfiles` / `hidefiles` | toggle hidden files in Finder |

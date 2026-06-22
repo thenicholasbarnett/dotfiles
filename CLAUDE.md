@@ -23,7 +23,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 **Reference sheets:** The `help` function in `aliases_common.sh` lists and displays `*-reference.txt` files from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference-txt/`). On Arch, arch-love sets this variable to `~/arch-love/reference-txt` in `zshrc.local` so all sheets are read directly from that repo. On other machines, the `reference-txt` stow package installs `shell-reference.txt` and `vim-reference.txt` to `~/reference-txt/` as portable fallbacks.
 
-**Platform guards:** `aliases_lxplus.sh` and `aliases_mac.sh` bail out early on the wrong platform, so all files can be symlinked everywhere.
+**Platform aliases:** Alias files are split by context. `aliases_common.sh` loads everywhere. `aliases_lxplus.sh` loads only on lxplus (CERN tools, node-hopping). `aliases_not_lxplus.sh` loads on all non-lxplus machines (SSH into lxplus, `lxp`/`lxplus` aliases, `command_not_found_handle/handler`). `aliases_mac.sh` and `aliases_arch.sh` load only on their respective platforms (macOS-only and Arch-only tools). All platform files have guards that bail out early on the wrong platform, so all files can be symlinked everywhere.
 
 **Sourcing order:** Files are sourced alphabetically by glob. `prompt_active.sh` loads before `prompt_utils.sh`, so `_ORIG_PS1` capture must live in `prompt_active.sh` (not `prompt_utils.sh`).
 
