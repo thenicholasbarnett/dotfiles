@@ -1,5 +1,7 @@
 # .zshrc
 
+unsetopt BEEP
+
 # Conda (macOS only)
 if [[ "$OSTYPE" == darwin* ]]; then
     __conda_setup="$("$HOME/anaconda3/bin/conda" 'shell.zsh' 'hook' 2>/dev/null)"
