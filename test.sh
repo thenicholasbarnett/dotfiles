@@ -17,9 +17,11 @@ section "File structure"
 EXPECTED_FILES=(
     install.sh
     bash/.bashrc
+    shell/.config/shell/aliases/aliases_arch.sh
     shell/.config/shell/aliases/aliases_common.sh
     shell/.config/shell/aliases/aliases_lxplus.sh
     shell/.config/shell/aliases/aliases_mac.sh
+    shell/.config/shell/aliases/aliases_not_lxplus.sh
     shell/.config/shell/prompts/bear_prompt.sh
     shell/.config/shell/prompts/wild_prompt.sh
     shell/.config/shell/prompts/prof_prompt.sh
@@ -41,8 +43,10 @@ section "Shell syntax (bash -n)"
 SHELL_FILES=(
     install.sh
     bash/.bashrc
+    shell/.config/shell/aliases/aliases_arch.sh
     shell/.config/shell/aliases/aliases_lxplus.sh
     shell/.config/shell/aliases/aliases_mac.sh
+    shell/.config/shell/aliases/aliases_not_lxplus.sh
     shell/.config/shell/prompts/bear_prompt.sh
     shell/.config/shell/prompts/wild_prompt.sh
     shell/.config/shell/prompts/prompt_utils.sh
@@ -70,7 +74,13 @@ for a in "${COMMON_ALIASES[@]}"; do
         "common alias '$a' defined"
 done
 
-MAC_ALIASES=(lxp lxplus code showfiles hidefiles pbp pbc brewup)
+NOT_LXPLUS_ALIASES=(lxp lxplus)
+for a in "${NOT_LXPLUS_ALIASES[@]}"; do
+    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+        "not-lxplus alias '$a' defined"
+done
+
+MAC_ALIASES=(code showfiles hidefiles pbp pbc brewup)
 for a in "${MAC_ALIASES[@]}"; do
     check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
         "mac alias '$a' defined"
@@ -85,10 +95,14 @@ done
 # ── Platform guards ───────────────────────────────────────────────────────
 section "Platform guards"
 
+check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_arch.sh' | grep -q 'return'" \
+    "arch aliases have platform guard"
 check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh' | grep -q 'return'" \
     "lxplus aliases have platform guard"
 check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh' | grep -q 'return'" \
     "mac aliases have platform guard"
+check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh' | grep -q 'return'" \
+    "not-lxplus aliases have platform guard"
 
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
@@ -99,12 +113,12 @@ for fn in "${COMMON_FUNCTIONS[@]}"; do
         "function '$fn' in aliases_common.sh"
 done
 
-check "grep -q '_lxp_ssh()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
-    "function '_lxp_ssh' in aliases_mac.sh"
-check "grep -q 'command_not_found_handle()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
-    "function 'command_not_found_handle' in aliases_mac.sh"
-check "grep -q 'command_not_found_handler()' '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
-    "function 'command_not_found_handler' in aliases_mac.sh (zsh)"
+check "grep -q '_lxp_ssh()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+    "function '_lxp_ssh' in aliases_not_lxplus.sh"
+check "grep -q 'command_not_found_handle()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+    "function 'command_not_found_handle' in aliases_not_lxplus.sh"
+check "grep -q 'command_not_found_handler()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+    "function 'command_not_found_handler' in aliases_not_lxplus.sh (zsh)"
 
 BEAR_FUNCTIONS=(_pick_bear_interval _drift_green _gaussian_split _pick_bear_pos _pick_bear
                 _bear_get_face _bear_get_eye_char _bear_green_color _bear_body_color _bear_ear_accent)

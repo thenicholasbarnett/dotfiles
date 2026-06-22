@@ -25,6 +25,7 @@ for f in ~/.config/shell/prompts/*.sh; do
     [[ "$f" == *bear_prompt.sh ]] && continue
     [[ "$f" == *wild_prompt.sh ]] && continue
     [[ "$f" == *prof_prompt.sh ]] && continue
+    [[ "$f" == *starship_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
 
