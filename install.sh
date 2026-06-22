@@ -42,7 +42,7 @@ do
 done
 
 # Back up existing rc files that would conflict with stow
-for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig"; do
+for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME/.tmux.conf"; do
     if [ -f "$f" ] && [ ! -L "$f" ]; then
         mv "$f" "${f}.bak"
         echo "    backed up $f → ${f}.bak"
@@ -62,6 +62,8 @@ if command -v stow &>/dev/null; then
     echo "  Stowed: git  → ~/.gitconfig"
     stow --target="$HOME" --restow vim
     echo "  Stowed: vim  → ~/.vimrc"
+    stow --target="$HOME" --restow tmux
+    echo "  Stowed: tmux → ~/.tmux.conf"
     stow --target="$HOME" --restow reference-txt
     echo "  Stowed: reference-txt → ~/reference-txt/"
 else
@@ -76,6 +78,7 @@ else
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
+    ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
     mkdir -p "$HOME/reference-txt"
     for f in "$DOTFILES"/reference-txt/reference-txt/*.txt; do
         ln -sf "$f" "$HOME/reference-txt/$(basename "$f")"
@@ -85,6 +88,7 @@ else
     echo "  Linked: zsh  → ~/.zshrc"
     echo "  Linked: git  → ~/.gitconfig"
     echo "  Linked: vim  → ~/.vimrc"
+    echo "  Linked: tmux → ~/.tmux.conf"
 fi
 
 echo ""
