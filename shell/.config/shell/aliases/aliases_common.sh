@@ -57,10 +57,12 @@ help() {
 _ht_cmd() {
     local cmd="$1"; shift
     if [[ "$cmd" =~ ^(t|tail)([0-9]+)$ ]]; then
-        tail -n "${BASH_REMATCH[2]}" "$@"
+        local n="${BASH_REMATCH[2]:-${match[2]}}"
+        tail -n "$n" "$@"
         return 0
     elif [[ "$cmd" =~ ^(h|head)([0-9]+)$ ]]; then
-        head -n "${BASH_REMATCH[2]}" "$@"
+        local n="${BASH_REMATCH[2]:-${match[2]}}"
+        head -n "$n" "$@"
         return 0
     fi
     return 1
