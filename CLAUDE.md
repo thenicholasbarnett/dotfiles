@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Dotfiles for three machines: **love** (Arch Linux), a MacBook, and **lxplus** (CERN shared login). Organized as GNU stow packages — each top-level folder mirrors `$HOME`. One repo, one `./install.sh`, machine detection picks the right packages.
+Dotfiles for three machines: **love** (Arch Linux), a **MacBook**, and **lxplus** (CERN shared login). Organized as GNU stow packages — each top-level folder mirrors `$HOME`. One repo, one `./install.sh`, machine detection picks the right packages.
 
 ## Commands
 
@@ -37,7 +37,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 |---|---|---|
 | `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 14 desktop scripts, zshrc.local, full system packages via install-tools.sh |
 | `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, starship, fzf, CLI tools via install-tools.sh (brew) |
-| `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, zoxide, starship, static binaries via install-tools.sh |
+| `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, starship, zoxide, static binaries via install-tools.sh |
 
 Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-local-ignore`). All three scripts are idempotent: pacman uses `--needed`, brew skips installed packages, lxplus checks for existing binaries.
 
@@ -45,7 +45,7 @@ Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-l
 
 - `pictures/warhol/` — Warhol art collection (Endangered Species, Space Fruit, Grapes). Not stowed, travels with the repo.
 - `install.sh` — machine detection + stow (or manual symlink fallback for lxplus/AFS)
-- `test.sh` — validates everything (253+ tests)
+- `test.sh` — validates everything (250+ tests)
 
 ## Shell architecture
 
@@ -53,9 +53,60 @@ Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops ov
 
 Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
-**Platform aliases:** All alias files live in the shared `shell/` package. Each platform-specific file has a guard that bails out on the wrong machine — `aliases_arch.sh` exits if not hostname "love", `aliases_lxplus.sh` exits if not `*.cern.ch`, etc. All files get stowed everywhere, only the relevant ones execute.
+**Platform aliases:** All alias files live in the shared `shell/` package. Each platform-specific file has a guard that bails out on the wrong machine — `aliases_arch.sh` exits if not hostname "love", `aliases_lxplus.sh` exits if not `*.cern.ch`, `aliases_not_lxplus.sh` exits if on lxplus. All files get stowed everywhere, only the relevant ones execute.
 
 **Sourcing order:** Files source alphabetically by glob. `prompt_active.sh` loads before `prompt_utils.sh`, so `_ORIG_PS1` capture lives in `prompt_active.sh`.
+
+**Cross-shell compatibility:** Alias and prompt files must parse in both bash and zsh. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards. Regex captures use `${BASH_REMATCH[N]:-${match[N]}}` to work in both shells (see `_ht_cmd` and `_lxp_ssh`).
+
+### Alias files
+
+| File | Guard | What |
+|---|---|---|
+| `aliases_common.sh` | none | Navigation, git, tmux, `help`, `prompt`, `_ht_cmd` (head/tail shortcuts) |
+| `aliases_arch.sh` | `/etc/arch-release` | Arch-specific aliases |
+| `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
+| `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`cms`, `voms`, `scrab`), dir shortcuts (`work`, `group`), condor, `lxp`/`lxplus` (node SSH), `lxq` |
+| `aliases_not_lxplus.sh` | not on lxplus | `lxp`/`lxplus` (SSH to CERN), `_lxp_ssh` for numbered nodes |
+
+### lxplus SSH shortcuts
+
+`lxp` and `lxplus` are interchangeable. Works on all three machines:
+
+| You type | On arch/mac | On lxplus |
+|---|---|---|
+| `lxp` or `lxplus` | `ssh nbarnett@lxplus.cern.ch` | `ssh lxplus` |
+| `lxp8` or `lxplus8` | `ssh nbarnett@lxplus8.cern.ch` | `ssh lxplus8` |
+| `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` | `ssh lxplus813` |
+
+Numbered variants (any digits) work via `command_not_found_handle` (bash) / `command_not_found_handler` (zsh) — no space needed.
+
+### command_not_found handlers
+
+Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_handle` (bash) and/or `command_not_found_handler` (zsh). These catch two patterns:
+- **Head/tail shortcuts** via `_ht_cmd`: `t50 file.log` → `tail -n 50 file.log`, `h20 file.cpp` → `head -n 20 file.cpp`
+- **lxp/lxplus node SSH** via `_lxp_ssh`: `lxp813` → SSH to that node
+
+## Starship config
+
+Config: `starship/.config/starship/starship.toml` (pure preset style).
+
+The config path is `~/.config/starship/starship.toml` (in a subdirectory, not the default `~/.config/starship.toml`), so `STARSHIP_CONFIG` must be exported. This is set in:
+- `arch/.zshrc.local` (for Arch)
+- `mac/.zshrc.local` (for Mac)
+- `lxplus/.bashrc.local` (for lxplus)
+
+`scan_timeout = 100` is set at the top level to handle slow AFS filesystems on lxplus (default 30ms is too short).
+
+Python module has `detect_extensions = []` and `detect_files = []` to skip scanning for Python files (avoids unnecessary delays on AFS).
+
+## lxplus .bashrc.local
+
+Initialization order matters:
+1. PATH (`~/.local/bin`)
+2. EDITOR/VISUAL (nvim if available, vim fallback)
+3. `STARSHIP_CONFIG` + starship init
+4. zoxide init (must be last — hooks into cd)
 
 ## Reference sheets
 
@@ -78,7 +129,7 @@ On lxplus, `help k` prints a message pointing to `help v`, `help t`, `help s` in
 
 ### Arch (love)
 
-`./arch/install-tools.sh` installs the full desktop stack via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts (JetBrainsMono + FiraCode Nerd Font), CLI tools (bat, ripgrep, fd, fzf, zoxide, starship, yazi, tmux, neovim), media tools (mpv, imv, ffmpeg, yt-dlp), and AUR packages (mpvpaper, bibata-cursor-theme, eww). See the arch-love CLAUDE.md section below for hardware details and Hyprland config specifics.
+`./arch/install-tools.sh` installs the full desktop stack via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts (JetBrainsMono + FiraCode Nerd Font), CLI tools (bat, ripgrep, fd, fzf, zoxide, starship, yazi, tmux, neovim), media tools (mpv, imv, ffmpeg, yt-dlp), and AUR packages (mpvpaper, bibata-cursor-theme, eww). See the arch-love CLAUDE.md for hardware details and Hyprland config specifics.
 
 ### Mac
 
@@ -97,8 +148,6 @@ After install:
 - **SSH key**: `ssh-keygen -t ed25519` → add to GitHub.
 - **macOS defaults** (not yet scripted): key repeat (`defaults write -g KeyRepeat -int 2`), dock auto-hide, show file extensions.
 - **.zshrc has a conda block** that auto-activates if Anaconda is installed at `~/anaconda3`.
-
-Mac-specific aliases (auto-detected): `code` (VS Code), `brewup` (brew update+upgrade+cleanup), `showfiles`/`hidefiles` (Finder hidden files), `pbc`/`pbp` (clipboard).
 
 ### lxplus (CERN)
 
@@ -128,23 +177,38 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 - Each autostart process needs its own `hl.exec_cmd()` line (no `&` chaining)
 - `hl.dsp.window.resize()` requires `{ x = N, y = N, relative = true }` table format
 
-### Lock screen (hyprlock)
+### Desktop scripts (arch/.local/bin/)
 
-Config: `arch/.config/hypr/hyprlock.conf`. Wrapper script: `arch/.local/bin/lock` picks random painting from `~/Pictures/wallpapers/lock/`, launches hyprlock. Empty placeholder text, fast fade, immediate render.
-
-### Video wallpaper
-
-Script: `arch/.local/bin/video-wallpaper`. Random video from `~/Videos/wallpapers/`, crops 5% to remove watermarks, auto-switches every 45 min, Super+W skips, Super+A toggles audio.
+| Script | What |
+|---|---|
+| `lock` | Random painting from ~/Pictures/wallpapers/lock/, launches hyprlock |
+| `video-wallpaper` | Random video wallpaper, 5% crop, 45min rotation, Super+W skips |
+| `wallpaper-audio-toggle` | Toggle video wallpaper audio via mpv IPC socket (Super+A) |
+| `wallpaper-pick` | eww thumbnail picker for video wallpapers (Super+Shift+W) |
+| `wallpaper-thumbs` | Generate thumbnail frames from videos for eww picker |
+| `video-wallpaper-pick` | wofi picker alternative for video wallpapers |
+| `video-wallpaper-pick-eww` | Helper for eww wallpaper picker (runs via setsid) |
+| `border-colors` | Random border color on window focus via Hyprland IPC + socat |
+| `kitty-random` | Launch kitty with random theme + font |
+| `mousepad-toggle` | Focus existing Mousepad or launch new one (Super+M) |
+| `spotify-toggle` | Launch or focus Spotify (Super+Shift+M) |
+| `power-menu` | eww pie menu: logout, suspend, reboot, shutdown (Super+Q) |
+| `ref` | Floating kitty window with reference sheets (Catppuccin Latte theme) |
+| `smart-suspend` | Smart suspend helper |
+| `waybar-sensors` | Sensor data for waybar module |
 
 ## Key constraints
 
 - All prompt and alias files must parse in both `bash -n` and the target shell. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards.
+- Regex captures must use `${BASH_REMATCH[N]:-${match[N]}}` for bash/zsh compatibility.
 - No hardcoded `/Users/` or `/home/` paths — test suite enforces portability.
 - Shell scripts use `#!/bin/bash` (not zsh).
 - `prompt lame` must restore `_ORIG_PS1` and unset all state for every prompt mode.
 - Bear and wild prompt face pools use weighted case statements; pool size constants must match case entry counts.
 - `install.sh` must work without `stow` (manual symlink fallback for lxplus/AFS).
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
+- `STARSHIP_CONFIG` must be exported in every machine-local config (config is in a subdirectory, not the default path).
+- zoxide init must come after starship init in `.bashrc.local` / `.zshrc.local` (zoxide hooks into cd and must be last).
 
 ## Nicky's preferences
 

@@ -70,6 +70,28 @@ Both `.bashrc` and `.zshrc` source the same shared config from the `shell/` pack
 
 Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
+### Aliases
+
+**Everywhere:** `ll`, `..`/`...`/`....`, `gs`/`gp`/`gl`/`gb`/`gd`/`ga`/`gc` (git), `tt`/`td`/`ts` (tmux), `prompt` switching, `help` reference sheets
+
+**Head/tail shortcuts** — type the number directly, no space:
+```bash
+t50 file.log     # tail -n 50 file.log
+h20 file.cpp     # head -n 20 file.cpp
+```
+
+**lxplus SSH** — `lxp` and `lxplus` are interchangeable, works from any machine:
+```bash
+lxp              # ssh to lxplus (load balancer picks a node)
+lxp8             # ssh to lxplus8
+lxplus813        # ssh to lxplus813 (any number works)
+```
+On arch/mac this connects as `nbarnett@lxplus[N].cern.ch`. On lxplus it uses the short hostname (`ssh lxplus[N]`).
+
+**lxplus:** `cms`, `voms`, `scrab` (CMS environment), `work`/`group` (directory shortcuts), `condorq`/`condorstat` (HTCondor), `lxq` (show current node)
+
+**macOS:** `code` (VS Code), `brewup` (brew update+upgrade+cleanup), `showfiles`/`hidefiles` (Finder hidden files), `pbc`/`pbp` (clipboard)
+
 ### Prompts
 
 ```bash
@@ -81,15 +103,7 @@ prompt random     # randomly pick one
 prompt lame       # restore plain default
 ```
 
-### Aliases
-
-**Everywhere:** `ll`, `..`/`...`, `gs`/`gp`/`gl`/`gb`/`gd`/`ga`/`gc` (git), `tt`/`td`/`ts` (tmux), `prompt` switching
-
-**lxplus:** `cms`, `voms`, `scrab`, `work`, `group`, `condorq`/`condorstat`
-
-**macOS:** `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp`
-
-**Not lxplus:** `lxp`/`lxplus` (SSH to CERN)
+Starship is the default on Arch (initialized in `.zshrc.local`). On lxplus it activates via `.bashrc.local`. On Mac you can switch with `prompt starship`.
 
 ## Reference sheets
 
@@ -103,6 +117,55 @@ help c    # claude
 help k    # keybindings (auto-detects: Hyprland on arch, macOS on mac)
 ```
 
+## Starship
+
+Config: `starship/.config/starship/starship.toml` — based on the pure preset.
+
+Shows: username, hostname, directory, git branch/status, command duration, python virtualenv. Purple `❯` prompt (red on error, green `❮` in vim mode).
+
+`scan_timeout = 100` for slow AFS filesystems on lxplus. Python module scanning disabled (`detect_extensions = []`, `detect_files = []`) to avoid unnecessary delays.
+
+The config lives at `~/.config/starship/starship.toml` (not the default path), so `STARSHIP_CONFIG` is exported in each machine's local config.
+
+## Kitty
+
+- Random theme + font on each new window via `kitty-random`
+- Themes: Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine (+ Kanagawa, Catppuccin Latte for special use)
+- Fonts: JetBrainsMono or FiraCode Nerd Font Mono (randomly picked)
+- Ctrl+C/V for copy/paste, Ctrl+Shift+A/Z for opacity
+- Ctrl+Shift+H — open scrollback in neovim (ANSI codes stripped)
+- Ctrl+Shift+P — highlight file paths for one-key copy
+- Consecutive windows never get the same theme
+- Background opacity 0.85 (adjustable live)
+
+## Neovim
+
+- Leader: space bar
+- Random colorscheme on launch (catppuccin frappe, gruvbox dark soft, rose-pine, tokyonight night)
+- Plugins via lazy.nvim: telescope (Space+ff/fg/fb), treesitter
+- Custom keymaps: s = select (visual), c = copy (yank), v = paste
+- System clipboard integration (`unnamedplus`)
+
+## Tmux
+
+- Prefix: **Ctrl+Space** (not the default Ctrl+B)
+- `|` horizontal split, `-` vertical split (opens in current path)
+- `h`/`j`/`k`/`l` pane navigation (vim-style)
+- `H`/`J`/`K`/`L` pane resizing (repeatable)
+- Vi copy mode (Enter to start, v to select, y to copy)
+- Mouse support, 50k scrollback, windows start at 1
+
+Quick aliases:
+```bash
+tt myproject     # create or attach to session "myproject"
+td myproject     # kill session "myproject"
+ts               # list sessions
+```
+
+## Vim
+
+Portable `.vimrc` — works on any machine with vim (no plugins required). Used on remote machines where neovim isn't available.
+
 ## Machine setup
 
 ### Arch (love)
@@ -110,14 +173,14 @@ help k    # keybindings (auto-detects: Hyprland on arch, macOS on mac)
 Full Hyprland desktop environment. `arch/install-tools.sh` installs everything via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts, CLI tools, media tools, and AUR packages.
 
 The `arch/` package includes:
-- **Hyprland** — Lua config, hyprlock, hypridle, hyprpaper
+- **Hyprland** — Lua config (not .conf), hyprlock
 - **Waybar** — config + CSS
 - **Wofi** — app launcher config + glass pill CSS
 - **Mako** — notification daemon config
 - **Eww** — widgets (power menu, wallpaper picker)
 - **14 scripts** — lock, video-wallpaper, border-colors, power-menu, ref, kitty-random, and more
 
-Key bindings: Super+Enter (kitty), Super+X (close), Super+R/Space (wofi), Super+Ctrl+L (lock), Super+W (next wallpaper), Super+H/J/K/L (vim focus), Super+1-0 (workspaces).
+Key bindings: Super+Enter (kitty), Super+X (close), Super+Space (wofi), Super+Ctrl+L (lock), Super+W (next wallpaper), Super+A (toggle wallpaper audio), Super+H/J/K/L (vim focus), Super+Ctrl+H/J/K/L (resize), Super+1-0 (workspaces), Super+Q (power menu).
 
 ### Mac
 
@@ -141,29 +204,9 @@ cd ~/.dotfiles && ./install.sh && ./lxplus/install-tools.sh
 source ~/.bashrc
 ```
 
-Uses bash (not zsh). No sudo — `install-tools.sh` downloads static binaries (neovim, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools. AFS quota ~10GB, check with `fs quota`.
+Uses bash (not zsh). No sudo — `install-tools.sh` downloads static binaries (neovim appimage, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools. AFS quota ~10GB, check with `fs quota`.
 
-## Kitty
-
-- Random theme + font on each new window via `kitty-random`
-- Themes: Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine (+ Kanagawa, Catppuccin Latte for special use)
-- Fonts: JetBrainsMono or FiraCode Nerd Font Mono (randomly picked)
-- Ctrl+C/V for copy/paste, Ctrl+Shift+A/Z for opacity, Ctrl+Shift+H for scrollback in neovim
-- Consecutive windows never get the same theme
-
-## Neovim
-
-- Leader: space bar
-- Random colorscheme on launch (catppuccin, gruvbox, rose-pine, tokyonight)
-- Plugins via lazy.nvim: telescope (Space+ff/fg/fb), treesitter
-- Custom keymaps: s=select, c=copy, v=paste
-
-## Tmux
-
-- Prefix: Ctrl+Space
-- Splits: `|` horizontal, `-` vertical
-- Pane nav: h/j/k/l (vim-style)
-- Vi copy mode, mouse support, 50k scrollback
+Initialization order in `.bashrc.local` matters: PATH first, then starship, then zoxide last (zoxide must be the final hook on `cd`).
 
 ## Art collection
 
@@ -178,8 +221,12 @@ Uses bash (not zsh). No sudo — `install-tools.sh` downloads static binaries (n
 ./test.sh    # 250+ checks: file structure, syntax, aliases, stow layout, portability
 ```
 
+Validates: stow package structure, shell syntax (`bash -n` / `zsh -n`), no hardcoded paths, alias guards, prompt state management, reference sheet presence, and more.
+
 ## Updating
 
 ```bash
 cd ~/.dotfiles && git pull    # symlinks point into repo, changes take effect immediately
 ```
+
+On lxplus, also re-run `./install.sh` (re-creates manual symlinks) and `source ~/.bashrc`.
