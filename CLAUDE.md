@@ -84,7 +84,7 @@ Numbered variants (any digits) work via `command_not_found_handle` (bash) / `com
 ### command_not_found handlers
 
 Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_handle` (bash) and/or `command_not_found_handler` (zsh). These catch two patterns:
-- **Head/tail shortcuts** via `_ht_cmd`: `t50 file.log` → `tail -n 50 file.log`, `h20 file.cpp` → `head -n 20 file.cpp`
+- **Head/tail shortcuts**: `h file.txt` → `head -n 20`, `t file.log` → `tail -n 20` (bare aliases); `h50`/`t50` with any number via `_ht_cmd`
 - **lxp/lxplus node SSH** via `_lxp_ssh`: `lxp813` → SSH to that node
 
 ## Starship config

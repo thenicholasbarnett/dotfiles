@@ -33,8 +33,10 @@ Shell Aliases
 
   Functions
     prompt <theme>          switch prompt (bear|wild|prof|random|lame)
-    t50 <file>              tail -n 50
-    h20 <file>              head -n 20
+    h <file>                head -n 20 (default)
+    t <file>                tail -n 20 (default)
+    h50 <file>              head -n 50 (any number)
+    t50 <file>              tail -n 50 (any number)
 
   Reference
     help                    list all reference sheets
