@@ -45,7 +45,7 @@ help() {
     local topic="$1"
     # Machine-specific keybindings detection
     if [ "$topic" = "keybindings" ] || [ "$topic" = "k" ]; then
-        if [ "$(hostname)" = "love" ]; then
+        if [ "$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)" = "love" ]; then
             topic="keybindings-arch"
         elif [[ "$OSTYPE" == darwin* ]]; then
             topic="keybindings-mac"
