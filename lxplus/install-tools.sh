@@ -25,7 +25,7 @@ if [ -x "$BIN_DIR/nvim" ]; then
     SKIPPED=$((SKIPPED + 1))
 else
     echo "  Neovim..."
-    NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim.appimage"
+    NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.appimage"
     curl -fsSL "$NVIM_URL" -o "$BIN_DIR/nvim"
     chmod +x "$BIN_DIR/nvim"
     echo "    installed: $BIN_DIR/nvim"
