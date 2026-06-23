@@ -35,17 +35,17 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 
 | Package | Stows to | What |
 |---|---|---|
-| `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 14 desktop scripts, zshrc.local |
-| `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, starship, fzf |
-| `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, zoxide, starship |
+| `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 14 desktop scripts, zshrc.local, full system packages via install-tools.sh |
+| `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, starship, fzf, CLI tools via install-tools.sh (brew) |
+| `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, zoxide, starship, static binaries via install-tools.sh |
 
-Each machine package also has `install-tools.sh` (not stowed — excluded by `.stow-local-ignore`) for installing binaries: pacman on arch, brew on mac, curl for static binaries on lxplus.
+Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-local-ignore`). All three scripts are idempotent: pacman uses `--needed`, brew skips installed packages, lxplus checks for existing binaries.
 
 ### Other contents
 
 - `pictures/warhol/` — Warhol art collection (Endangered Species, Space Fruit, Grapes). Not stowed, travels with the repo.
 - `install.sh` — machine detection + stow (or manual symlink fallback for lxplus/AFS)
-- `test.sh` — validates everything (253 tests)
+- `test.sh` — validates everything (253+ tests)
 
 ## Shell architecture
 
@@ -59,7 +59,7 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 
 ## Reference sheets
 
-The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference-txt/`, overridden to `~/arch-love/reference-txt` on arch via zshrc.local).
+The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference-txt/`).
 
 | Sheet | Shortcut |
 |---|---|
@@ -74,9 +74,71 @@ The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFE
 
 On lxplus, `help k` prints a message pointing to `help v`, `help t`, `help s` instead.
 
+## Machine setup guides
+
+### Arch (love)
+
+`./arch/install-tools.sh` installs the full desktop stack via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts (JetBrainsMono + FiraCode Nerd Font), CLI tools (bat, ripgrep, fd, fzf, zoxide, starship, yazi, tmux, neovim), media tools (mpv, imv, ffmpeg, yt-dlp), and AUR packages (mpvpaper, bibata-cursor-theme, eww). See the arch-love CLAUDE.md section below for hardware details and Hyprland config specifics.
+
+### Mac
+
+```bash
+# Install Homebrew first if needed
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && ./install.sh && ./mac/install-tools.sh
+source ~/.zshrc
+```
+
+After install:
+- **Kitty**: `brew install --cask kitty` then `kitty +kitten themes` to download themes (Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine). kitty-random picks randomly per window.
+- **Fonts**: `brew install --cask font-jetbrains-mono-nerd-font font-fira-code-nerd-font` — needed for kitty and neovim.
+- **SSH key**: `ssh-keygen -t ed25519` → add to GitHub.
+- **macOS defaults** (not yet scripted): key repeat (`defaults write -g KeyRepeat -int 2`), dock auto-hide, show file extensions.
+- **.zshrc has a conda block** that auto-activates if Anaconda is installed at `~/anaconda3`.
+
+Mac-specific aliases (auto-detected): `code` (VS Code), `brewup` (brew update+upgrade+cleanup), `showfiles`/`hidefiles` (Finder hidden files), `pbc`/`pbp` (clipboard).
+
+### lxplus (CERN)
+
+```bash
+git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && ./install.sh && ./lxplus/install-tools.sh
+source ~/.bashrc
+```
+
+lxplus uses bash (not zsh). No sudo, no package manager — `install-tools.sh` downloads static binaries (neovim appimage, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools on re-run. AFS quota is ~10GB — check with `fs quota`.
+
+## Arch desktop details
+
+The `arch/` package contains the full Hyprland desktop environment config. Key details:
+
+- **Hyprland config**: `arch/.config/hypr/hyprland.lua` — Lua format, NOT .conf. See Lua gotchas below.
+- **Monitor**: LG HDR WQHD 3840x2160 via HDMI-A-2
+- **Peripherals**: NuPhy Air75 keyboard (BT, win/mac switch must be on Win), Logitech Pebble mouse (BT)
+- **Login manager**: sddm
+- **Cursor theme**: Bibata-Modern-Ice
+
+### Hyprland Lua config gotchas
+
+- Keybinds: `hl.bind(mainMod .. " + KEY", hl.dsp.exec_cmd("command"))` for external commands
+- `hyprctl dispatch` does NOT work with Lua config — use `hyprctl eval 'hl.dsp...()'`
+- `hyprctl keyword` also fails — use `hyprctl eval 'hl.config({...})'`
+- Each autostart process needs its own `hl.exec_cmd()` line (no `&` chaining)
+- `hl.dsp.window.resize()` requires `{ x = N, y = N, relative = true }` table format
+
+### Lock screen (hyprlock)
+
+Config: `arch/.config/hypr/hyprlock.conf`. Wrapper script: `arch/.local/bin/lock` picks random painting from `~/Pictures/wallpapers/lock/`, launches hyprlock. Empty placeholder text, fast fade, immediate render.
+
+### Video wallpaper
+
+Script: `arch/.local/bin/video-wallpaper`. Random video from `~/Videos/wallpapers/`, crops 5% to remove watermarks, auto-switches every 45 min, Super+W skips, Super+A toggles audio.
+
 ## Key constraints
 
-- All prompt and alias files must parse in both `bash -n` and the target shell. Zsh-only syntax (like `precmd()` or `zle`) must be behind `[ -n "$ZSH_VERSION" ]` guards.
+- All prompt and alias files must parse in both `bash -n` and the target shell. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards.
 - No hardcoded `/Users/` or `/home/` paths — test suite enforces portability.
 - Shell scripts use `#!/bin/bash` (not zsh).
 - `prompt lame` must restore `_ORIG_PS1` and unset all state for every prompt mode.
@@ -84,6 +146,12 @@ On lxplus, `help k` prints a message pointing to `help v`, `help t`, `help s` in
 - `install.sh` must work without `stow` (manual symlink fallback for lxplus/AFS).
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
 
-## Companion repo
+## Nicky's preferences
 
-The [arch-love](https://github.com/thenicholasbarnett/arch-love) repo is the original source for arch-specific configs. Everything has been copied into the `arch/` package here. arch-love is being phased out — this repo is the single source of truth going forward.
+- Warm, enthusiastic collaboration — lean into creative decisions like naming and theming
+- Art lover: pop art (Basquiat, Haring, Warhol), impressionists (Van Gogh, Monet, Degas, Renoir), Picasso
+- Physics background — CERN/CMS, heavy ion physics, lxplus SSH access
+- Vim user on remote machines, neovim locally
+- Machine names follow an emotional theme: love (Arch), Happy (Ubuntu)
+- Prefers Ctrl+C/V for copy/paste everywhere
+- Aesthetics matter — naming, theming, and fun stuff are not dismissible
