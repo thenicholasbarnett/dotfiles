@@ -29,7 +29,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/kitty-random` | Kitty terminal + random theme script (skipped on lxplus) |
-| `reference-txt` | `~/reference-txt/` | Reference sheets for `help` command |
+| `txt` | `~/reference/` | Reference sheets for `help` command |
 
 ### Machine-specific packages
 
@@ -59,7 +59,7 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 
 ## Reference sheets
 
-The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference-txt/`).
+The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference/`).
 
 | Sheet | Shortcut |
 |---|---|

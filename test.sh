@@ -183,8 +183,8 @@ check "[ -d '$DOTFILES/git' ]" "git package directory exists"
 check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
-check "[ -d '$DOTFILES/reference-txt' ]" "reference-txt package directory exists"
-check "[ -d '$DOTFILES/reference-txt/reference-txt' ]" "reference-txt package has reference-txt/ (stow-ready)"
+check "[ -d '$DOTFILES/txt' ]" "txt package directory exists"
+check "[ -d '$DOTFILES/txt/reference' ]" "txt package has reference/ (stow-ready)"
 check "[ -d '$DOTFILES/kitty' ]" "kitty package directory exists"
 check "[ -f '$DOTFILES/kitty/.config/kitty/kitty.conf' ]" "kitty package has kitty.conf (stow-ready)"
 
@@ -295,14 +295,14 @@ section "Reference sheets"
 
 REFERENCE_SHEETS=(shell vim tmux alias claude keybindings-arch keybindings-mac neovim)
 for rs in "${REFERENCE_SHEETS[@]}"; do
-    check "[ -f '$DOTFILES/reference-txt/reference-txt/${rs}-reference.txt' ]" \
+    check "[ -f '$DOTFILES/txt/reference/${rs}-reference.txt' ]" \
         "${rs}-reference.txt exists in package"
 done
 
-if [ -d "$HOME/reference-txt" ]; then
+if [ -d "$HOME/reference" ]; then
     for rs in "${REFERENCE_SHEETS[@]}"; do
-        check "[ -f '$HOME/reference-txt/${rs}-reference.txt' ]" \
-            "${rs}-reference.txt installed to ~/reference-txt/"
+        check "[ -f '$HOME/reference/${rs}-reference.txt' ]" \
+            "${rs}-reference.txt installed to ~/reference/"
     done
 fi
 
@@ -326,7 +326,7 @@ section "Install script"
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 
 # Verify install.sh references all package names
-ALL_PACKAGES="bash zsh shell git vim tmux starship reference-txt neovim kitty"
+ALL_PACKAGES="bash zsh shell git vim tmux starship txt neovim kitty"
 for pkg in $ALL_PACKAGES; do
     check "grep -q '$pkg' '$DOTFILES/install.sh'" "install.sh references $pkg package"
 done

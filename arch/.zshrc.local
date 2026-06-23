@@ -11,7 +11,7 @@ export EDITOR=nvim
 export VISUAL=nvim
 
 # reference sheets
-export REFERENCE_SHEETS_DIR="$HOME/reference-txt"
+export REFERENCE_SHEETS_DIR="$HOME/reference"
 
 # starship prompt (pure preset)
 export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
