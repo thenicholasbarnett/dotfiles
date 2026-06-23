@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal configs for three machines: an **Arch Linux** desktop (Hyprland), a **MacBook**, and **LXPLUS** (shared login service at [lxplus.web.cern.ch](https://lxplus.web.cern.ch/)). One repo — clone it, run install, done.
+Personal configs for three machines: an **Linux** desktop, a **MacBook**, and **LXPLUS** (shared login service at [lxplus.web.cern.ch](https://lxplus.web.cern.ch/)). One repo — clone it, run install, done.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 ├── neovim/             ~/.config/nvim/init.lua
 ├── starship/           ~/.config/starship/starship.toml
 ├── kitty/              ~/.config/kitty/kitty.conf + ~/.local/bin/kitty-random
-├── txt/                ~/reference/ (reference sheets for help command)
+├── txt/                ~/reference/ (reference sheets for help)
 │
 │  ── Machine-specific ─────────────────────────────────
 ├── arch/               Hyprland, waybar, wofi, mako, eww, hyprlock,
@@ -59,7 +59,7 @@ arch/.local/bin/lock            →  symlink at ~/.local/bin/lock
 ### What gets stowed where
 
 | Machine | Packages |
-|---|---|
+| :-: | - |
 | **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, txt |
 | **Arch + Mac** | kitty (skipped on LXPLUS — no GUI) |
 | **Arch only** | arch (Hyprland, waybar, wofi, mako, eww, scripts) |
@@ -76,7 +76,7 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 ### Aliases
 
 <details>
-<summary>Common (all machines)</summary>
+<summary>Universal</summary>
 
 | Alias | Command |
 |---|---|
@@ -107,7 +107,7 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 <summary>Tmux</summary>
 
 | Alias | Command |
-|---|---|
+|:-:|---|
 | `tt <name>` | create or attach to session |
 | `td <name>` | kill session |
 | `ts` | list sessions |
@@ -115,12 +115,12 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 </details>
 
 <details>
-<summary>Head/tail shortcuts</summary>
+<summary>head/tail</summary>
 
 Type the number directly, no space:
 
 | You type | Expands to |
-|---|---|
+|:-:|---|
 | `t50 file.log` | `tail -n 50 file.log` |
 | `h20 file.cpp` | `head -n 20 file.cpp` |
 
@@ -132,7 +132,7 @@ Type the number directly, no space:
 `lxp` and `lxplus` are interchangeable. Works from any machine:
 
 | You type | On Arch / Mac | On LXPLUS |
-|---|---|---|
+|:-:|:-:|:-:|
 | `lxp` or `lxplus` | `ssh nbarnett@lxplus.cern.ch` | `ssh lxplus` |
 | `lxp8` or `lxplus8` | `ssh nbarnett@lxplus8.cern.ch` | `ssh lxplus8` |
 | `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` | `ssh lxplus813` |
@@ -145,7 +145,7 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 <summary>LXPLUS only</summary>
 
 | Alias | What |
-|---|---|
+|:-:|---|
 | `cms` | source CMS environment |
 | `voms` | init grid proxy (192h) |
 | `scrab` | source CRAB3 |
