@@ -120,6 +120,7 @@ The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFE
 | `neovim-reference.txt` | `help n` |
 | `alias-reference.txt` | `help a` |
 | `claude-reference.txt` | `help c` |
+| `tools-reference.txt` | `help to` |
 | `keybindings-arch-reference.txt` | `help k` (auto-detected on arch) |
 | `keybindings-mac-reference.txt` | `help k` (auto-detected on mac) |
 

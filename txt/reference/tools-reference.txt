@@ -1,0 +1,67 @@
+
+Modern CLI Tools
+
+  Ripgrep (rg) — fast recursive search
+    rg "pattern"              search all files recursively
+    rg "pattern" path/        search in specific directory
+    rg -i "pattern"           case insensitive
+    rg -w "word"              whole word match
+    rg -l "pattern"           list filenames only (no content)
+    rg -c "pattern"           count matches per file
+    rg -t py "pattern"        only search Python files
+    rg -T json "pattern"      exclude JSON files
+    rg -g "*.cpp" "pattern"   glob filter
+    rg --hidden "pattern"     include dotfiles (skipped by default)
+    rg -F "literal."          fixed string, no regex
+    rg -A 3 "pattern"         show 3 lines after match
+    rg -B 3 "pattern"         show 3 lines before match
+    rg -C 3 "pattern"         show 3 lines around match
+    rg -e "pat1" -e "pat2"    multiple patterns (OR)
+    rg --replace "new" "old"  preview replacements (doesn't modify files)
+
+  fd — fast file finder (replaces find)
+    fd                        list all files recursively
+    fd "pattern"              find files matching pattern
+    fd -e py                  find by extension
+    fd -t f "pattern"         files only (not directories)
+    fd -t d "pattern"         directories only
+    fd -H "pattern"           include hidden files
+    fd -I "pattern"           don't respect .gitignore
+    fd -x cmd {}              run command on each result
+    fd -e log --changed-within 1h    files changed in last hour
+
+  fzf — fuzzy finder
+    fzf                       fuzzy search stdin (pipe anything into it)
+    Ctrl + R                  fuzzy search shell history (if wired up)
+    Ctrl + T                  fuzzy find files (if wired up)
+    cmd **<Tab>               fuzzy completion (e.g. cd **<Tab>)
+    rg "pat" | fzf            filter ripgrep results interactively
+    fd | fzf                  fuzzy pick from file list
+    fzf --preview "cat {}"    show file preview while browsing
+
+  bat — cat with syntax highlighting
+    bat file                  view file with syntax highlighting
+    bat -l python file        force language
+    bat -p file               plain output (no line numbers/header)
+    bat -A file               show invisible characters
+    bat --diff file           show git diff alongside content
+    bat file1 file2           view multiple files
+
+  zoxide (z) — smarter cd
+    z <partial>               jump to frecent directory
+    z foo bar                 jump to dir matching both "foo" and "bar"
+    zi                        interactive selection (with fzf)
+    z -                       go back to previous directory
+
+  yazi (y) — terminal file manager
+    yazi                      open in current directory
+    yazi <path>               open in specific directory
+    q                         quit
+    h / l                     parent / enter directory
+    j / k                     down / up
+    Space                     select file
+    d / p                     cut / paste
+    r                         rename
+    . (dot)                   toggle hidden files
+    / then type               search
+

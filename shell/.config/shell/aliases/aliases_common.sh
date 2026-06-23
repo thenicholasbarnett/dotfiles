@@ -43,17 +43,25 @@ help() {
         return
     fi
     local topic="$1"
-    # Machine-specific keybindings detection
-    if [ "$topic" = "keybindings" ] || [ "$topic" = "k" ]; then
-        if [ "$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)" = "love" ]; then
-            topic="keybindings-arch"
-        elif [[ "$OSTYPE" == darwin* ]]; then
-            topic="keybindings-mac"
-        else
-            echo "No desktop keybindings on this machine. See: help v (vim), help t (tmux), help s (shell)"
-            return 0
-        fi
-    fi
+    case "$topic" in
+        a) topic="alias" ;;
+        c) topic="claude" ;;
+        n) topic="neovim" ;;
+        s) topic="shell" ;;
+        t) topic="tmux" ;;
+        to) topic="tools" ;;
+        v) topic="vim" ;;
+        k|keybindings)
+            if [ "$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)" = "love" ]; then
+                topic="keybindings-arch"
+            elif [[ "$OSTYPE" == darwin* ]]; then
+                topic="keybindings-mac"
+            else
+                echo "No desktop keybindings on this machine. See: help v (vim), help t (tmux), help s (shell)"
+                return 0
+            fi
+            ;;
+    esac
     local file="$dir/$topic-reference.txt"
     if [ -f "$file" ]; then
         cat "$file"

@@ -75,7 +75,8 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 
 ### Aliases
 
-#### Common (all machines)
+<details>
+<summary>Common (all machines)</summary>
 
 | Alias | Command |
 |---|---|
@@ -85,7 +86,10 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 | `cp` / `mv` / `rm` | safer defaults (`-iv`) |
 | `path` | print `$PATH` one entry per line |
 
-#### Git
+</details>
+
+<details>
+<summary>Git</summary>
 
 | Alias | Command |
 |---|---|
@@ -97,7 +101,10 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 | `ga` | `git add` |
 | `gc` | `git commit -m` |
 
-#### Tmux
+</details>
+
+<details>
+<summary>Tmux</summary>
 
 | Alias | Command |
 |---|---|
@@ -105,7 +112,10 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 | `td <name>` | kill session |
 | `ts` | list sessions |
 
-#### Head/tail shortcuts
+</details>
+
+<details>
+<summary>Head/tail shortcuts</summary>
 
 Type the number directly, no space:
 
@@ -114,7 +124,10 @@ Type the number directly, no space:
 | `t50 file.log` | `tail -n 50 file.log` |
 | `h20 file.cpp` | `head -n 20 file.cpp` |
 
-#### LXPLUS SSH
+</details>
+
+<details>
+<summary>LXPLUS SSH</summary>
 
 `lxp` and `lxplus` are interchangeable. Works from any machine:
 
@@ -126,7 +139,10 @@ Type the number directly, no space:
 
 Any number works — handled via `command_not_found_handle` (bash) / `command_not_found_handler` (zsh).
 
-#### LXPLUS only
+</details>
+
+<details>
+<summary>LXPLUS only</summary>
 
 | Alias | What |
 |---|---|
@@ -139,7 +155,10 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 | `condorstat` | `condor_status` |
 | `lxq` | print current node hostname |
 
-#### macOS only
+</details>
+
+<details>
+<summary>macOS only</summary>
 
 | Alias | What |
 |---|---|
@@ -147,6 +166,8 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 | `brewup` | `brew update && upgrade && cleanup` |
 | `showfiles` / `hidefiles` | toggle Finder hidden files |
 | `pbc` / `pbp` | clipboard copy / paste |
+
+</details>
 
 ### Prompts
 
@@ -170,10 +191,14 @@ help t    # tmux
 help n    # neovim
 help a    # aliases
 help c    # claude
+help to   # tools (rg, fd, fzf, bat, zoxide, yazi)
 help k    # keybindings (auto-detects: Hyprland on Arch, macOS on Mac)
 ```
 
-## Starship
+## Tools
+
+<details>
+<summary>Starship</summary>
 
 Config: `starship/.config/starship/starship.toml` — based on the pure preset.
 
@@ -183,7 +208,10 @@ Shows: username, hostname, directory, git branch/status, command duration, pytho
 
 The config lives at `~/.config/starship/starship.toml` (not the default path), so `STARSHIP_CONFIG` is exported in each machine's local config.
 
-## Kitty
+</details>
+
+<details>
+<summary>Kitty</summary>
 
 - Random theme + font on each new window via `kitty-random`
 - Themes: Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine (+ Kanagawa, Catppuccin Latte for special use)
@@ -194,7 +222,10 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 - Consecutive windows never get the same theme
 - Background opacity 0.85 (adjustable live)
 
-## Neovim
+</details>
+
+<details>
+<summary>Neovim</summary>
 
 - Leader: space bar
 - Random colorscheme on launch (catppuccin frappe, gruvbox dark soft, rose-pine, tokyonight night)
@@ -202,22 +233,38 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 - Custom keymaps: s = select (visual), c = copy (yank), v = paste
 - System clipboard integration (`unnamedplus`)
 
-## Tmux
+</details>
 
-- Prefix: **Ctrl+Space** (not the default Ctrl+B)
-- `|` horizontal split, `-` vertical split (opens in current path)
-- `h`/`j`/`k`/`l` pane navigation (vim-style)
-- `H`/`J`/`K`/`L` pane resizing (repeatable)
-- Vi copy mode (Enter to start, v to select, y to copy)
-- Mouse support, 50k scrollback, windows start at 1
+<details>
+<summary>Tmux</summary>
 
-## Vim
+Prefix: **Ctrl+Space** (not the default Ctrl+B)
+
+| Key | Action |
+|---|---|
+| `\|` | horizontal split (current path) |
+| `-` | vertical split (current path) |
+| `h` / `j` / `k` / `l` | pane navigation (vim-style) |
+| `H` / `J` / `K` / `L` | pane resizing (repeatable) |
+| `Enter` | enter copy mode |
+| `v` (in copy mode) | begin selection |
+| `y` (in copy mode) | copy selection |
+
+Mouse support, 50k scrollback, windows start at 1.
+
+</details>
+
+<details>
+<summary>Vim</summary>
 
 Portable `.vimrc` — works on any machine with vim (no plugins required). Used on remote machines where neovim isn't available.
 
+</details>
+
 ## Machine setup
 
-### Arch
+<details>
+<summary>Arch</summary>
 
 Full Hyprland desktop environment. `arch/install-tools.sh` installs everything via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts, CLI tools, media tools, and AUR packages.
 
@@ -229,9 +276,39 @@ The `arch/` package includes:
 - **Eww** — widgets (power menu, wallpaper picker)
 - **14 scripts** — lock, video-wallpaper, border-colors, power-menu, ref, kitty-random, and more
 
-Key bindings: Super+Enter (kitty), Super+X (close), Super+Space (wofi), Super+Ctrl+L (lock), Super+W (next wallpaper), Super+A (toggle wallpaper audio), Super+H/J/K/L (vim focus), Super+Ctrl+H/J/K/L (resize), Super+1-0 (workspaces), Super+Q (power menu).
+#### Keybindings
 
-### Mac
+| Key | Action |
+|---|---|
+| Super + Enter | open kitty |
+| Super + X | close window |
+| Super + Space | wofi app launcher |
+| Super + Q | power menu (logout, suspend, reboot, shutdown) |
+| Super + Ctrl + L | lock screen |
+| Super + F | launch Firefox |
+| Super + D | file manager |
+| Super + M | mousepad (toggle) |
+| Super + Shift + M | Spotify (toggle) |
+| Super + V | toggle floating |
+| Super + Shift + V | clipboard history |
+| Super + H / J / K / L | move focus (vim-style) |
+| Super + Ctrl + H / J / K / L | resize window (hold to repeat) |
+| Super + arrow keys | move focus |
+| Super + Ctrl + arrow keys | resize window |
+| Super + 1–0 | switch workspace |
+| Super + Shift + 1–0 | move window to workspace |
+| Super + W | next video wallpaper |
+| Super + Shift + W | pick video wallpaper |
+| Super + A | toggle wallpaper audio |
+| Super + S | screenshot (select region) |
+| Super + Shift + S | screenshot (full screen) |
+| Super + drag | move floating window |
+| Super + right-drag | resize floating window |
+
+</details>
+
+<details>
+<summary>Mac</summary>
 
 ```bash
 # Install Homebrew first
@@ -246,7 +323,10 @@ After install:
 - `kitty +kitten themes` — download themes (Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine)
 - `ssh-keygen -t ed25519` — SSH key for GitHub
 
-### LXPLUS
+</details>
+
+<details>
+<summary>LXPLUS</summary>
 
 [LXPLUS](https://lxplus.web.cern.ch/) is a shared interactive login service providing access to a large computing cluster. See the [LXPLUS documentation](https://lxplusdoc.web.cern.ch/) for more details.
 
@@ -255,9 +335,11 @@ cd ~/.dotfiles && ./install.sh && ./lxplus/install-tools.sh
 source ~/.bashrc
 ```
 
-Uses bash (not zsh). No sudo — `install-tools.sh` downloads static binaries (neovim appimage, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools. AFS quota ~10GB, check with `fs quota`.
+Uses bash (not zsh). No sudo — `install-tools.sh` downloads static binaries (neovim appimage, ripgrep, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools. AFS quota ~10GB, check with `fs quota`.
 
 Initialization order in `.bashrc.local` matters: PATH first, then starship, then zoxide last (zoxide must be the final hook on `cd`).
+
+</details>
 
 ## Art collection
 
