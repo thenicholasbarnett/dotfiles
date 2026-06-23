@@ -42,7 +42,19 @@ help() {
         echo "Usage: help <topic>"
         return
     fi
-    local file="$dir/$1-reference.txt"
+    local topic="$1"
+    # Machine-specific keybindings detection
+    if [ "$topic" = "keybindings" ] || [ "$topic" = "k" ]; then
+        if [ "$(hostname)" = "love" ]; then
+            topic="keybindings-arch"
+        elif [[ "$OSTYPE" == darwin* ]]; then
+            topic="keybindings-mac"
+        else
+            echo "No desktop keybindings on this machine. See: help v (vim), help t (tmux), help s (shell)"
+            return 0
+        fi
+    fi
+    local file="$dir/$topic-reference.txt"
     if [ -f "$file" ]; then
         cat "$file"
     else

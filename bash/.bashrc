@@ -18,3 +18,6 @@ for f in ~/.config/shell/prompts/*.sh; do
     [[ "$f" == *starship_prompt.sh ]] && continue
     [ -f "$f" ] && source "$f"
 done
+
+# Source machine-local config if present
+[ -f ~/.bashrc.local ] && source ~/.bashrc.local

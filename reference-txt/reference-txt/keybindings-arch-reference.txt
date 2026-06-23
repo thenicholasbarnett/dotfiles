@@ -1,0 +1,60 @@
+
+Hyprland
+
+  Windows
+    Super + Return              open terminal
+    Super + X                   close window
+    Super + V                   toggle floating
+    Super + Shift + V           clipboard history (wofi)
+    Super + P                   pseudo-tile
+
+  Focus
+    Super + H / Left            left
+    Super + J / Down            down
+    Super + K / Up              up
+    Super + L / Right           right
+
+  Resize (hold to repeat)
+    Super + Ctrl + H / Left     shrink width
+    Super + Ctrl + L / Right    grow width
+    Super + Ctrl + K / Up       shrink height
+    Super + Ctrl + J / Down     grow height
+    Super + Right-drag          resize with mouse
+
+  Move
+    Super + Left-drag           move with mouse
+
+  Workspaces
+    Super + 1-0                 switch to workspace 1-10
+    Super + Shift + 1-0         move window to workspace
+    Super + Scroll              cycle workspaces
+
+  Launchers
+    Super + Space               wofi
+    Super + D                   dolphin
+    Super + F                   firefox
+    Super + M                   mousepad (focus or launch)
+    Super + Shift + M           spotify (focus or launch)
+
+  System
+    Super + Ctrl + L            lock screen
+    Super + Q                   power menu (logout, suspend, reboot, shutdown)
+    Super + W                   next video wallpaper
+    Super + A                   toggle wallpaper audio
+    Super + S                   screenshot region
+    Super + Shift + S           screenshot full
+
+Kitty
+
+  Clipboard
+    Ctrl + C                    copy / interrupt
+    Ctrl + V                    paste
+
+  Tools
+    Ctrl + Shift + H            scrollback pager (nvim)
+    Ctrl + Shift + P            copy file paths
+
+  Opacity
+    Ctrl + Shift + A            increase opacity
+    Ctrl + Shift + Z            decrease opacity
+    Ctrl + Shift + Bksp         reset opacity

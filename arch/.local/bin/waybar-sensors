@@ -1,0 +1,17 @@
+#!/bin/bash
+# Waybar custom module: CPU temp in bar, full sensors output in tooltip
+
+for hwmon in /sys/class/hwmon/hwmon*; do
+    if [ "$(cat "$hwmon/name" 2>/dev/null)" = "coretemp" ]; then
+        cpu_temp=$(($(cat "$hwmon/temp1_input") / 1000))
+        break
+    fi
+done
+
+class="normal"
+[ "${cpu_temp:-0}" -ge 80 ] && class="critical"
+[ "${cpu_temp:-0}" -ge 60 ] && class="warning"
+
+tooltip=$(sensors | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+
+printf '{"text": "%s°", "tooltip": "%s", "class": "%s"}\n' "${cpu_temp:-?}" "$tooltip" "$class"

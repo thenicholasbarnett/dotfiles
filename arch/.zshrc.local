@@ -1,0 +1,25 @@
+# Machine-local zsh config for love (Arch)
+# Sourced from ~/.zshrc via: [ -f ~/.zshrc.local ] && source ~/.zshrc.local
+
+# zoxide (smarter cd)
+if command -v zoxide &>/dev/null; then
+    eval "$(zoxide init zsh)"
+fi
+
+# default editor
+export EDITOR=nvim
+export VISUAL=nvim
+
+# reference sheets
+export REFERENCE_SHEETS_DIR="$HOME/reference-txt"
+
+# starship prompt (pure preset)
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+eval "$(starship init zsh)"
+
+# hyprland
+alias hr='hyprctl reload'
+
+# bluetooth
+alias headphones='bluetoothctl connect AC:80:0A:D7:33:64'
+alias headphones-off='bluetoothctl disconnect AC:80:0A:D7:33:64'

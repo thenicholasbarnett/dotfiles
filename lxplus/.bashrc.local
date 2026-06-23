@@ -1,0 +1,24 @@
+# Machine-local bash config for lxplus (CERN)
+# Sourced from ~/.bashrc via: [ -f ~/.bashrc.local ] && source ~/.bashrc.local
+
+# local binaries (no sudo — everything goes in ~/.local/bin)
+export PATH="$HOME/.local/bin:$PATH"
+
+# default editor (neovim appimage in ~/.local/bin)
+if command -v nvim &>/dev/null; then
+    export EDITOR=nvim
+    export VISUAL=nvim
+else
+    export EDITOR=vim
+    export VISUAL=vim
+fi
+
+# zoxide (smarter cd)
+if command -v zoxide &>/dev/null; then
+    eval "$(zoxide init bash)"
+fi
+
+# starship prompt (pure preset)
+if command -v starship &>/dev/null; then
+    eval "$(starship init bash)"
+fi

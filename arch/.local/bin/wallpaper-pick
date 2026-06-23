@@ -1,0 +1,12 @@
+#!/bin/bash
+# Toggle the eww wallpaper picker
+# Generates fresh random thumbnails each time it opens
+
+if eww active-windows 2>/dev/null | grep -q "wallpaper-picker"; then
+    eww close wallpaper-picker
+    exit 0
+fi
+
+THUMBS=$(~/.local/bin/wallpaper-thumbs 2>/dev/null)
+eww open wallpaper-picker 2>/dev/null
+eww update wp-videos="$THUMBS"

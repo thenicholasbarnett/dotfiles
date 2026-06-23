@@ -185,11 +185,115 @@ check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
 check "[ -d '$DOTFILES/reference-txt' ]" "reference-txt package directory exists"
 check "[ -d '$DOTFILES/reference-txt/reference-txt' ]" "reference-txt package has reference-txt/ (stow-ready)"
+check "[ -d '$DOTFILES/kitty' ]" "kitty package directory exists"
+check "[ -f '$DOTFILES/kitty/.config/kitty/kitty.conf' ]" "kitty package has kitty.conf (stow-ready)"
+
+# ── New shared packages ────────────────────────────────────────────────────
+section "Shared packages (new)"
+
+check "[ -d '$DOTFILES/neovim/.config/nvim' ]" "neovim package has .config/nvim/ (stow-ready)"
+check "[ -f '$DOTFILES/neovim/.config/nvim/init.lua' ]" "neovim package has init.lua"
+check "[ -d '$DOTFILES/starship/.config/starship' ]" "starship package has .config/starship/ (stow-ready)"
+check "[ -f '$DOTFILES/starship/.config/starship/starship.toml' ]" "starship package has starship.toml"
+check "[ -d '$DOTFILES/kitty/.local/bin' ]" "kitty package has .local/bin/ (stow-ready)"
+check "[ -f '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty package has kitty-random"
+check "[ -x '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty-random is executable"
+
+# ── Arch-only packages ─────────────────────────────────────────────────────
+section "Arch-only packages"
+
+check "[ -d '$DOTFILES/arch/.config/hypr' ]" "arch has .config/hypr/"
+check "[ -f '$DOTFILES/arch/.config/hypr/hyprland.lua' ]" "arch has hyprland.lua"
+check "[ -f '$DOTFILES/arch/.config/hypr/hyprlock.conf' ]" "arch has hyprlock.conf"
+check "[ -f '$DOTFILES/arch/.config/hypr/hypridle.conf' ]" "arch has hypridle.conf"
+
+check "[ -d '$DOTFILES/arch/.config/waybar' ]" "arch has .config/waybar/"
+check "[ -f '$DOTFILES/arch/.config/waybar/config.jsonc' ]" "arch has waybar config.jsonc"
+check "[ -f '$DOTFILES/arch/.config/waybar/style.css' ]" "arch has waybar style.css"
+
+check "[ -d '$DOTFILES/arch/.config/wofi' ]" "arch has .config/wofi/"
+check "[ -f '$DOTFILES/arch/.config/wofi/config' ]" "arch has wofi config"
+check "[ -f '$DOTFILES/arch/.config/wofi/style.css' ]" "arch has wofi style.css"
+
+check "[ -d '$DOTFILES/arch/.config/mako' ]" "arch has .config/mako/"
+check "[ -f '$DOTFILES/arch/.config/mako/config' ]" "arch has mako config"
+
+check "[ -d '$DOTFILES/arch/.config/eww' ]" "arch has .config/eww/"
+check "[ -f '$DOTFILES/arch/.config/eww/eww.yuck' ]" "arch has eww.yuck"
+check "[ -f '$DOTFILES/arch/.config/eww/eww.scss' ]" "arch has eww.scss"
+
+check "[ -d '$DOTFILES/arch/.local/bin' ]" "arch package has .local/bin/ (stow-ready)"
+
+ARCH_SCRIPTS=(lock video-wallpaper wallpaper-audio-toggle mousepad-toggle spotify-toggle
+              border-colors video-wallpaper-pick video-wallpaper-pick-eww ref power-menu
+              wallpaper-pick wallpaper-thumbs smart-suspend waybar-sensors)
+for s in "${ARCH_SCRIPTS[@]}"; do
+    check "[ -f '$DOTFILES/arch/.local/bin/$s' ]" "arch has $s"
+    check "[ -x '$DOTFILES/arch/.local/bin/$s' ]" "$s is executable"
+done
+
+# ── Lua syntax ─────────────────────────────────────────────────────────────
+section "Lua syntax"
+
+LUA_FILES=(
+    neovim/.config/nvim/init.lua
+    arch/.config/hypr/hyprland.lua
+)
+if command -v luac &>/dev/null; then
+    for f in "${LUA_FILES[@]}"; do
+        check "luac -p '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly (luac)"
+    done
+else
+    printf "  \e[33m-\e[0m luac not available, skipping Lua syntax checks\n"
+fi
+
+# ── Shell script syntax (new scripts) ─────────────────────────────────────
+section "Script syntax (new)"
+
+check "bash -n '$DOTFILES/kitty/.local/bin/kitty-random' 2>/dev/null" "kitty-random parses cleanly"
+for s in "${ARCH_SCRIPTS[@]}"; do
+    check "bash -n '$DOTFILES/arch/.local/bin/$s' 2>/dev/null" "arch/$s parses cleanly"
+done
+
+# ── Machine packages ──────────────────────────────────────────────────────
+section "Machine packages"
+
+MACHINE_PACKAGES=(arch mac lxplus)
+for m in "${MACHINE_PACKAGES[@]}"; do
+    check "[ -d '$DOTFILES/$m' ]" "$m/ package directory exists"
+    if [ "$m" = "lxplus" ]; then
+        check "[ -f '$DOTFILES/$m/.bashrc.local' ]" "$m/.bashrc.local exists"
+    else
+        check "[ -f '$DOTFILES/$m/.zshrc.local' ]" "$m/.zshrc.local exists"
+    fi
+    check "[ -f '$DOTFILES/$m/install-tools.sh' ]" "$m/install-tools.sh exists"
+    check "[ -x '$DOTFILES/$m/install-tools.sh' ]" "$m/install-tools.sh is executable"
+    check "bash -n '$DOTFILES/$m/install-tools.sh' 2>/dev/null" "$m/install-tools.sh parses cleanly"
+    check "[ -f '$DOTFILES/$m/.stow-local-ignore' ]" "$m/.stow-local-ignore exists (excludes install-tools.sh)"
+    check "grep -q 'install-tools' '$DOTFILES/$m/.stow-local-ignore'" "$m/.stow-local-ignore excludes install-tools.sh"
+done
+
+# rc.local files — zsh syntax for arch/mac, bash syntax for lxplus
+for m in arch mac; do
+    check "zsh -n '$DOTFILES/$m/.zshrc.local' 2>/dev/null" "$m/.zshrc.local parses cleanly (zsh)"
+done
+check "bash -n '$DOTFILES/lxplus/.bashrc.local' 2>/dev/null" "lxplus/.bashrc.local parses cleanly (bash)"
+
+# Machine-specific content checks
+check "grep -q 'zoxide' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up zoxide"
+check "grep -q 'starship' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up starship"
+check "grep -q 'brew' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up homebrew"
+check "grep -q 'zoxide' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up zoxide"
+check "grep -q 'local/bin' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local adds ~/.local/bin to PATH"
+check "grep -q 'zoxide' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local sets up zoxide"
+
+# install.sh handles machine detection
+check "grep -q 'detect_machine' '$DOTFILES/install.sh'" "install.sh has machine detection"
 
 # ── Reference sheets ─────────────────────────────────────────────────────
 section "Reference sheets"
 
-REFERENCE_SHEETS=(shell)
+REFERENCE_SHEETS=(shell vim tmux alias claude keybindings-arch keybindings-mac neovim)
 for rs in "${REFERENCE_SHEETS[@]}"; do
     check "[ -f '$DOTFILES/reference-txt/reference-txt/${rs}-reference.txt' ]" \
         "${rs}-reference.txt exists in package"
@@ -201,6 +305,12 @@ if [ -d "$HOME/reference-txt" ]; then
             "${rs}-reference.txt installed to ~/reference-txt/"
     done
 fi
+
+# Verify help function has machine-specific keybindings detection
+check "grep -q 'keybindings-arch' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
+    "help function has keybindings-arch detection"
+check "grep -q 'keybindings-mac' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
+    "help function has keybindings-mac detection"
 
 # ── Pictures (non-stow image storage) ─────────────────────────────────────
 section "Pictures directory"
@@ -214,12 +324,16 @@ check "[ -d '$DOTFILES/pictures/warhol/grapes' ]" "pictures/warhol/grapes/ exist
 section "Install script"
 
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
-check "grep -q 'stow.*--target.*--restow bash' '$DOTFILES/install.sh'" "install.sh stows bash package"
-check "grep -q 'stow.*--target.*--restow shell' '$DOTFILES/install.sh'" "install.sh stows shell package"
-check "grep -q 'stow.*--target.*--restow zsh' '$DOTFILES/install.sh'" "install.sh stows zsh package"
-check "grep -q 'stow.*--target.*--restow git' '$DOTFILES/install.sh'" "install.sh stows git package"
-check "grep -q 'stow.*--target.*--restow vim' '$DOTFILES/install.sh'" "install.sh stows vim package"
-check "grep -q 'stow.*--target.*--restow reference-txt' '$DOTFILES/install.sh'" "install.sh stows reference-txt package"
+
+# Verify install.sh references all package names
+ALL_PACKAGES="bash zsh shell git vim tmux starship reference-txt neovim kitty"
+for pkg in $ALL_PACKAGES; do
+    check "grep -q '$pkg' '$DOTFILES/install.sh'" "install.sh references $pkg package"
+done
+
+# Verify package list variables
+check "grep -q 'SHARED=' '$DOTFILES/install.sh'" "install.sh has SHARED package list"
+check "grep -q 'SHARED_GUI=' '$DOTFILES/install.sh'" "install.sh has SHARED_GUI package list"
 
 # ── Prompt mode switching ──────────────────────────────────────────────────
 section "Prompt mode switching"
@@ -252,9 +366,9 @@ check "grep -q 'ZSH_VERSION' '$DOTFILES/shell/.config/shell/prompts/prompt_utils
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────

@@ -1,13 +1,44 @@
 #!/usr/bin/env bash
 # install.sh — symlink dotfiles into place (stow or manual fallback)
-# Works on lxplus (AFS) and macOS
+# Works on lxplus (AFS), macOS, and Arch Linux
+#
+# Usage:
+#   ./install.sh          # auto-detect machine and stow portable + machine package
+#   ./install.sh arch     # force a specific machine package
+#   ./install.sh mac
+#   ./install.sh lxplus
+#   ./install.sh none     # portable packages only, skip machine-specific
 
 set -e
 
 DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
+# ── Package lists ──────────────────────────────────────────────────────────
+SHARED="bash zsh shell git vim tmux starship reference-txt neovim"
+SHARED_GUI="kitty"
+
+# ── Detect machine ─────────────────────────────────────────────────────────
+detect_machine() {
+    if [ -n "$1" ]; then
+        echo "$1"
+    elif [ "$(hostname)" = "love" ]; then
+        echo "arch"
+    elif [[ "$OSTYPE" == darwin* ]]; then
+        echo "mac"
+    elif hostname -f 2>/dev/null | grep -q '\.cern\.ch$'; then
+        echo "lxplus"
+    else
+        echo ""
+    fi
+}
+
+MACHINE="$(detect_machine "${1:-}")"
+
 echo "Installing dotfiles from $DOTFILES..."
+if [ -n "$MACHINE" ] && [ "$MACHINE" != "none" ]; then
+    echo "  Machine: $MACHINE"
+fi
 
 # Remove old symlinks that predate stow or the new structure
 echo "  Clearing old symlinks..."
@@ -42,7 +73,7 @@ do
 done
 
 # Back up existing rc files that would conflict with stow
-for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME/.tmux.conf"; do
+for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME/.tmux.conf" "$HOME/.zshrc.local" "$HOME/.bashrc.local"; do
     if [ -f "$f" ] && [ ! -L "$f" ]; then
         mv "$f" "${f}.bak"
         echo "    backed up $f → ${f}.bak"
@@ -52,23 +83,38 @@ done
 mkdir -p "$HOME/.config/shell/prompts" "$HOME/.config/shell/aliases"
 
 if command -v stow &>/dev/null; then
-    stow --target="$HOME" --restow bash
-    echo "  Stowed: bash  → ~/.bashrc"
-    stow --target="$HOME" --restow shell
-    echo "  Stowed: shell → ~/.config/shell/{prompts,aliases}/"
-    stow --target="$HOME" --restow zsh
-    echo "  Stowed: zsh  → ~/.zshrc"
-    stow --target="$HOME" --restow git
-    echo "  Stowed: git  → ~/.gitconfig"
-    stow --target="$HOME" --restow vim
-    echo "  Stowed: vim  → ~/.vimrc"
-    stow --target="$HOME" --restow tmux
-    echo "  Stowed: tmux → ~/.tmux.conf"
-    stow --target="$HOME" --restow reference-txt
-    echo "  Stowed: reference-txt → ~/reference-txt/"
+    # ── Shared packages (all machines) ─────────────────────────────────────
+    for pkg in $SHARED; do
+        stow --target="$HOME" --restow "$pkg"
+        echo "  Stowed: $pkg"
+    done
+
+    # ── GUI packages (skipped on lxplus — no graphical session) ────────────
+    if [ "$MACHINE" != "lxplus" ]; then
+        mkdir -p "$HOME/.config/kitty"
+        mkdir -p "$HOME/.local/bin"
+        for pkg in $SHARED_GUI; do
+            stow --target="$HOME" --restow "$pkg"
+            echo "  Stowed: $pkg"
+        done
+    fi
+
+    # ── Machine-specific package ───────────────────────────────────────────
+    if [ -n "$MACHINE" ] && [ "$MACHINE" != "none" ] && [ -d "$DOTFILES/$MACHINE" ]; then
+        if [ "$MACHINE" = "arch" ]; then
+            mkdir -p "$HOME/.config/hypr" "$HOME/.config/waybar" "$HOME/.config/wofi" \
+                     "$HOME/.config/mako" "$HOME/.config/eww" "$HOME/.local/bin"
+        fi
+        stow --target="$HOME" --restow "$MACHINE"
+        echo "  Stowed: $MACHINE"
+    fi
 else
+    # ── Manual fallback (no stow — e.g. lxplus/AFS) ───────────────────────
     echo "  stow not found — falling back to manual symlinks"
+
+    # Shared packages
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
+    ln -sf "$DOTFILES/bash/.inputrc" "$HOME/.inputrc"
     for f in "$DOTFILES"/shell/.config/shell/aliases/*.sh; do
         ln -sf "$f" "$HOME/.config/shell/aliases/$(basename "$f")"
     done
@@ -83,12 +129,49 @@ else
     for f in "$DOTFILES"/reference-txt/reference-txt/*.txt; do
         ln -sf "$f" "$HOME/reference-txt/$(basename "$f")"
     done
-    echo "  Linked: bash  → ~/.bashrc"
-    echo "  Linked: shell → ~/.config/shell/{prompts,aliases}/"
-    echo "  Linked: zsh  → ~/.zshrc"
-    echo "  Linked: git  → ~/.gitconfig"
-    echo "  Linked: vim  → ~/.vimrc"
-    echo "  Linked: tmux → ~/.tmux.conf"
+    mkdir -p "$HOME/.config/starship"
+    ln -sf "$DOTFILES/starship/.config/starship/starship.toml" "$HOME/.config/starship/starship.toml"
+    mkdir -p "$HOME/.config/nvim"
+    ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
+    echo "  Linked: bash, shell, zsh, git, vim, tmux, reference-txt, starship, neovim"
+
+    # GUI packages (skipped on lxplus)
+    if [ "$MACHINE" != "lxplus" ]; then
+        mkdir -p "$HOME/.config/kitty" "$HOME/.local/bin"
+        ln -sf "$DOTFILES/kitty/.config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+        ln -sf "$DOTFILES/kitty/.local/bin/kitty-random" "$HOME/.local/bin/kitty-random"
+        echo "  Linked: kitty"
+    fi
+
+    # Machine-specific package
+    if [ -n "$MACHINE" ] && [ "$MACHINE" != "none" ]; then
+        if [ "$MACHINE" = "arch" ]; then
+            mkdir -p "$HOME/.config/hypr" "$HOME/.config/waybar" "$HOME/.config/wofi" \
+                     "$HOME/.config/mako" "$HOME/.config/eww" "$HOME/.local/bin"
+            for f in "$DOTFILES"/arch/.config/hypr/*; do
+                ln -sf "$f" "$HOME/.config/hypr/$(basename "$f")"
+            done
+            for f in "$DOTFILES"/arch/.config/waybar/*; do
+                ln -sf "$f" "$HOME/.config/waybar/$(basename "$f")"
+            done
+            for f in "$DOTFILES"/arch/.config/wofi/*; do
+                ln -sf "$f" "$HOME/.config/wofi/$(basename "$f")"
+            done
+            ln -sf "$DOTFILES/arch/.config/mako/config" "$HOME/.config/mako/config"
+            for f in "$DOTFILES"/arch/.config/eww/*; do
+                ln -sf "$f" "$HOME/.config/eww/$(basename "$f")"
+            done
+            for f in "$DOTFILES"/arch/.local/bin/*; do
+                ln -sf "$f" "$HOME/.local/bin/$(basename "$f")"
+            done
+        fi
+        if [ "$MACHINE" = "lxplus" ] && [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
+            ln -sf "$DOTFILES/$MACHINE/.bashrc.local" "$HOME/.bashrc.local"
+        elif [ -f "$DOTFILES/$MACHINE/.zshrc.local" ]; then
+            ln -sf "$DOTFILES/$MACHINE/.zshrc.local" "$HOME/.zshrc.local"
+        fi
+        echo "  Linked: $MACHINE"
+    fi
 fi
 
 echo ""

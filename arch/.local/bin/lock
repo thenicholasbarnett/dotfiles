@@ -1,0 +1,5 @@
+#!/bin/bash
+WALLPAPER_DIR="$HOME/Pictures/wallpapers/lock"
+WALLPAPER=$(find -L "$WALLPAPER_DIR" -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)
+ln -sf "$WALLPAPER" /tmp/hyprlock-wallpaper.jpg
+hyprlock

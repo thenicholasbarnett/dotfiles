@@ -1,0 +1,38 @@
+#!/bin/bash
+
+LAST_THEME_FILE="$HOME/.cache/kitty-last-theme"
+
+# Build array of available themes
+mapfile -t ALL_THEMES < <(find ~/.config/kitty/themes/ -name '*.conf' ! -name 'kitty.conf')
+
+# Read last-used theme (empty string if file doesn't exist)
+LAST_THEME=""
+if [[ -f "$LAST_THEME_FILE" ]]; then
+    LAST_THEME=$(cat "$LAST_THEME_FILE")
+fi
+
+# Filter out last-used theme (only if more than one theme available)
+CANDIDATES=()
+if [[ ${#ALL_THEMES[@]} -gt 1 && -n "$LAST_THEME" ]]; then
+    for t in "${ALL_THEMES[@]}"; do
+        if [[ "$t" != "$LAST_THEME" ]]; then
+            CANDIDATES+=("$t")
+        fi
+    done
+else
+    CANDIDATES=("${ALL_THEMES[@]}")
+fi
+
+# Pick a random theme from candidates
+THEME=${CANDIDATES[$((RANDOM % ${#CANDIDATES[@]}))]}
+
+# Save choice for next run
+mkdir -p "$(dirname "$LAST_THEME_FILE")"
+printf '%s' "$THEME" > "$LAST_THEME_FILE"
+
+ln -sf "$THEME" ~/.config/kitty/current-theme.conf
+
+FONTS=("JetBrainsMono Nerd Font Mono" "FiraCode Nerd Font Mono")
+FONT=${FONTS[$((RANDOM % ${#FONTS[@]}))]}
+
+exec kitty -o "font_family=$FONT" "$@"

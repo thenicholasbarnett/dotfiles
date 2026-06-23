@@ -1,0 +1,274 @@
+@define-color background #1a1a2e;
+@define-color foreground #e0e0e0;
+
+@define-color red #e74c3c;
+@define-color blue #3498db;
+@define-color yellow #f1c40f;
+@define-color green #2ecc71;
+@define-color orange #e67e22;
+@define-color purple #9b59b6;
+@define-color cyan #00cec9;
+@define-color pink #f0a0c0;
+
+* {
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 18px;
+}
+
+#waybar {
+  background: transparent;
+}
+
+/* ── Island pill groups ── */
+
+#left1 {
+  background-color: @background;
+  border-radius: 22px;
+  padding: 0px 6px;
+  margin: 10px 5px;
+}
+
+.modules-center {
+  background-color: @background;
+  border-radius: 22px;
+  padding: 0px 6px;
+  margin: 10px 5px;
+}
+
+#right2,
+#right3 {
+  background-color: @background;
+  border-radius: 22px;
+  padding: 0px 6px;
+  margin: 10px 5px;
+}
+
+.modules-left {
+  margin-left: 10px;
+}
+
+.modules-right {
+  margin-right: 10px;
+}
+
+/* ── Window title ── */
+
+#window {
+  background: @background;
+  border-radius: 22px;
+  padding: 0px 16px;
+  margin: 10px 5px;
+  color: @foreground;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+  color: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+/* ── MPRIS ── */
+
+#mpris {
+  background: @background;
+  border-radius: 22px;
+  padding: 0px 16px;
+  margin: 10px 5px;
+  color: @green;
+}
+
+mpris.empty {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+/* ── Workspaces ── */
+
+#workspaces {
+  background-color: transparent;
+  border: none;
+  padding: 0px;
+  margin: 6px 6px;
+  margin-right: 0px;
+  border-radius: 16px;
+}
+
+#workspaces button {
+  padding: 0px 14px;
+  margin: 0px 2px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: alpha(@foreground, 0.08);
+  color: alpha(@foreground, 0.5);
+}
+
+#workspaces button:hover {
+  box-shadow: none;
+  background-image: none;
+}
+
+/* ── Per-workspace colored pills ── */
+
+#workspaces button:first-child {
+  background-color: #ff6b6b;
+  color: #ffd4d4;
+}
+#workspaces button:nth-child(2) {
+  background-color: #74c0fc;
+  color: #d0ebff;
+}
+#workspaces button:nth-child(3) {
+  background-color: #ffd43b;
+  color: #fff3c4;
+}
+#workspaces button:nth-child(4) {
+  background-color: #69db7c;
+  color: #d3f9d8;
+}
+#workspaces button:nth-child(5) {
+  background-color: #b197fc;
+  color: #e5dbff;
+}
+
+/* ── Empty — keep color but dim ── */
+
+#workspaces button.empty {
+  opacity: 0.25;
+}
+
+#workspaces button.empty.active {
+  opacity: 0.8;
+}
+
+/* ── Active — brighter, white text ── */
+
+#workspaces button.active {
+  opacity: 1;
+  color: #ffffff;
+}
+
+
+/* ── Module pills — each gets its own color ── */
+
+#clock {
+  background-color: #fff3b0;
+  color: #1a1a2e;
+  padding: 6px 20px;
+  margin: 6px 2px;
+  border-radius: 16px;
+  font-weight: bold;
+}
+
+#cpu {
+  background-color: @green;
+  color: #1a1a2e;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#memory {
+  background-color: @purple;
+  color: #ffffff;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#custom-sensors {
+  background-color: @orange;
+  color: #1a1a2e;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#network {
+  background-color: @cyan;
+  color: #1a1a2e;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#bluetooth {
+  background-color: @blue;
+  color: #ffffff;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#pulseaudio {
+  background-color: @yellow;
+  color: #1a1a2e;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+#tray {
+  background-color: alpha(@foreground, 0.15);
+  color: @foreground;
+  padding: 6px 16px;
+  margin: 6px 2px;
+  border-radius: 16px;
+}
+
+/* ── Hover states ── */
+
+#clock:hover { background-color: alpha(@pink, 0.7); }
+#cpu:hover { background-color: alpha(@green, 0.7); }
+#memory:hover { background-color: alpha(@purple, 0.7); }
+#custom-sensors:hover { background-color: alpha(@orange, 0.7); }
+#network:hover { background-color: alpha(@cyan, 0.7); }
+#bluetooth:hover { background-color: alpha(@blue, 0.7); }
+#pulseaudio:hover { background-color: alpha(@yellow, 0.7); }
+
+/* ── Warning / critical states ── */
+
+#cpu.warning {
+  background-color: @yellow;
+  color: #1a1a2e;
+}
+
+#cpu.critical {
+  background-color: @red;
+  color: #ffffff;
+}
+
+#custom-sensors.warning {
+  background-color: @yellow;
+  color: #1a1a2e;
+}
+
+#custom-sensors.critical {
+  background-color: @red;
+  color: #ffffff;
+}
+
+#pulseaudio.muted {
+  background-color: alpha(@yellow, 0.3);
+  color: @foreground;
+}
+
+/* ── Tooltip ── */
+
+tooltip {
+  border-radius: 16px;
+  background: @background;
+  border: 2px solid @blue;
+  color: @foreground;
+  font-size: 16px;
+  padding: 8px;
+}
+
+.hidden {
+  opacity: 0;
+}

@@ -1,0 +1,64 @@
+#!/bin/bash
+# Random border color on every window focus change
+# Terminals get pastels, other windows get vivid colors
+# Uses window address (stable) to avoid re-rolling on title changes
+
+VIVID=(
+    "rgba(ff6b6bee)"   # red
+    "rgba(74c0fcee)"   # blue
+    "rgba(ffd43bee)"   # yellow
+    "rgba(69db7cee)"   # green
+    "rgba(b197fcee)"   # purple
+    "rgba(f0a0c0ee)"   # pink
+    "rgba(00cec9ee)"   # cyan
+    "rgba(e67e22ee)"   # orange
+    "rgba(33ccffee)"   # sky
+    "rgba(ff79c6ee)"   # hot pink
+    "rgba(50fa7bee)"   # neon green
+    "rgba(ffb86cee)"   # peach
+)
+
+PASTEL=(
+    "rgba(f5c2e7ee)"   # mauve pink
+    "rgba(cba6f7ee)"   # lavender
+    "rgba(b4befeee)"   # periwinkle
+    "rgba(89dcebee)"   # sky
+    "rgba(94e2d5ee)"   # teal
+    "rgba(a6e3a1ee)"   # green
+    "rgba(f9e2afee)"   # yellow
+    "rgba(fab387ee)"   # peach
+    "rgba(f2cdcdee)"   # flamingo
+    "rgba(f38ba8ee)"   # rose
+    "rgba(eba0acee)"   # maroon
+    "rgba(89b4faee)"   # blue
+)
+
+pick_vivid() {
+    echo "${VIVID[$((RANDOM % ${#VIVID[@]}))]}"
+}
+
+pick_pastel() {
+    echo "${PASTEL[$((RANDOM % ${#PASTEL[@]}))]}"
+}
+
+last=""
+
+socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" | while read -r line; do
+    case "$line" in
+        activewindowv2\>*)
+            addr="${line#activewindowv2>}"
+            [ "$addr" = "$last" ] && continue
+            last="$addr"
+            class=$(hyprctl activewindow -j 2>/dev/null | sed -n 's/.*"class": "\([^"]*\)".*/\1/p' | head -1)
+            case "$class" in
+                kitty|Alacritty|foot|wezterm|org.wezfurlong.wezterm)
+                    c=$(pick_pastel)
+                    ;;
+                *)
+                    c=$(pick_vivid)
+                    ;;
+            esac
+            hyprctl eval "hl.config({ general = { col = { active_border = \"$c\" } } })" >/dev/null
+            ;;
+    esac
+done

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Suspend only if no active work is running.
+# Called by hypridle after 30 min of no user input.
+
+BUSY_PROCS="yt-dlp|ffmpeg|curl|wget|rsync|pacman|yay|makepkg|gcc|cargo|npm install"
+
+# Check tmux panes for anything other than an idle shell
+if command -v tmux &>/dev/null && tmux list-sessions &>/dev/null; then
+    active=$(tmux list-panes -a -F '#{pane_current_command}' \
+        | grep -ivE '^(bash|zsh|fish)$')
+    if [ -n "$active" ]; then
+        exit 0
+    fi
+fi
+
+# Check for known long-running processes
+if pgrep -u "$USER" -f "$BUSY_PROCS" &>/dev/null; then
+    exit 0
+fi
+
+systemctl suspend

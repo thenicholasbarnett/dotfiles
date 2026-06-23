@@ -1,0 +1,21 @@
+#!/bin/bash
+SOCKET="/tmp/mpvpaper-socket"
+AUDIO_STATE="/tmp/video-wallpaper-audio"
+
+[ ! -S "$SOCKET" ] && exit 1
+
+# Toggle state file
+if [ -f "$AUDIO_STATE" ] && [ "$(cat "$AUDIO_STATE")" = "on" ]; then
+    echo "off" > "$AUDIO_STATE"
+else
+    echo "on" > "$AUDIO_STATE"
+fi
+
+# Toggle mpv mute
+echo '{"command":["cycle","mute"]}' | python3 -c "
+import socket, sys
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.connect('$SOCKET')
+s.sendall(sys.stdin.buffer.read() + b'\n')
+s.close()
+"

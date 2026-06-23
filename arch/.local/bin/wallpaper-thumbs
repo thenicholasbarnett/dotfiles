@@ -1,0 +1,26 @@
+#!/bin/bash
+# Generate random thumbnails and output JSON for eww wallpaper picker
+
+THUMB_DIR="$HOME/.cache/video-wallpaper-thumbs"
+VIDEO_DIR="$HOME/Videos/wallpapers"
+mkdir -p "$THUMB_DIR"
+
+echo -n "["
+first=true
+while IFS= read -r f; do
+    name=$(basename "$f" | sed 's/\.[^.]*$//')
+    thumb="$THUMB_DIR/$name.jpg"
+
+    length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" 2>/dev/null | cut -d. -f1)
+    if [ -n "$length" ] && [ "$length" -gt 10 ]; then
+        ts=$((RANDOM % (length - 5) + 5))
+    else
+        ts=1
+    fi
+    ffmpeg -y -ss "$ts" -i "$f" -vframes 1 -q:v 3 -vf "crop=ih/2:ih:iw/4:0,scale=280:560" "$thumb" 2>/dev/null
+
+    $first || echo -n ","
+    first=false
+    echo -n "{\"name\":\"$name\",\"thumb\":\"$thumb\",\"path\":\"$f\"}"
+done < <(find -L "$VIDEO_DIR" -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" \) ! -name "*.part" | sort)
+echo "]"

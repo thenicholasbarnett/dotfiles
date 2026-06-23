@@ -1,0 +1,7 @@
+#!/bin/bash
+if hyprctl clients -j | grep -q '"class": "org.xfce.mousepad"'; then
+    hyprctl eval "local wins = hl.get_windows(); for _, w in ipairs(wins) do if w.class == 'org.xfce.mousepad' then hl.dsp.focus({window = w}); break end end"
+else
+    latest=$(ls -t ~/terminal-workspaces/*.txt 2>/dev/null | head -1)
+    mousepad "${latest:-}" &
+fi

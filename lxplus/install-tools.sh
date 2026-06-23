@@ -1,0 +1,81 @@
+#!/bin/bash
+# install-tools.sh — install CLI tools on lxplus (CERN)
+# No sudo, no package manager — downloads pre-built binaries to ~/.local/bin/
+# Run from the dotfiles repo: ./lxplus/install-tools.sh
+# Skips tools that are already installed. Re-run to update.
+
+set -e
+
+BIN_DIR="$HOME/.local/bin"
+mkdir -p "$BIN_DIR"
+
+ARCH="x86_64"
+TMPDIR="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR"' EXIT
+
+INSTALLED=0
+SKIPPED=0
+
+echo "Installing CLI tools to $BIN_DIR..."
+echo ""
+
+# ── Neovim (AppImage) ──────────────────────────────────────────────────────
+if [ -x "$BIN_DIR/nvim" ]; then
+    echo "  Neovim — already installed, skipping"
+    SKIPPED=$((SKIPPED + 1))
+else
+    echo "  Neovim..."
+    NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim.appimage"
+    curl -fsSL "$NVIM_URL" -o "$BIN_DIR/nvim"
+    chmod +x "$BIN_DIR/nvim"
+    echo "    installed: $BIN_DIR/nvim"
+    INSTALLED=$((INSTALLED + 1))
+fi
+
+# ── Zoxide ─────────────────────────────────────────────────────────────────
+if [ -x "$BIN_DIR/zoxide" ]; then
+    echo "  Zoxide — already installed, skipping"
+    SKIPPED=$((SKIPPED + 1))
+else
+    echo "  Zoxide..."
+    ZOXIDE_URL="$(curl -fsSL https://api.github.com/repos/ajeetdsouza/zoxide/releases/latest \
+        | grep "browser_download_url.*${ARCH}.*linux-musl.*tar.gz\"" \
+        | head -1 | cut -d '"' -f 4)"
+    if [ -z "$ZOXIDE_URL" ]; then
+        echo "    ERROR: could not find zoxide release URL"
+    else
+        curl -fsSL "$ZOXIDE_URL" -o "$TMPDIR/zoxide.tar.gz"
+        tar -xzf "$TMPDIR/zoxide.tar.gz" -C "$TMPDIR"
+        cp "$TMPDIR/zoxide" "$BIN_DIR/zoxide"
+        chmod +x "$BIN_DIR/zoxide"
+        echo "    installed: $BIN_DIR/zoxide"
+        INSTALLED=$((INSTALLED + 1))
+    fi
+fi
+
+# ── Yazi ───────────────────────────────────────────────────────────────────
+if [ -x "$BIN_DIR/yazi" ]; then
+    echo "  Yazi — already installed, skipping"
+    SKIPPED=$((SKIPPED + 1))
+else
+    echo "  Yazi..."
+    YAZI_URL="$(curl -fsSL https://api.github.com/repos/sxyazi/yazi/releases/latest \
+        | grep "browser_download_url.*${ARCH}.*linux-musl.*zip\"" \
+        | head -1 | cut -d '"' -f 4)"
+    if [ -z "$YAZI_URL" ]; then
+        echo "    ERROR: could not find yazi release URL"
+    else
+        curl -fsSL "$YAZI_URL" -o "$TMPDIR/yazi.zip"
+        unzip -qo "$TMPDIR/yazi.zip" -d "$TMPDIR/yazi-extract"
+        find "$TMPDIR/yazi-extract" -name "yazi" -type f -exec cp {} "$BIN_DIR/yazi" \;
+        chmod +x "$BIN_DIR/yazi"
+        echo "    installed: $BIN_DIR/yazi"
+        INSTALLED=$((INSTALLED + 1))
+    fi
+fi
+
+echo ""
+echo "Done! $INSTALLED installed, $SKIPPED already present."
+if [ $INSTALLED -gt 0 ]; then
+    echo "Restart your shell or run: source ~/.bashrc"
+fi

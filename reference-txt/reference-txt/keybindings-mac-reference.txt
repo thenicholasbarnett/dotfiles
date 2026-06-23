@@ -1,0 +1,54 @@
+
+macOS System
+
+  Windows & Apps
+    Cmd + Tab                   switch between apps
+    Cmd + `                     switch windows within app
+    Cmd + Q                     quit app
+    Cmd + W                     close window/tab
+    Cmd + N                     new window
+    Cmd + T                     new tab
+    Cmd + H                     hide app
+    Cmd + M                     minimize window
+    Cmd + ,                     open app preferences
+
+  Text & Clipboard
+    Cmd + C                     copy
+    Cmd + V                     paste
+    Cmd + X                     cut
+    Cmd + Z                     undo
+    Cmd + Shift + Z             redo
+    Cmd + A                     select all
+    Cmd + F                     find
+
+  Navigation
+    Cmd + Space                 spotlight search
+    Ctrl + Left/Right           switch desktop spaces
+    Ctrl + Up                   mission control
+    Ctrl + Down                 app expose
+
+  Screenshots
+    Cmd + Shift + 3             screenshot full screen
+    Cmd + Shift + 4             screenshot selection
+    Cmd + Shift + 4 + Space     screenshot window
+    Cmd + Shift + 5             screenshot/record toolbar
+
+  System
+    Cmd + Ctrl + Q              lock screen
+    Cmd + Opt + Esc             force quit dialog
+    Cmd + Opt + D               show/hide dock
+
+Kitty
+
+  Clipboard
+    Ctrl + C                    copy / interrupt
+    Ctrl + V                    paste
+
+  Tools
+    Ctrl + Shift + H            scrollback pager (nvim)
+    Ctrl + Shift + P            copy file paths
+
+  Opacity
+    Ctrl + Shift + A            increase opacity
+    Ctrl + Shift + Z            decrease opacity
+    Ctrl + Shift + Bksp         reset opacity

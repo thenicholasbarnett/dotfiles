@@ -1,0 +1,11 @@
+font=monospace 14
+width=450
+height=200
+padding=16
+outer-margin=20
+border-radius=10
+default-timeout=15000
+max-visible=3
+
+[urgency=critical]
+default-timeout=0

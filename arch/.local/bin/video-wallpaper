@@ -1,0 +1,47 @@
+#!/bin/bash
+SWITCH_MINS=45
+VIDEO_DIR="$HOME/Videos/wallpapers"
+MONITOR="HDMI-A-2"
+TIMER_PID="/tmp/video-wallpaper-timer.pid"
+AUDIO_STATE="/tmp/video-wallpaper-audio"
+
+# Kill existing timer (guard against killing self)
+if [ -f "$TIMER_PID" ]; then
+    OLD_PID=$(cat "$TIMER_PID")
+    [ "$OLD_PID" != "$$" ] && kill "$OLD_PID" 2>/dev/null
+fi
+killall mpvpaper 2>/dev/null
+sleep 0.5
+
+# Track current video to avoid repeats
+CURRENT_FILE="/tmp/video-wallpaper-current"
+CURRENT=""
+[ -f "$CURRENT_FILE" ] && CURRENT=$(cat "$CURRENT_FILE")
+
+# Pick a random video, skip the current one
+VIDEO=$(find -L "$VIDEO_DIR" -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" \) ! -name "*.part" | grep -v "^${CURRENT}$" | shuf -n1)
+# Fallback if only one video exists
+[ -z "$VIDEO" ] && VIDEO=$(find -L "$VIDEO_DIR" -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" \) ! -name "*.part" | shuf -n1)
+[ -z "$VIDEO" ] && exit 1
+echo "$VIDEO" > "$CURRENT_FILE"
+
+# Get video length in seconds
+LENGTH=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO" 2>/dev/null | cut -d. -f1)
+SWITCH_SECS=$((SWITCH_MINS * 60))
+
+# Random start point with at least SWITCH_MINS left
+MAX_START=$((LENGTH - SWITCH_SECS))
+if [ "$MAX_START" -le 0 ]; then
+    START=0
+else
+    START=$((RANDOM % MAX_START))
+fi
+
+# Launch mpvpaper (respect audio toggle state)
+MUTE="yes"
+[ -f "$AUDIO_STATE" ] && [ "$(cat "$AUDIO_STATE")" = "on" ] && MUTE="no"
+mpvpaper "$MONITOR" "$VIDEO" -o "--mute=$MUTE --input-ipc-server=/tmp/mpvpaper-socket loop --start=$START --vf=crop=iw*0.95:ih*0.95:0:0" &
+
+# Schedule next switch
+(sleep $SWITCH_SECS && "$HOME/.local/bin/video-wallpaper") &
+echo $! > "$TIMER_PID"

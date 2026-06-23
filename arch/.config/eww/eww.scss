@@ -1,0 +1,133 @@
+window {
+  background-color: transparent;
+}
+
+$bg: #1a1a2e;
+$fg: #e0e0e0;
+$dim: #878787;
+$accent: #3498db;
+$pink: #f0a0c0;
+$border: rgba(255, 255, 255, 0.1);
+
+// ── Power menu ──
+
+.power-backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.power-slice {
+  all: unset;
+  min-width: 280px;
+  min-height: 280px;
+  background-color: rgba(26, 26, 46, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.power-icon {
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 40px;
+  color: $fg;
+}
+
+.power-label {
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 18px;
+  color: $dim;
+}
+
+.slice-tl {
+  border-radius: 280px 0 0 0;
+
+  &:hover {
+    background-color: rgba(52, 152, 219, 0.3);
+    border-color: rgba(52, 152, 219, 0.4);
+  }
+
+  &:hover .power-icon,
+  &:hover .power-label {
+    color: #3498db;
+  }
+}
+
+.slice-tr {
+  border-radius: 0 280px 0 0;
+
+  &:hover {
+    background-color: rgba(155, 89, 182, 0.3);
+    border-color: rgba(155, 89, 182, 0.4);
+  }
+
+  &:hover .power-icon,
+  &:hover .power-label {
+    color: #9b59b6;
+  }
+}
+
+.slice-bl {
+  border-radius: 0 0 0 280px;
+
+  &:hover {
+    background-color: rgba(241, 196, 15, 0.3);
+    border-color: rgba(241, 196, 15, 0.4);
+  }
+
+  &:hover .power-icon,
+  &:hover .power-label {
+    color: #f1c40f;
+  }
+}
+
+.slice-br {
+  border-radius: 0 0 280px 0;
+
+  &:hover {
+    background-color: rgba(231, 76, 60, 0.3);
+    border-color: rgba(231, 76, 60, 0.4);
+  }
+
+  &:hover .power-icon,
+  &:hover .power-label {
+    color: #e74c3c;
+  }
+}
+
+// ── Wallpaper picker ──
+
+.wp-window {
+  background-color: #e8e4df;
+  border-radius: 28px;
+  padding: 280px 120px;
+}
+
+.wp-thumb {
+  background-color: transparent;
+  border-radius: 12px;
+  padding: 0px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}
+
+// ── Reference sheet ──
+
+.ref-window {
+  background-color: $bg;
+  border-radius: 24px;
+  border: 2px solid transparent;
+  padding: 36px;
+}
+
+.ref-title {
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 36px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.ref-body {
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 24px;
+  color: $fg;
+  padding: 8px;
+}

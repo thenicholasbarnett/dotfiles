@@ -1,0 +1,6 @@
+#!/bin/bash
+if hyprctl clients -j | grep -qi '"class": "spotify"'; then
+    hyprctl eval 'hl.dsp.exec_raw("focuswindow class:Spotify")'
+else
+    spotify-launcher &
+fi
