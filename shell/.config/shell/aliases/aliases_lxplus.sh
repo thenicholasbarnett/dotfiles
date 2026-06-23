@@ -7,7 +7,6 @@ alias lxp='ssh lxplus'
 alias lxplus='ssh lxplus'
 
 # CMS environment
-alias cms='source /cvmfs/cms.cern.ch/cmsset_default.sh'
 alias scrab='source /cvmfs/cms.cern.ch/crab3/crab.sh'
 alias voms='voms-proxy-init --rfc --voms cms -valid 192:00'
 
@@ -41,7 +40,6 @@ command_not_found_handle() {
 # Print current lxplus node name (e.g. lxplus813)
 alias 'lxq'='hostname'
 
-# Condor
-alias condorq='condor_q'
-alias condorstat='condor_status'
-alias condorlog='tail -n 50 logs/job_001.log'
+# Condor / CRAB
+alias cq='condor_q'
+alias cs='crab status'

@@ -79,7 +79,7 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 <summary>Universal</summary>
 
 | Alias | Command |
-|---|---|
+|:-:|---|
 | `ll` | `ls -lah` |
 | `la` | `ls -A` |
 | `..` / `...` / `....` | `cd ..` / `cd ../..` / `cd ../../..` |
@@ -92,7 +92,7 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 <summary>Git</summary>
 
 | Alias | Command |
-|---|---|
+|:-:|---|
 | `gs` | `git status` |
 | `gp` | `git push` |
 | `gl` | `git log --oneline --graph --decorate` |
@@ -117,12 +117,14 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 <details>
 <summary>head/tail</summary>
 
-Type the number directly, no space:
+`h` and `t` default to 20 lines. Type a number directly for a custom count:
 
 | You type | Expands to |
 |:-:|---|
-| `t50 file.log` | `tail -n 50 file.log` |
-| `h20 file.cpp` | `head -n 20 file.cpp` |
+| `h file.txt` | `head -n 20 file.txt` |
+| `t file.log` | `tail -n 20 file.log` |
+| `h50 file.cpp` | `head -n 50 file.cpp` |
+| `t100 file.log` | `tail -n 100 file.log` |
 
 </details>
 
@@ -146,13 +148,12 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 
 | Alias | What |
 |:-:|---|
-| `cms` | source CMS environment |
 | `voms` | init grid proxy (192h) |
 | `scrab` | source CRAB3 |
+| `cs` | `crab status` |
 | `work` | cd to AFS work area |
 | `group` | cd to EOS group storage |
-| `condorq` | `condor_q` |
-| `condorstat` | `condor_status` |
+| `cq` | `condor_q` |
 | `lxq` | print current node hostname |
 
 </details>
@@ -161,7 +162,7 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 <summary>macOS only</summary>
 
 | Alias | What |
-|---|---|
+|:-:|---|
 | `code` | open VS Code |
 | `brewup` | `brew update && upgrade && cleanup` |
 | `showfiles` / `hidefiles` | toggle Finder hidden files |
@@ -241,7 +242,7 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 Prefix: **Ctrl+Space** (not the default Ctrl+B)
 
 | Key | Action |
-|---|---|
+|:-:|---|
 | `\|` | horizontal split (current path) |
 | `-` | vertical split (current path) |
 | `h` / `j` / `k` / `l` | pane navigation (vim-style) |
@@ -279,7 +280,7 @@ The `arch/` package includes:
 #### Keybindings
 
 | Key | Action |
-|---|---|
+|:-:|---|
 | Super + Enter | open kitty |
 | Super + X | close window |
 | Super + Space | wofi app launcher |
@@ -349,7 +350,7 @@ Initialization order in `.bashrc.local` matters: PATH first, then starship, then
 <summary>Endangered Species (12)</summary>
 
 | # | Work |
-|---|---|
+|:-:|---|
 | 1 | African Elephant |
 | 2 | Bald Eagle |
 | 3 | Bighorn Ram |
@@ -369,7 +370,7 @@ Initialization order in `.bashrc.local` matters: PATH first, then starship, then
 <summary>Space Fruit (10)</summary>
 
 | # | Work |
-|---|---|
+|:-:|---|
 | 1 | Apples |
 | 2 | Cantaloupes I |
 | 3 | Cantaloupes II |

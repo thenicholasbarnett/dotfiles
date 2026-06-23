@@ -86,7 +86,7 @@ for a in "${MAC_ALIASES[@]}"; do
         "mac alias '$a' defined"
 done
 
-LXPLUS_ALIASES=(cms scrab voms work group condorq condorstat condorlog)
+LXPLUS_ALIASES=(scrab voms work group cq cs)
 for a in "${LXPLUS_ALIASES[@]}"; do
     check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"

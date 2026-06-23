@@ -71,6 +71,10 @@ help() {
     fi
 }
 
+# head/tail shortcuts — bare h/t default to 20 lines
+alias h='head -n 20'
+alias t='tail -n 20'
+
 # head/tail by number — t50 file.log → tail -n 50 file.log
 #                        h20 file.cpp → head -n 20 file.cpp
 # Stored as a helper so both bash and zsh handlers can call it
