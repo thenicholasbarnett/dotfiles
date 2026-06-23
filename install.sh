@@ -19,10 +19,20 @@ SHARED="bash zsh shell git vim tmux starship txt neovim"
 SHARED_GUI="kitty"
 
 # ── Detect machine ─────────────────────────────────────────────────────────
+_get_hostname() {
+    if command -v hostname &>/dev/null; then
+        hostname
+    elif [ -f /etc/hostname ]; then
+        cat /etc/hostname
+    else
+        echo ""
+    fi
+}
+
 detect_machine() {
     if [ -n "$1" ]; then
         echo "$1"
-    elif [ "$(hostname)" = "love" ]; then
+    elif [ "$(_get_hostname)" = "love" ]; then
         echo "arch"
     elif [[ "$OSTYPE" == darwin* ]]; then
         echo "mac"
