@@ -281,7 +281,7 @@ check "bash -n '$DOTFILES/lxplus/.bashrc.local' 2>/dev/null" "lxplus/.bashrc.loc
 
 # Machine-specific content checks
 check "grep -q 'zoxide' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up zoxide"
-check "grep -q 'starship' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up starship"
+check "grep -q 'starship' '$DOTFILES/shell/.config/shell/prompts/prompt_active.sh'" "prompt_active.sh defaults to starship"
 check "grep -q 'brew' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up homebrew"
 check "grep -q 'zoxide' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up zoxide"
 check "grep -q 'local/bin' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local adds ~/.local/bin to PATH"

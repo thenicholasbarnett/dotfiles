@@ -13,10 +13,6 @@ export VISUAL=nvim
 # reference sheets
 export REFERENCE_SHEETS_DIR="$HOME/reference"
 
-# starship prompt (pure preset)
-export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
-eval "$(starship init zsh)"
-
 # hyprland
 alias hr='hyprctl reload'
 

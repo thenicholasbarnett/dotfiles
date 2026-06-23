@@ -17,11 +17,6 @@ fi
 export EDITOR=nvim
 export VISUAL=nvim
 
-# starship prompt (pure preset)
-if command -v starship &>/dev/null; then
-    eval "$(starship init zsh)"
-fi
-
 # fzf key bindings and completion
 if command -v fzf &>/dev/null; then
     source <(fzf --zsh 2>/dev/null)

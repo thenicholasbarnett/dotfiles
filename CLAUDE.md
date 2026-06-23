@@ -28,7 +28,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `tmux` | `~/.tmux.conf` | Tmux config (Ctrl+Space prefix) |
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
-| `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/kitty-random` | Kitty terminal + random theme script (skipped on lxplus) |
+| `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/kitty-random` | Kitty terminal + random theme/font script (skipped on lxplus) |
 | `txt` | `~/reference/` | Reference sheets for `help` command |
 
 ### Machine-specific packages
@@ -36,7 +36,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | Package | Stows to | What |
 |---|---|---|
 | `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 14 desktop scripts, zshrc.local, full system packages via install-tools.sh |
-| `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, starship, fzf, CLI tools via install-tools.sh (brew) |
+| `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, fzf, CLI tools via install-tools.sh (brew) |
 | `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, starship, zoxide, static binaries via install-tools.sh |
 
 Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-local-ignore`). All three scripts are idempotent: pacman uses `--needed`, brew skips installed packages, lxplus checks for existing binaries.
@@ -49,7 +49,7 @@ Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-l
 
 ## Shell architecture
 
-Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops over `~/.config/shell/aliases/*.sh` and `~/.config/shell/prompts/*.sh`. The sourcing loop skips individual prompt files (bear, wild, prof, starship) so only `prompt_active.sh` and `prompt_utils.sh` load at startup. Fancy prompts activate on demand via `prompt bear/wild/prof/starship/random/lame`.
+Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops over `~/.config/shell/aliases/*.sh` and `~/.config/shell/prompts/*.sh`. The sourcing loop skips individual prompt files (bear, wild, prof, starship) so only `prompt_active.sh` and `prompt_utils.sh` load at startup. `prompt_active.sh` defaults to starship (sources `starship_prompt.sh` if starship is available, lame mode fallback). It also sets `STARSHIP_CONFIG` if the config exists at the non-default path. Switch prompts on demand via `prompt bear/wild/prof/starship/random/lame`.
 
 Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
@@ -92,9 +92,8 @@ Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_h
 Config: `starship/.config/starship/starship.toml` (pure preset style).
 
 The config path is `~/.config/starship/starship.toml` (in a subdirectory, not the default `~/.config/starship.toml`), so `STARSHIP_CONFIG` must be exported. This is set in:
-- `arch/.zshrc.local` (for Arch)
-- `mac/.zshrc.local` (for Mac)
-- `lxplus/.bashrc.local` (for lxplus)
+- `shell/.config/shell/prompts/prompt_active.sh` (for Mac and Arch via zsh)
+- `lxplus/.bashrc.local` (for lxplus — starship isn't in PATH during prompt init, so lxplus handles it separately)
 
 `scan_timeout = 100` is set at the top level to handle slow AFS filesystems on lxplus (default 30ms is too short).
 
@@ -190,7 +189,7 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 | `video-wallpaper-pick` | wofi picker alternative for video wallpapers |
 | `video-wallpaper-pick-eww` | Helper for eww wallpaper picker (runs via setsid) |
 | `border-colors` | Random border color on window focus via Hyprland IPC + socat |
-| `kitty-random` | Launch kitty with random theme + font |
+| `kitty-random` | Random theme + font — launches new kitty process (Hyprland) or applies via remote control (Cmd+Enter inside kitty) |
 | `mousepad-toggle` | Focus existing Mousepad or launch new one (Super+M) |
 | `spotify-toggle` | Launch or focus Spotify (Super+Shift+M) |
 | `power-menu` | eww pie menu: logout, suspend, reboot, shutdown (Super+Q) |
