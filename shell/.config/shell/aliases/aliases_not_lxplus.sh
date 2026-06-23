@@ -7,8 +7,8 @@ alias lxplus='ssh nbarnett@lxplus.cern.ch'
 
 _lxp_ssh() {
     local cmd="$1" node=""
-    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]];     then node="${BASH_REMATCH[1]}"
-    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then node="${BASH_REMATCH[1]}"
+    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]];     then node="${BASH_REMATCH[1]:-${match[1]}}"
+    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then node="${BASH_REMATCH[1]:-${match[1]}}"
     fi
     if [ -n "$node" ]; then
         ssh nbarnett@lxplus${node}.cern.ch

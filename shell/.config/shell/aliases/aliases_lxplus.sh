@@ -2,6 +2,10 @@
 # Aliases and functions for lxplus / CERN environment
 hostname 2>/dev/null | grep -q lxplus || return
 
+# SSH to another lxplus node (plain, no number)
+alias lxp='ssh lxplus'
+alias lxplus='ssh lxplus'
+
 # CMS environment
 alias cms='source /cvmfs/cms.cern.ch/cmsset_default.sh'
 alias scrab='source /cvmfs/cms.cern.ch/crab3/crab.sh'
