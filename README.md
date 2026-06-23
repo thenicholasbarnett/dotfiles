@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal configs for three machines: **love** (Arch Linux + Hyprland), a **MacBook**, and **lxplus** (CERN shared login). One repo — clone it, run install, done.
+Personal configs for three machines: an **Arch Linux** desktop (Hyprland), a **MacBook**, and **LXPLUS** (shared login service at [lxplus.web.cern.ch](https://lxplus.web.cern.ch/)). One repo — clone it, run install, done.
 
 ## Quick start
 
@@ -9,10 +9,10 @@ git clone git@github.com:thenicholasbarnett/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh                    # auto-detects your machine
 ./<machine>/install-tools.sh    # install packages (pacman / brew / static binaries)
-source ~/.zshrc                 # or source ~/.bashrc on lxplus
+source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 ```
 
-`install.sh` detects the machine (hostname `love` → arch, darwin → mac, `*.cern.ch` → lxplus) and stows the right packages. On lxplus where stow isn't available, it falls back to manual symlinks. Existing dotfiles are backed up to `<file>.bak`. All install scripts are idempotent — safe to re-run.
+`install.sh` detects the machine (Arch → arch, darwin → mac, `*.cern.ch` → lxplus) and stows the right packages. On LXPLUS where stow isn't available, it falls back to manual symlinks. Existing dotfiles are backed up to `<file>.bak`. All install scripts are idempotent — safe to re-run.
 
 ## Structure
 
@@ -43,7 +43,8 @@ source ~/.zshrc                 # or source ~/.bashrc on lxplus
 └── test.sh             Validates everything (250+ tests)
 ```
 
-### How stow works
+<details>
+<summary>How stow works</summary>
 
 Each top-level directory is a stow package that mirrors `$HOME`. Stow creates symlinks so edits to `~/.config/kitty/kitty.conf` are actually editing the file in the repo — no copy step, changes are version-controlled automatically.
 
@@ -53,12 +54,14 @@ arch/.config/hypr/hyprland.lua  →  symlink at ~/.config/hypr/hyprland.lua
 arch/.local/bin/lock            →  symlink at ~/.local/bin/lock
 ```
 
+</details>
+
 ### What gets stowed where
 
 | Machine | Packages |
 |---|---|
 | **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, txt |
-| **Arch + Mac** | kitty (skipped on lxplus — no GUI) |
+| **Arch + Mac** | kitty (skipped on LXPLUS — no GUI) |
 | **Arch only** | arch (Hyprland, waybar, wofi, mako, eww, scripts) |
 | **Per machine** | arch/.zshrc.local, mac/.zshrc.local, or lxplus/.bashrc.local |
 
@@ -72,25 +75,78 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 
 ### Aliases
 
-**Everywhere:** `ll`, `..`/`...`/`....`, `gs`/`gp`/`gl`/`gb`/`gd`/`ga`/`gc` (git), `tt`/`td`/`ts` (tmux), `prompt` switching, `help` reference sheets
+#### Common (all machines)
 
-**Head/tail shortcuts** — type the number directly, no space:
-```bash
-t50 file.log     # tail -n 50 file.log
-h20 file.cpp     # head -n 20 file.cpp
-```
+| Alias | Command |
+|---|---|
+| `ll` | `ls -lah` |
+| `la` | `ls -A` |
+| `..` / `...` / `....` | `cd ..` / `cd ../..` / `cd ../../..` |
+| `cp` / `mv` / `rm` | safer defaults (`-iv`) |
+| `path` | print `$PATH` one entry per line |
 
-**lxplus SSH** — `lxp` and `lxplus` are interchangeable, works from any machine:
-```bash
-lxp              # ssh to lxplus (load balancer picks a node)
-lxp8             # ssh to lxplus8
-lxplus813        # ssh to lxplus813 (any number works)
-```
-On arch/mac this connects as `nbarnett@lxplus[N].cern.ch`. On lxplus it uses the short hostname (`ssh lxplus[N]`).
+#### Git
 
-**lxplus:** `cms`, `voms`, `scrab` (CMS environment), `work`/`group` (directory shortcuts), `condorq`/`condorstat` (HTCondor), `lxq` (show current node)
+| Alias | Command |
+|---|---|
+| `gs` | `git status` |
+| `gp` | `git push` |
+| `gl` | `git log --oneline --graph --decorate` |
+| `gb` | `git branch` |
+| `gd` | `git diff` |
+| `ga` | `git add` |
+| `gc` | `git commit -m` |
 
-**macOS:** `code` (VS Code), `brewup` (brew update+upgrade+cleanup), `showfiles`/`hidefiles` (Finder hidden files), `pbc`/`pbp` (clipboard)
+#### Tmux
+
+| Alias | Command |
+|---|---|
+| `tt <name>` | create or attach to session |
+| `td <name>` | kill session |
+| `ts` | list sessions |
+
+#### Head/tail shortcuts
+
+Type the number directly, no space:
+
+| You type | Expands to |
+|---|---|
+| `t50 file.log` | `tail -n 50 file.log` |
+| `h20 file.cpp` | `head -n 20 file.cpp` |
+
+#### LXPLUS SSH
+
+`lxp` and `lxplus` are interchangeable. Works from any machine:
+
+| You type | On Arch / Mac | On LXPLUS |
+|---|---|---|
+| `lxp` or `lxplus` | `ssh nbarnett@lxplus.cern.ch` | `ssh lxplus` |
+| `lxp8` or `lxplus8` | `ssh nbarnett@lxplus8.cern.ch` | `ssh lxplus8` |
+| `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` | `ssh lxplus813` |
+
+Any number works — handled via `command_not_found_handle` (bash) / `command_not_found_handler` (zsh).
+
+#### LXPLUS only
+
+| Alias | What |
+|---|---|
+| `cms` | source CMS environment |
+| `voms` | init grid proxy (192h) |
+| `scrab` | source CRAB3 |
+| `work` | cd to AFS work area |
+| `group` | cd to EOS group storage |
+| `condorq` | `condor_q` |
+| `condorstat` | `condor_status` |
+| `lxq` | print current node hostname |
+
+#### macOS only
+
+| Alias | What |
+|---|---|
+| `code` | open VS Code |
+| `brewup` | `brew update && upgrade && cleanup` |
+| `showfiles` / `hidefiles` | toggle Finder hidden files |
+| `pbc` / `pbp` | clipboard copy / paste |
 
 ### Prompts
 
@@ -103,7 +159,7 @@ prompt random     # randomly pick one
 prompt lame       # restore plain default
 ```
 
-Starship is the default on Arch (initialized in `.zshrc.local`). On lxplus it activates via `.bashrc.local`. On Mac you can switch with `prompt starship`.
+Starship is the default on Arch (initialized in `.zshrc.local`). On LXPLUS it activates via `.bashrc.local`. On Mac you can switch with `prompt starship`.
 
 ## Reference sheets
 
@@ -114,7 +170,7 @@ help t    # tmux
 help n    # neovim
 help a    # aliases
 help c    # claude
-help k    # keybindings (auto-detects: Hyprland on arch, macOS on mac)
+help k    # keybindings (auto-detects: Hyprland on Arch, macOS on Mac)
 ```
 
 ## Starship
@@ -123,7 +179,7 @@ Config: `starship/.config/starship/starship.toml` — based on the pure preset.
 
 Shows: username, hostname, directory, git branch/status, command duration, python virtualenv. Purple `❯` prompt (red on error, green `❮` in vim mode).
 
-`scan_timeout = 100` for slow AFS filesystems on lxplus. Python module scanning disabled (`detect_extensions = []`, `detect_files = []`) to avoid unnecessary delays.
+`scan_timeout = 100` for slow AFS filesystems on LXPLUS. Python module scanning disabled (`detect_extensions = []`, `detect_files = []`) to avoid unnecessary delays.
 
 The config lives at `~/.config/starship/starship.toml` (not the default path), so `STARSHIP_CONFIG` is exported in each machine's local config.
 
@@ -155,20 +211,13 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 - Vi copy mode (Enter to start, v to select, y to copy)
 - Mouse support, 50k scrollback, windows start at 1
 
-Quick aliases:
-```bash
-tt myproject     # create or attach to session "myproject"
-td myproject     # kill session "myproject"
-ts               # list sessions
-```
-
 ## Vim
 
 Portable `.vimrc` — works on any machine with vim (no plugins required). Used on remote machines where neovim isn't available.
 
 ## Machine setup
 
-### Arch (love)
+### Arch
 
 Full Hyprland desktop environment. `arch/install-tools.sh` installs everything via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts, CLI tools, media tools, and AUR packages.
 
@@ -197,7 +246,9 @@ After install:
 - `kitty +kitten themes` — download themes (Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine)
 - `ssh-keygen -t ed25519` — SSH key for GitHub
 
-### lxplus (CERN)
+### LXPLUS
+
+[LXPLUS](https://lxplus.web.cern.ch/) is a shared interactive login service providing access to a large computing cluster. See the [LXPLUS documentation](https://lxplusdoc.web.cern.ch/) for more details.
 
 ```bash
 cd ~/.dotfiles && ./install.sh && ./lxplus/install-tools.sh
@@ -210,10 +261,52 @@ Initialization order in `.bashrc.local` matters: PATH first, then starship, then
 
 ## Art collection
 
-`pictures/warhol/` travels with the repo:
-- **Endangered Species** (12) — Giant Panda, Siberian Tiger, Bald Eagle, etc.
-- **Space Fruit** (10) — Apples, Lemons, Oranges, Peaches, etc.
-- **Grapes** (7)
+`pictures/warhol/` travels with the repo — not stowed, just along for the ride.
+
+<details>
+<summary>Endangered Species (12)</summary>
+
+| # | Work |
+|---|---|
+| 1 | African Elephant |
+| 2 | Bald Eagle |
+| 3 | Bighorn Ram |
+| 4 | Black Rhinoceros |
+| 5 | Giant Panda |
+| 6 | Grevy's Zebra |
+| 7 | Orangutan |
+| 8 | Pine Barrens Tree Frog |
+| 9 | San Francisco Silverspot Butterfly |
+| 10 | Sea Turtle |
+| 11 | Siberian Tiger |
+| 12 | Portfolio cover |
+
+</details>
+
+<details>
+<summary>Space Fruit (10)</summary>
+
+| # | Work |
+|---|---|
+| 1 | Apples |
+| 2 | Cantaloupes I |
+| 3 | Cantaloupes II |
+| 4 | Cantaloupes II (variant) |
+| 5 | Lemons |
+| 6 | Oranges |
+| 7 | Peaches |
+| 8 | Pears |
+| 9 | Watermelon |
+| 10 | Portfolio cover |
+
+</details>
+
+<details>
+<summary>Grapes (7)</summary>
+
+Seven screenprints from the 1979 Grapes series — numbered 01 through 07.
+
+</details>
 
 ## Testing
 
@@ -229,4 +322,4 @@ Validates: stow package structure, shell syntax (`bash -n` / `zsh -n`), no hardc
 cd ~/.dotfiles && git pull    # symlinks point into repo, changes take effect immediately
 ```
 
-On lxplus, also re-run `./install.sh` (re-creates manual symlinks) and `source ~/.bashrc`.
+On LXPLUS, also re-run `./install.sh` (re-creates manual symlinks) and `source ~/.bashrc`.

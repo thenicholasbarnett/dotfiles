@@ -53,6 +53,27 @@ else
     fi
 fi
 
+# ── Ripgrep ────────────────────────────────────────────────────────────────
+if [ -x "$BIN_DIR/rg" ]; then
+    echo "  Ripgrep — already installed, skipping"
+    SKIPPED=$((SKIPPED + 1))
+else
+    echo "  Ripgrep..."
+    RG_URL="$(curl -fsSL https://api.github.com/repos/BurntSushi/ripgrep/releases/latest \
+        | grep "browser_download_url.*${ARCH}.*linux-musl.*tar.gz\"" \
+        | head -1 | cut -d '"' -f 4)"
+    if [ -z "$RG_URL" ]; then
+        echo "    ERROR: could not find ripgrep release URL"
+    else
+        curl -fsSL "$RG_URL" -o "$TMPDIR/ripgrep.tar.gz"
+        tar -xzf "$TMPDIR/ripgrep.tar.gz" -C "$TMPDIR"
+        find "$TMPDIR" -name "rg" -type f -exec cp {} "$BIN_DIR/rg" \;
+        chmod +x "$BIN_DIR/rg"
+        echo "    installed: $BIN_DIR/rg"
+        INSTALLED=$((INSTALLED + 1))
+    fi
+fi
+
 # ── Yazi ───────────────────────────────────────────────────────────────────
 if [ -x "$BIN_DIR/yazi" ]; then
     echo "  Yazi — already installed, skipping"
