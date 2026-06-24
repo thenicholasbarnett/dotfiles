@@ -25,6 +25,15 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- Native resolution is 3840x1600 (ultrawide). EDID preferred timing used as modeline
+-- because the kernel only offers 3840x1600@30Hz without it.
+hl.monitor({
+    output   = "HDMI-A-2",
+    mode     = "modeline 449.85 3840 4016 4104 4400 1600 1607 1617 1704 +hsync -vsync",
+    position = "auto",
+    scale    = "1",
+})
+
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -283,6 +292,7 @@ hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("pkill wofi || cliphist list 
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.local/bin/mousepad-toggle"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/spotify-toggle"))
+hl.bind(mainMod .. " + E", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.local/bin/lock"))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
@@ -293,8 +303,8 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.local/bin/wallpaper-pick"
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("~/.local/bin/wallpaper-audio-toggle"))
 
 -- Screenshots (saved to ~/Pictures/screenshots/)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("bash -c 'f=~/Pictures/screenshots/$(date +%Y%m%d-%H%M%S).png && grim \"$f\" && notify-send \"Screenshot saved\" \"$f\"'"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("bash -c 'f=~/Pictures/screenshots/$(date +%Y%m%d-%H%M%S).png && grim -g \"$(slurp)\" \"$f\" && notify-send \"Screenshot saved\" \"$f\"'"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("bash -c 'f=~/Pictures/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && grim \"$f\" && notify-send \"Screenshot saved\" \"$f\"'"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("bash -c 'f=~/Pictures/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && grim -g \"$(slurp)\" \"$f\" && notify-send \"Screenshot saved\" \"$f\"'"))
 
 -- Move focus with mainMod + arrow keys or vim keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

@@ -63,8 +63,8 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 
 | File | Guard | What |
 |---|---|---|
-| `aliases_common.sh` | none | Navigation, git, tmux, `help`, `prompt`, `_ht_cmd` (head/tail shortcuts) |
-| `aliases_arch.sh` | `/etc/arch-release` | Arch-specific aliases |
+| `aliases_common.sh` | none | Navigation, git, tmux, `help`, `prompt`, `_ht_cmd` (head/tail), `kk`/`_kk_cmd` (command copy), `_clip` (clipboard helper) |
+| `aliases_arch.sh` | `/etc/arch-release` | `k`/`kn` (kitty screen copy), `_kitty_copy_cmd` |
 | `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
 | `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`), `lxp`/`lxplus` (node SSH), `lxq` |
 | `aliases_not_lxplus.sh` | not on lxplus | `lxp`/`lxplus` (SSH to CERN), `_lxp_ssh` for numbered nodes |
@@ -83,8 +83,10 @@ Numbered variants (any digits) work via `command_not_found_handle` (bash) / `com
 
 ### command_not_found handlers
 
-Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_handle` (bash) and/or `command_not_found_handler` (zsh). These catch two patterns:
+Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_handle` (bash) and/or `command_not_found_handler` (zsh). These catch these patterns:
 - **Head/tail shortcuts**: `h file.txt` → `head -n 20`, `t file.log` → `tail -n 20` (bare aliases); `h50`/`t50` with any number via `_ht_cmd`
+- **Command copy**: `kk3` → copy 3rd last command to clipboard via `_kk_cmd` (Mac + Arch only, needs `wl-copy` or `pbcopy`)
+- **Kitty screen copy**: `k15` → copy last 15 screen lines via `_kitty_copy_cmd` (Arch only, guarded with `type` check)
 - **lxp/lxplus node SSH** via `_lxp_ssh`: `lxp813` → SSH to that node
 
 ## Starship config
@@ -129,7 +131,7 @@ On lxplus, `help k` prints a message pointing to `help v`, `help t`, `help s` in
 
 ### Arch (love)
 
-`./arch/install-tools.sh` installs the full desktop stack via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts (JetBrainsMono + FiraCode Nerd Font), CLI tools (bat, ripgrep, fd, fzf, zoxide, starship, yazi, tmux, neovim), media tools (mpv, imv, ffmpeg, yt-dlp), and AUR packages (mpvpaper, bibata-cursor-theme, eww). See the arch-love CLAUDE.md for hardware details and Hyprland config specifics.
+`./arch/install-tools.sh` installs the full desktop stack via pacman + yay: Hyprland, waybar, wofi, kitty, mako, hyprlock, pipewire, bluez, fonts (JetBrainsMono + FiraCode Nerd Font), CLI tools (bat, ripgrep, fd, fzf, zoxide, starship, yazi, tmux, neovim), media tools (mpv, imv, ffmpeg, yt-dlp), and AUR packages (mpvpaper, bibata-cursor-theme, eww). See the Arch desktop details section below for hardware, Hyprland config, and scripts.
 
 ### Mac
 
@@ -158,6 +160,19 @@ source ~/.bashrc
 ```
 
 lxplus uses bash (not zsh). No sudo, no package manager — `install-tools.sh` downloads static binaries (neovim appimage, zoxide, yazi) to `~/.local/bin/`. Skips already-installed tools on re-run. AFS quota is ~10GB — check with `fs quota`.
+
+**OS:** lxplus runs AlmaLinux (ABI-compatible with RHEL). `lxplus.cern.ch` points to lxplus9 (AlmaLinux 9). `lxplus8.cern.ch` is AlmaLinux 8.
+
+**Be extremely careful with lxplus.** It is a shared, multi-user CERN environment — not a personal machine. The dotfiles deployed there must never cause login failures or interfere with other users. Specific rules:
+
+- **Never run destructive commands** (`rm -rf`, recursive permission changes, mass file operations). Think twice before deleting anything.
+- **Never modify files outside the home or work directories.** Stay inside `/afs/cern.ch/user/n/nbarnett/` and `/afs/cern.ch/work/n/nbarnett/`.
+- **Test all shell config changes with `bash -n` before deploying.** A syntax error in `.bashrc` or `.bashrc.local` means you can't log in normally.
+- **Don't fill the AFS quota** (~10GB home). When full, writes fail silently or shells break on login. Check with `fs quota`.
+- **Don't run CPU-intensive processes on login nodes.** Heavy work goes through HTCondor or CRAB.
+- **Don't touch grid certificates or proxy files** (`~/tmp/x509up_u164661`).
+- **Don't touch EOS data** (`/eos/cms/store/group/phys_heavyions/nbarnett/`) — analysis output that took days of compute time.
+- Keep the dotfiles footprint small. The goal is comfort, not heavy customization.
 
 ## Arch desktop details
 

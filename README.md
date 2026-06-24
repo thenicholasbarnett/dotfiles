@@ -129,6 +129,36 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 </details>
 
 <details>
+<summary>Copy to clipboard</summary>
+
+Copy previous commands to clipboard. Works on Arch (`wl-copy`) and Mac (`pbcopy`).
+
+| You type | What it does |
+|:-:|---|
+| `kk` | copy last command to clipboard |
+| `kk 3` or `kk3` | copy 3rd last command |
+| `kk 10 12` | copy 10th to 12th last commands (inclusive) |
+
+</details>
+
+<details>
+<summary>Kitty screen copy (Arch only)</summary>
+
+Copy terminal screen lines to clipboard without touching the mouse. Uses `kitty @ get-text` + `wl-copy`.
+
+| You type | What it does |
+|:-:|---|
+| `k` | copy last 10 screen lines to clipboard |
+| `k 15` or `k15` | copy last 15 screen lines |
+| `k 15 10` | copy screen lines 15 to 10 from bottom |
+| `kn` | show last 20 lines numbered (kitty overlay) |
+| `kn 40` | show last 40 lines numbered (kitty overlay) |
+
+Use `kn` to see line numbers (opens in an overlay — press `q` to close), then `k <from> <to>` to copy a range. If `kn` was the last command, `k` uses the snapshot from when `kn` ran so line numbers match exactly.
+
+</details>
+
+<details>
 <summary>LXPLUS SSH</summary>
 
 `lxp` and `lxplus` are interchangeable. Works from any machine:

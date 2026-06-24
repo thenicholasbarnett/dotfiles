@@ -92,6 +92,36 @@ _ht_cmd() {
     return 1
 }
 
+_clip() {
+    if command -v wl-copy &>/dev/null; then wl-copy
+    elif command -v pbcopy &>/dev/null; then pbcopy
+    else echo "no clipboard tool found" >&2; return 1
+    fi
+}
+
+kk() {
+    if [ $# -eq 0 ]; then
+        fc -l -n -1 -1 | sed 's/^[[:space:]]*//' | _clip
+    elif [ $# -eq 1 ]; then
+        fc -l -n -"$1" -"$1" | sed 's/^[[:space:]]*//' | _clip
+    else
+        local hi=$1 lo=$2
+        if [ "$lo" -gt "$hi" ]; then local tmp=$hi; hi=$lo; lo=$tmp; fi
+        fc -l -n -"$hi" -"$lo" | sed 's/^[[:space:]]*//' | _clip
+    fi
+}
+
+_kk_cmd() {
+    local cmd="$1"
+    if [[ "$cmd" =~ ^kk([0-9]+)$ ]]; then
+        command -v wl-copy &>/dev/null || command -v pbcopy &>/dev/null || return 1
+        local n="${BASH_REMATCH[1]:-${match[1]}}"
+        kk "$n"
+        return 0
+    fi
+    return 1
+}
+
 # Prompt switching
 prompt() {
     case "$1" in

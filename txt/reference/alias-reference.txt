@@ -38,6 +38,18 @@ Shell Aliases
     h50 <file>              head -n 50 (any number)
     t50 <file>              tail -n 50 (any number)
 
+  Copy to Clipboard
+    kk                      copy last command to clipboard
+    kk 3  or  kk3           copy 3rd last command
+    kk 10 12                copy 10th to 12th last commands
+
+  Kitty Copy (Arch only)
+    k                       copy last 10 screen lines to clipboard
+    k 15  or  k15           copy last 15 screen lines
+    k 15 10                 copy screen lines 15 to 10 from bottom
+    kn                      show last 20 lines numbered (overlay)
+    kn 40                   show last 40 lines numbered (overlay)
+
   Reference
     help                    list all reference sheets
     help <topic>            show a reference sheet
