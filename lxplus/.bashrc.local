@@ -1,6 +1,9 @@
 # Machine-local bash config for lxplus (CERN)
 # Sourced from ~/.bashrc via: [ -f ~/.bashrc.local ] && source ~/.bashrc.local
 
+# fix TERM for SSH from kitty (lxplus lacks xterm-kitty terminfo)
+[ "$TERM" = "xterm-kitty" ] && export TERM=xterm-256color
+
 # local binaries (no sudo — everything goes in ~/.local/bin)
 export PATH="$HOME/.local/bin:$PATH"
 
