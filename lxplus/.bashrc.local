@@ -23,6 +23,9 @@ if command -v starship &>/dev/null; then
 fi
 
 # zoxide (smarter cd) — must be last, hooks into cd
+# _ZO_DOCTOR=0: lxplus /etc/profile.d scripts modify PROMPT_COMMAND post-login,
+# causing a false-positive warning even though zoxide is correctly placed last.
+export _ZO_DOCTOR=0
 if command -v zoxide &>/dev/null; then
     eval "$(zoxide init bash)"
 fi
