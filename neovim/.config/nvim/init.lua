@@ -69,4 +69,19 @@ require("lazy").setup({
 
 local themes = { "catppuccin", "gruvbox", "rose-pine", "tokyonight" }
 math.randomseed(os.time() + vim.fn.getpid())
-vim.cmd.colorscheme(themes[math.random(#themes)])
+
+local cache = vim.fn.stdpath("cache") .. "/last_theme"
+local last = ""
+local f = io.open(cache, "r")
+if f then last = f:read("*l"); f:close() end
+
+local choices = {}
+for _, t in ipairs(themes) do
+  if t ~= last then choices[#choices + 1] = t end
+end
+
+local chosen = choices[math.random(#choices)]
+vim.cmd.colorscheme(chosen)
+
+local w = io.open(cache, "w")
+if w then w:write(chosen); w:close() end

@@ -263,7 +263,7 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 <summary>Neovim</summary>
 
 - Leader: space bar
-- Random colorscheme on launch (catppuccin frappe, gruvbox dark soft, rose-pine, tokyonight night)
+- Random colorscheme on launch (catppuccin frappe, gruvbox dark soft, rose-pine, tokyonight night) — never repeats the same theme twice in a row
 - Plugins via lazy.nvim: telescope (Space+ff/fg/fb), treesitter
 - Custom keymaps: s = select (visual), c = copy (yank), v = paste
 - System clipboard integration (`unnamedplus`)
