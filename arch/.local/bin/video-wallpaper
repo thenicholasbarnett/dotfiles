@@ -40,7 +40,7 @@ fi
 # Launch mpvpaper (respect audio toggle state)
 MUTE="yes"
 [ -f "$AUDIO_STATE" ] && [ "$(cat "$AUDIO_STATE")" = "on" ] && MUTE="no"
-mpvpaper "$MONITOR" "$VIDEO" -o "--mute=$MUTE --input-ipc-server=/tmp/mpvpaper-socket loop --start=$START --vf=crop=iw*0.95:ih*0.95:0:0" &
+mpvpaper "$MONITOR" "$VIDEO" -o "--mute=$MUTE --input-ipc-server=/tmp/mpvpaper-socket loop --start=$START --panscan=1.0" &
 
 # Schedule next switch
 (sleep $SWITCH_SECS && "$HOME/.local/bin/video-wallpaper") &

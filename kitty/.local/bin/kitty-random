@@ -36,7 +36,9 @@ FONT=${FONTS[$((RANDOM % ${#FONTS[@]}))]}
 
 if [[ -n "$KITTY_WINDOW_ID" ]]; then
     kitty @ set-colors "$THEME"
+    printf '%s' "$THEME" > "$HOME/.cache/kitty-theme-$KITTY_PID"
     exec $SHELL -l
 else
+    printf '%s' "$THEME" > "$HOME/.cache/kitty-theme-$$"
     exec kitty -o "include $THEME" -o "font_family=$FONT" "$@"
 fi

@@ -28,7 +28,7 @@ source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 ├── tmux/               ~/.tmux.conf
 ├── neovim/             ~/.config/nvim/init.lua
 ├── starship/           ~/.config/starship/starship.toml
-├── kitty/              ~/.config/kitty/kitty.conf + ~/.local/bin/kitty-random
+├── kitty/              ~/.config/kitty/kitty.conf + kitty-random, kitty-cycle-theme
 ├── txt/                ~/reference/ (reference sheets for help)
 │
 │  ── Machine-specific ─────────────────────────────────
@@ -53,6 +53,8 @@ kitty/.config/kitty/kitty.conf  →  symlink at ~/.config/kitty/kitty.conf
 arch/.config/hypr/hyprland.lua  →  symlink at ~/.config/hypr/hyprland.lua
 arch/.local/bin/lock            →  symlink at ~/.local/bin/lock
 ```
+
+The idea is that each machine stows only the packages it needs. Shared packages (shell, git, vim, etc.) go everywhere. The `kitty/` package is shared between Arch and Mac — the same config and scripts work on both, with platform detection where behavior differs. Machine-specific packages (`arch/`, `mac/`, `lxplus/`) layer on top for things like desktop environment configs, local shell setup, and platform-specific tools. `install.sh` handles this automatically, but you can also stow individual packages manually.
 
 </details>
 
@@ -245,6 +247,7 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 <summary>Kitty</summary>
 
 - Random theme + font on each new window via `kitty-random`
+- Cycle theme on the focused window via `kitty-cycle-theme` (Super+Shift+Return)
 - Themes: Tokyo Night, Catppuccin Frappe, Gruvbox Dark Soft, Rose Pine (+ Kanagawa, Catppuccin Latte for special use)
 - Fonts: JetBrainsMono or FiraCode Nerd Font Mono (randomly picked)
 - Ctrl+C/V for copy/paste, Ctrl+Shift+A/Z for opacity
@@ -252,6 +255,7 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 - Ctrl+Shift+P — highlight file paths for one-key copy
 - Consecutive windows never get the same theme
 - Background opacity 0.85 (adjustable live)
+- Works on both Arch and Mac — on Arch, Hyprland handles Super keybindings; on Mac, kitty handles them directly (Super = Cmd)
 
 </details>
 
@@ -311,7 +315,8 @@ The `arch/` package includes:
 
 | Key | Action |
 |:-:|---|
-| Super + Enter | open kitty |
+| Super + Enter | open kitty (random theme) |
+| Super + Shift + Enter | cycle kitty theme |
 | Super + X | close window |
 | Super + Space | wofi app launcher |
 | Super + Q | power menu (logout, suspend, reboot, shutdown) |

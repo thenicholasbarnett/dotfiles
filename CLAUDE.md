@@ -2,6 +2,8 @@
 
 Dotfiles for three machines: **love** (Arch Linux), a **MacBook**, and **lxplus** (CERN shared login). Organized as GNU stow packages — each top-level folder mirrors `$HOME`. One repo, one `./install.sh`, machine detection picks the right packages.
 
+**Per-machine stow principle:** Each machine stows only the packages it needs. Shared packages go everywhere, `kitty/` is shared between Arch and Mac (skipped on lxplus), and machine-specific packages (`arch/`, `mac/`, `lxplus/`) layer on local config. When adding new functionality, decide whether it belongs in a shared package (works cross-platform) or a machine-specific one. Scripts in shared packages must handle platform differences internally (e.g. `kitty-cycle-theme` detects Hyprland vs kitty-native).
+
 ## Commands
 
 ```bash
@@ -28,7 +30,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `tmux` | `~/.tmux.conf` | Tmux config (Ctrl+Space prefix) |
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
-| `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/kitty-random` | Kitty terminal + random theme/font script (skipped on lxplus) |
+| `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
 | `txt` | `~/reference/` | Reference sheets for `help` command |
 
 ### Machine-specific packages
@@ -204,7 +206,8 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 | `video-wallpaper-pick` | wofi picker alternative for video wallpapers |
 | `video-wallpaper-pick-eww` | Helper for eww wallpaper picker (runs via setsid) |
 | `border-colors` | Random border color on window focus via Hyprland IPC + socat |
-| `kitty-random` | Random theme + font — launches new kitty process (Hyprland) or applies via remote control (Cmd+Enter inside kitty) |
+| `kitty-random` | Random theme + font per new window, saves theme per-PID for cycle tracking (kitty/ package, shared) |
+| `kitty-cycle-theme` | Cycle focused kitty window to a different random theme — detects Hyprland or kitty-native (kitty/ package, shared) |
 | `mousepad-toggle` | Focus existing Mousepad or launch new one (Super+M) |
 | `spotify-toggle` | Launch or focus Spotify (Super+Shift+M) |
 | `power-menu` | eww pie menu: logout, suspend, reboot, shutdown (Super+Q) |

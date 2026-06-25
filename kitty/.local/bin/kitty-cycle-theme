@@ -1,0 +1,47 @@
+#!/bin/bash
+
+if [[ -n "$KITTY_PID" ]]; then
+    PID="$KITTY_PID"
+elif [[ -S "/tmp/kitty-$PPID" ]]; then
+    PID="$PPID"
+elif command -v hyprctl &>/dev/null; then
+    ACTIVE=$(hyprctl activewindow)
+    CLASS=$(echo "$ACTIVE" | awk '/^	class:/ {print $2}')
+    [[ "$CLASS" != "kitty" ]] && exit 0
+    PID=$(echo "$ACTIVE" | awk '/^	pid:/ {print $2}')
+else
+    exit 1
+fi
+
+SOCKET="unix:/tmp/kitty-$PID"
+
+THEME_DIR="$HOME/.config/kitty/themes"
+CACHE_FILE="$HOME/.cache/kitty-theme-$PID"
+
+ALL_THEMES=()
+while IFS= read -r f; do
+    ALL_THEMES+=("$f")
+done < <(find "$THEME_DIR" -name '*.conf' ! -name 'kitty.conf')
+
+if [[ ${#ALL_THEMES[@]} -eq 0 ]]; then
+    exit 1
+fi
+
+CURRENT=""
+if [[ -f "$CACHE_FILE" ]]; then
+    CURRENT=$(cat "$CACHE_FILE")
+fi
+
+CANDIDATES=()
+if [[ ${#ALL_THEMES[@]} -gt 1 && -n "$CURRENT" ]]; then
+    for t in "${ALL_THEMES[@]}"; do
+        [[ "$t" != "$CURRENT" ]] && CANDIDATES+=("$t")
+    done
+else
+    CANDIDATES=("${ALL_THEMES[@]}")
+fi
+
+THEME=${CANDIDATES[$((RANDOM % ${#CANDIDATES[@]}))]}
+
+kitty @ --to "$SOCKET" set-colors "$THEME"
+printf '%s' "$THEME" > "$CACHE_FILE"
