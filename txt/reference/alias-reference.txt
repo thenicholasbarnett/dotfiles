@@ -39,6 +39,7 @@ Shell Aliases
     t50 <file>              tail -n 50 (any number)
 
   Copy to Clipboard
+    clip                    pipe output to clipboard (works on Arch/Mac/lxplus)
     kk                      copy last command to clipboard
     kk 3  or  kk3           copy 3rd last command
     kk 10 12                copy 10th to 12th last commands
