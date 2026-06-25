@@ -40,6 +40,11 @@ macOS System
 
 Kitty
 
+  Windows
+    Cmd + Return                open terminal (random theme)
+    Cmd + Shift + Return        cycle kitty theme
+    Cmd + X                     close window
+
   Clipboard
     Ctrl + C                    copy / interrupt
     Ctrl + V                    paste

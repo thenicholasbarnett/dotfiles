@@ -2,7 +2,8 @@
 Hyprland
 
   Windows
-    Super + Return              open terminal
+    Super + Return              open terminal (random theme)
+    Super + Shift + Return      cycle kitty theme
     Super + X                   close window
     Super + V                   toggle floating
     Super + Shift + V           clipboard history (wofi)
