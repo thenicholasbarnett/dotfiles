@@ -32,6 +32,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
 | `txt` | `~/reference/` | Reference sheets for `help` command |
+| `ssh` | `~/.ssh/config` | SSH host aliases (`lxp`/`lxplus` → lxplus.cern.ch) |
 
 ### Machine-specific packages
 
