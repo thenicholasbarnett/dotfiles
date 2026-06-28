@@ -1,6 +1,11 @@
 # Machine-local zsh config for love (Arch)
 # Sourced from ~/.zshrc via: [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
+# fzf key bindings and completion
+if command -v fzf &>/dev/null; then
+    source <(fzf --zsh 2>/dev/null)
+fi
+
 # zoxide (smarter cd)
 if command -v zoxide &>/dev/null; then
     eval "$(zoxide init zsh)"
