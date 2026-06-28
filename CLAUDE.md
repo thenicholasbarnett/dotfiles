@@ -32,7 +32,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
 | `txt` | `~/reference/` | Reference sheets for `help` command |
-| `ssh` | `~/.ssh/config` | SSH host aliases (`lxp`/`lxplus` → lxplus.cern.ch) |
+| `ssh` | `~/.ssh/config` | Full SSH config: `lxp`/`lxplus` → lxplus.cern.ch, GitHub, GitLab, UIC hosts |
 
 ### Machine-specific packages
 
@@ -83,6 +83,8 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 | `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` | `ssh lxplus813` |
 
 Numbered variants (any digits) work via `command_not_found_handle` (bash) / `command_not_found_handler` (zsh) — no space needed.
+
+`lxp` and `lxplus` are also defined as SSH config hosts (in the `ssh/` package), so they work with `scp lxp:/path/file .`, `rsync`, `sftp`, etc. Numbered variants (`lxp813`) are shell-only.
 
 ### command_not_found handlers
 

@@ -30,6 +30,7 @@ source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 ├── starship/           ~/.config/starship/starship.toml
 ├── kitty/              ~/.config/kitty/kitty.conf + kitty-random, kitty-cycle-theme
 ├── txt/                ~/reference/ (reference sheets for help)
+├── ssh/                ~/.ssh/config (lxp/lxplus, GitHub, GitLab, UIC hosts)
 │
 │  ── Machine-specific ─────────────────────────────────
 ├── arch/               Hyprland, waybar, wofi, mako, eww, hyprlock,
@@ -62,7 +63,7 @@ The idea is that each machine stows only the packages it needs. Shared packages 
 
 | Machine | Packages |
 | :-: | - |
-| **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, txt |
+| **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, txt, ssh |
 | **Arch + Mac** | kitty (skipped on LXPLUS — no GUI) |
 | **Arch only** | arch (Hyprland, waybar, wofi, mako, eww, scripts) |
 | **Per machine** | arch/.zshrc.local, mac/.zshrc.local, or lxplus/.bashrc.local |
@@ -172,6 +173,8 @@ Use `kn` to see line numbers (opens in an overlay — press `q` to close), then 
 | `lxp813` or `lxplus813` | `ssh nbarnett@lxplus813.cern.ch` | `ssh lxplus813` |
 
 Any number works — handled via `command_not_found_handle` (bash) / `command_not_found_handler` (zsh).
+
+`lxp` is also an SSH config host (in the `ssh/` package), so it works with `scp`, `rsync`, `sftp`, etc. — not just interactive SSH. Numbered variants (`lxp813`) are aliases only.
 
 </details>
 
