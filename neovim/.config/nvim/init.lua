@@ -7,6 +7,8 @@ vim.keymap.set("v", "<C-c>", "y", { noremap = true })
 vim.keymap.set("n", "<C-v>", "p", { noremap = true })
 vim.keymap.set("v", "<C-v>", "p", { noremap = true })
 vim.keymap.set("i", "<C-v>", "<C-r>+", { noremap = true })
+vim.keymap.set("n", "<C-z>", "u", { noremap = true })
+vim.keymap.set("i", "<C-z>", "<C-o>u", { noremap = true })
 vim.keymap.set("v", "v", "p", { noremap = true })
 
 -- lazy.nvim plugin manager
