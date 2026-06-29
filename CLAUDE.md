@@ -98,8 +98,8 @@ Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_h
 Config: `starship/.config/starship/starship.toml` (pure preset style).
 
 The config path is `~/.config/starship/starship.toml` (in a subdirectory, not the default `~/.config/starship.toml`), so `STARSHIP_CONFIG` must be exported. This is set in:
-- `shell/.config/shell/prompts/prompt_active.sh` (for Mac and Arch via zsh)
-- `lxplus/.bashrc.local` (for lxplus — starship isn't in PATH during prompt init, so lxplus handles it separately)
+- `zsh/.zshrc` (for Mac and Arch)
+- `lxplus/.bashrc.local` (for lxplus — starship isn't in PATH during the aliases glob loop, so lxplus handles it separately)
 
 `scan_timeout = 100` is set at the top level to handle slow AFS filesystems on lxplus (default 30ms is too short).
 
