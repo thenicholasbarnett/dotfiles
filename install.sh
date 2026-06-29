@@ -15,7 +15,7 @@ DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
 # ── Package lists ──────────────────────────────────────────────────────────
-SHARED="bash zsh shell git vim tmux starship neovim ssh"
+SHARED="bash zsh aliases git vim tmux starship neovim ssh"
 SHARED_GUI="kitty"
 
 # ── Detect machine ─────────────────────────────────────────────────────────
@@ -69,9 +69,11 @@ for f in \
     "$HOME/.config/bash/prompts/wild_prompt.sh" \
     "$HOME/.config/bash/prompts/prompt_utils.sh" \
     "$HOME/.config/bash/prompts/prompt_active.sh" \
+    "$HOME/.config/shell/aliases/aliases_arch.sh" \
     "$HOME/.config/shell/aliases/aliases_common.sh" \
     "$HOME/.config/shell/aliases/aliases_lxplus.sh" \
     "$HOME/.config/shell/aliases/aliases_mac.sh" \
+    "$HOME/.config/shell/aliases/aliases_not_lxplus.sh" \
     "$HOME/.config/shell/prompts/bear_prompt.sh" \
     "$HOME/.config/shell/prompts/wild_prompt.sh" \
     "$HOME/.config/shell/prompts/prof_prompt.sh" \
@@ -90,7 +92,7 @@ for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME
     fi
 done
 
-mkdir -p "$HOME/.config/shell/prompts" "$HOME/.config/shell/aliases"
+mkdir -p "$HOME/.config/shell/aliases"
 
 if command -v stow &>/dev/null; then
     # ── Shared packages (all machines) ─────────────────────────────────────
@@ -125,11 +127,8 @@ else
     # Shared packages
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     ln -sf "$DOTFILES/bash/.inputrc" "$HOME/.inputrc"
-    for f in "$DOTFILES"/shell/.config/shell/aliases/*.sh; do
+    for f in "$DOTFILES"/aliases/.config/shell/aliases/*.sh; do
         ln -sf "$f" "$HOME/.config/shell/aliases/$(basename "$f")"
-    done
-    for f in "$DOTFILES"/shell/.config/shell/prompts/*.sh; do
-        ln -sf "$f" "$HOME/.config/shell/prompts/$(basename "$f")"
     done
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
@@ -141,7 +140,7 @@ else
     ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
     ln -sf "$DOTFILES/ssh/.ssh/config" "$HOME/.ssh/config"
-    echo "  Linked: bash, shell, zsh, git, vim, tmux, starship, neovim, ssh"
+    echo "  Linked: bash, aliases, zsh, git, vim, tmux, starship, neovim, ssh"
 
     # GUI packages (skipped on lxplus)
     if [ "$MACHINE" != "lxplus" ]; then

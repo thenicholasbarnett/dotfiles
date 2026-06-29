@@ -24,7 +24,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 |---|---|---|
 | `bash` | `~/.bashrc`, `~/.inputrc` | Bash config, readline |
 | `zsh` | `~/.zshrc` | Zsh config |
-| `shell` | `~/.config/shell/{aliases,prompts}/` | Shared aliases + prompt system (both shells) |
+| `aliases` | `~/.config/shell/aliases/` | Shared aliases (all shells) |
 | `git` | `~/.gitconfig` | Git config |
 | `vim` | `~/.vimrc` | Vim config (portable) |
 | `tmux` | `~/.tmux.conf` | Tmux config (Ctrl+Space prefix) |
@@ -51,9 +51,9 @@ Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-l
 
 ## Shell architecture
 
-Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops over `~/.config/shell/aliases/*.sh` and `~/.config/shell/prompts/*.sh`. Only `prompt_active.sh` lives in the prompts directory — it sets `STARSHIP_CONFIG` and runs `starship init` if starship is in PATH.
+Both `.bashrc` and `.zshrc` source the `aliases/` package via a glob loop over `~/.config/shell/aliases/*.sh`.
 
-On lxplus, starship isn't in PATH yet when the glob loop runs (PATH is extended by `.bashrc.local`), so lxplus starship init happens in `.bashrc.local` instead.
+Starship is initialized directly in `.zshrc` (Mac and Arch). On lxplus, starship isn't in PATH when `.bashrc` runs (PATH is extended by `.bashrc.local`), so starship init lives in `.bashrc.local` instead.
 
 Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
@@ -206,7 +206,7 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 - Shell scripts use `#!/bin/bash` (not zsh).
 - `install.sh` must work without `stow` (manual symlink fallback for lxplus/AFS).
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
-- `STARSHIP_CONFIG` is set in `prompt_active.sh` (Mac/Arch) and `.bashrc.local` (lxplus) — the config lives at `~/.config/starship/starship.toml`, not the default path.
+- `STARSHIP_CONFIG` is set in `.zshrc` (Mac/Arch) and `.bashrc.local` (lxplus) — the config lives at `~/.config/starship/starship.toml`, not the default path.
 - zoxide init must come after starship init in `.bashrc.local` / `.zshrc.local` (zoxide hooks into cd and must be last).
 
 ## Nicky's preferences

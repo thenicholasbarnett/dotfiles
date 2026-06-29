@@ -22,7 +22,7 @@ source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 │  ── Shared (all machines) ────────────────────────────
 ├── bash/               ~/.bashrc, ~/.inputrc
 ├── zsh/                ~/.zshrc
-├── shell/              ~/.config/shell/{aliases,prompts}/
+├── aliases/            ~/.config/shell/aliases/
 ├── git/                ~/.gitconfig
 ├── vim/                ~/.vimrc
 ├── tmux/               ~/.tmux.conf
@@ -62,16 +62,17 @@ The idea is that each machine stows only the packages it needs. Shared packages 
 
 | Machine | Packages |
 | :-: | - |
-| **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, ssh |
+| **All** | bash, zsh, aliases, git, vim, tmux, neovim, starship, ssh |
 | **Arch + Mac** | kitty (skipped on LXPLUS — no GUI) |
 | **Arch only** | arch (Hyprland, waybar, wofi, mako, eww, scripts) |
 | **Per machine** | arch/.zshrc.local, mac/.zshrc.local, or lxplus/.bashrc.local |
 
 ## Shell setup
 
-Both `.bashrc` and `.zshrc` source the same shared config from the `shell/` package:
+Both `.bashrc` and `.zshrc` source the shared aliases from the `aliases/` package:
 - **Aliases** — `~/.config/shell/aliases/*.sh` (platform-specific files have guards that bail out on the wrong machine)
-- **Prompt** — `~/.config/shell/prompts/prompt_active.sh` initializes starship (sets `STARSHIP_CONFIG`, runs `starship init`)
+
+Starship is initialized directly in `.zshrc` (Mac and Arch). On LXPLUS, it's initialized in `.bashrc.local` after `~/.local/bin` is added to PATH.
 
 Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 

@@ -22,16 +22,15 @@ for f in ~/.config/shell/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
 done
 
-# Source prompt utilities and active prompt
-for f in ~/.config/shell/prompts/*.sh; do
-    [[ "$f" == *bear_prompt.sh ]] && continue
-    [[ "$f" == *wild_prompt.sh ]] && continue
-    [[ "$f" == *prof_prompt.sh ]] && continue
-    [[ "$f" == *starship_prompt.sh ]] && continue
-    [ -f "$f" ] && source "$f"
-done
-
 export PATH="$HOME/.local/bin:$PATH"
+
+# Starship prompt
+if [ -z "$STARSHIP_CONFIG" ] && [ -f "$HOME/.config/starship/starship.toml" ]; then
+    export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+fi
+if command -v starship &>/dev/null; then
+    eval "$(starship init zsh)"
+fi
 
 # Source machine-local config if present
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local

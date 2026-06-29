@@ -17,12 +17,11 @@ section "File structure"
 EXPECTED_FILES=(
     install.sh
     bash/.bashrc
-    shell/.config/shell/aliases/aliases_arch.sh
-    shell/.config/shell/aliases/aliases_common.sh
-    shell/.config/shell/aliases/aliases_lxplus.sh
-    shell/.config/shell/aliases/aliases_mac.sh
-    shell/.config/shell/aliases/aliases_not_lxplus.sh
-    shell/.config/shell/prompts/prompt_active.sh
+    aliases/.config/shell/aliases/aliases_arch.sh
+    aliases/.config/shell/aliases/aliases_common.sh
+    aliases/.config/shell/aliases/aliases_lxplus.sh
+    aliases/.config/shell/aliases/aliases_mac.sh
+    aliases/.config/shell/aliases/aliases_not_lxplus.sh
     zsh/.zshrc
     git/.gitconfig
     vim/.vimrc
@@ -39,16 +38,16 @@ section "Shell syntax (bash -n)"
 SHELL_FILES=(
     install.sh
     bash/.bashrc
-    shell/.config/shell/aliases/aliases_arch.sh
-    shell/.config/shell/aliases/aliases_lxplus.sh
-    shell/.config/shell/aliases/aliases_mac.sh
-    shell/.config/shell/aliases/aliases_not_lxplus.sh
+    aliases/.config/shell/aliases/aliases_arch.sh
+    aliases/.config/shell/aliases/aliases_lxplus.sh
+    aliases/.config/shell/aliases/aliases_mac.sh
+    aliases/.config/shell/aliases/aliases_not_lxplus.sh
 )
 for f in "${SHELL_FILES[@]}"; do
     check "bash -n '$DOTFILES/$f' 2>/dev/null" "$f parses cleanly"
 done
 ZSH_ONLY_FILES=(
-    shell/.config/shell/aliases/aliases_common.sh
+    aliases/.config/shell/aliases/aliases_common.sh
     zsh/.zshrc
 )
 for f in "${ZSH_ONLY_FILES[@]}"; do
@@ -60,38 +59,38 @@ section "Alias definitions"
 
 COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts path)
 for a in "${COMMON_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\" '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
+    check "grep -q \"alias ${a}=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
         "common alias '$a' defined"
 done
 
 NOT_LXPLUS_ALIASES=(lxp lxplus)
 for a in "${NOT_LXPLUS_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
         "not-lxplus alias '$a' defined"
 done
 
 MAC_ALIASES=(code showfiles hidefiles pbp pbc brewup)
 for a in "${MAC_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh'" \
+    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_mac.sh'" \
         "mac alias '$a' defined"
 done
 
 LXPLUS_ALIASES=(scrab voms work group cq cs)
 for a in "${LXPLUS_ALIASES[@]}"; do
-    check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh'" \
+    check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
 done
 
 # ── Platform guards ───────────────────────────────────────────────────────
 section "Platform guards"
 
-check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_arch.sh' | grep -q 'return'" \
+check "head -5 '$DOTFILES/aliases/.config/shell/aliases/aliases_arch.sh' | grep -q 'return'" \
     "arch aliases have platform guard"
-check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_lxplus.sh' | grep -q 'return'" \
+check "head -5 '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh' | grep -q 'return'" \
     "lxplus aliases have platform guard"
-check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_mac.sh' | grep -q 'return'" \
+check "head -5 '$DOTFILES/aliases/.config/shell/aliases/aliases_mac.sh' | grep -q 'return'" \
     "mac aliases have platform guard"
-check "head -5 '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh' | grep -q 'return'" \
+check "head -5 '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh' | grep -q 'return'" \
     "not-lxplus aliases have platform guard"
 
 # ── Function definitions ───────────────────────────────────────────────────
@@ -99,15 +98,15 @@ section "Function definitions"
 
 COMMON_FUNCTIONS=(_ht_cmd)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
-    check "grep -q '${fn}()' '$DOTFILES/shell/.config/shell/aliases/aliases_common.sh'" \
+    check "grep -q '${fn}()' '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
 done
 
-check "grep -q '_lxp_ssh()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+check "grep -q '_lxp_ssh()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
     "function '_lxp_ssh' in aliases_not_lxplus.sh"
-check "grep -q 'command_not_found_handle()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+check "grep -q 'command_not_found_handle()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
     "function 'command_not_found_handle' in aliases_not_lxplus.sh"
-check "grep -q 'command_not_found_handler()' '$DOTFILES/shell/.config/shell/aliases/aliases_not_lxplus.sh'" \
+check "grep -q 'command_not_found_handler()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
     "function 'command_not_found_handler' in aliases_not_lxplus.sh (zsh)"
 
 # ── Git config ─────────────────────────────────────────────────────────────
@@ -129,9 +128,8 @@ check "grep -q 'set number' '$DOTFILES/vim/.vimrc'" "vim has line numbers"
 section "Stow package structure"
 
 check "[ -f '$DOTFILES/bash/.bashrc' ]" "bash package has .bashrc at root (stow-ready)"
-check "[ -d '$DOTFILES/shell' ]" "shell package directory exists"
-check "[ -d '$DOTFILES/shell/.config/shell/aliases' ]" "shell package has aliases/ (stow-ready)"
-check "[ -d '$DOTFILES/shell/.config/shell/prompts' ]" "shell package has prompts/ (stow-ready)"
+check "[ -d '$DOTFILES/aliases' ]" "aliases package directory exists"
+check "[ -d '$DOTFILES/aliases/.config/shell/aliases' ]" "aliases package has aliases/ (stow-ready)"
 check "[ -d '$DOTFILES/zsh' ]" "zsh package directory exists"
 check "[ -f '$DOTFILES/zsh/.zshrc' ]" "zsh package has .zshrc at root (stow-ready)"
 check "[ -d '$DOTFILES/git' ]" "git package directory exists"
@@ -234,7 +232,7 @@ check "bash -n '$DOTFILES/lxplus/.bashrc.local' 2>/dev/null" "lxplus/.bashrc.loc
 
 # Machine-specific content checks
 check "grep -q 'zoxide' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up zoxide"
-check "grep -q 'starship' '$DOTFILES/shell/.config/shell/prompts/prompt_active.sh'" "prompt_active.sh defaults to starship"
+check "grep -q 'starship' '$DOTFILES/zsh/.zshrc'" "zshrc initializes starship"
 check "grep -q 'brew' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up homebrew"
 check "grep -q 'zoxide' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up zoxide"
 check "grep -q 'local/bin' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local adds ~/.local/bin to PATH"
@@ -257,7 +255,7 @@ section "Install script"
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 
 # Verify install.sh references all package names
-ALL_PACKAGES="bash zsh shell git vim tmux starship neovim kitty"
+ALL_PACKAGES="bash zsh aliases git vim tmux starship neovim kitty"
 for pkg in $ALL_PACKAGES; do
     check "grep -q '$pkg' '$DOTFILES/install.sh'" "install.sh references $pkg package"
 done
@@ -269,9 +267,9 @@ check "grep -q 'SHARED_GUI=' '$DOTFILES/install.sh'" "install.sh has SHARED_GUI 
 # ── No hardcoded home paths ────────────────────────────────────────────────
 section "Portability"
 
-check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/aliases/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /Users/ paths"
-check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/shell/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
+check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/aliases/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
 
 # ── Summary ─────────────────────────────────────────────────────────────────
