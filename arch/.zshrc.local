@@ -15,6 +15,9 @@ fi
 export EDITOR=nvim
 export VISUAL=nvim
 
+# ssh-agent (systemd user service — enable once with: systemctl --user enable --now ssh-agent.service)
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
 # hyprland
 alias hr='hyprctl reload'
 
