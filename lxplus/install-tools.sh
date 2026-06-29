@@ -32,6 +32,21 @@ else
     INSTALLED=$((INSTALLED + 1))
 fi
 
+# ── Starship ───────────────────────────────────────────────────────────────
+if [ -x "$BIN_DIR/starship" ]; then
+    echo "  Starship — already installed, skipping"
+    SKIPPED=$((SKIPPED + 1))
+else
+    echo "  Starship..."
+    STARSHIP_URL="https://github.com/starship/starship/releases/latest/download/starship-x86_64-unknown-linux-musl.tar.gz"
+    curl -fsSL "$STARSHIP_URL" -o "$TMPDIR/starship.tar.gz"
+    tar -xzf "$TMPDIR/starship.tar.gz" -C "$TMPDIR"
+    cp "$TMPDIR/starship" "$BIN_DIR/starship"
+    chmod +x "$BIN_DIR/starship"
+    echo "    installed: $BIN_DIR/starship"
+    INSTALLED=$((INSTALLED + 1))
+fi
+
 # ── Zoxide ─────────────────────────────────────────────────────────────────
 if [ -x "$BIN_DIR/zoxide" ]; then
     echo "  Zoxide — already installed, skipping"
