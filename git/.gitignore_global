@@ -1,0 +1,5 @@
+# AI assistant context files — kept locally, never committed to projects
+CLAUDE.md
+.claude/
+AGENTS.md
+.agents/
