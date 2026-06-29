@@ -3,3 +3,6 @@ CLAUDE.md
 .claude/
 AGENTS.md
 .agents/
+
+# Claude Code session config
+**/.claude/settings.local.json

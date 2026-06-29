@@ -79,7 +79,8 @@ for f in \
     "$HOME/.config/shell/prompts/prof_prompt.sh" \
     "$HOME/.config/shell/prompts/prompt_utils.sh" \
     "$HOME/.config/shell/prompts/prompt_active.sh" \
-    "$HOME/.gitconfig"
+    "$HOME/.gitconfig" \
+    "$HOME/.gitignore_global"
 do
     [ -L "$f" ] && rm "$f" && echo "    removed $f"
 done
@@ -132,7 +133,9 @@ else
         ln -sf "$f" "$HOME/.config/shell/aliases/$(basename "$f")"
     done
     ln -sf "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
-    ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
+    mkdir -p "$HOME/.config/git"
+    ln -sf "$DOTFILES/git/.config/git/config" "$HOME/.config/git/config"
+    ln -sf "$DOTFILES/git/.config/git/ignore" "$HOME/.config/git/ignore"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
     ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
     mkdir -p "$HOME/.config/starship"

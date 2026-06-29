@@ -5,7 +5,6 @@
 [core]
     editor = vim
     autocrlf = input
-    excludesFile = ~/.gitignore_global
 
 [color]
     ui = auto
