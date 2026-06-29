@@ -198,6 +198,14 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 | `smart-suspend` | Smart suspend helper |
 | `waybar-sensors` | Sensor data for waybar module |
 
+## Global gitignore
+
+`git/.gitignore_global` (stowed to `~/.gitignore_global`, wired via `core.excludesFile`) hides `CLAUDE.md`, `.claude/`, `AGENTS.md`, and `.agents/` from `git status` in every repo on the machine. This keeps AI context files out of project histories without referencing them in any project's own `.gitignore`.
+
+**CLAUDE.md changes in this repo still show up.** Gitignore only suppresses *untracked* files. Since `CLAUDE.md` is already committed here, git tracks it normally — edits appear in `git status` and go into commits as usual.
+
+If you ever need to force-add a file that's covered by the global gitignore (e.g. to start tracking a new `CLAUDE.md` in some repo where you want it committed): `git add -f CLAUDE.md`.
+
 ## Key constraints
 
 - Alias files must parse in both `bash -n` and the target shell. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards.
