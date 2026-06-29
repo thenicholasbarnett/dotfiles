@@ -15,7 +15,7 @@ DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
 # ── Package lists ──────────────────────────────────────────────────────────
-SHARED="bash zsh shell git vim tmux starship txt neovim ssh"
+SHARED="bash zsh shell git vim tmux starship neovim ssh"
 SHARED_GUI="kitty"
 
 # ── Detect machine ─────────────────────────────────────────────────────────
@@ -135,17 +135,13 @@ else
     ln -sf "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
     ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
-    mkdir -p "$HOME/reference"
-    for f in "$DOTFILES"/txt/reference/*.txt; do
-        ln -sf "$f" "$HOME/reference/$(basename "$f")"
-    done
     mkdir -p "$HOME/.config/starship"
     ln -sf "$DOTFILES/starship/.config/starship/starship.toml" "$HOME/.config/starship/starship.toml"
     mkdir -p "$HOME/.config/nvim"
     ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
     ln -sf "$DOTFILES/ssh/.ssh/config" "$HOME/.ssh/config"
-    echo "  Linked: bash, shell, zsh, git, vim, tmux, txt, starship, neovim, ssh"
+    echo "  Linked: bash, shell, zsh, git, vim, tmux, starship, neovim, ssh"
 
     # GUI packages (skipped on lxplus)
     if [ "$MACHINE" != "lxplus" ]; then

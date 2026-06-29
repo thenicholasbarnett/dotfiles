@@ -29,7 +29,6 @@ source ~/.zshrc                 # or source ~/.bashrc on LXPLUS
 ├── neovim/             ~/.config/nvim/init.lua
 ├── starship/           ~/.config/starship/starship.toml
 ├── kitty/              ~/.config/kitty/kitty.conf + kitty-random, kitty-cycle-theme
-├── txt/                ~/reference/ (reference sheets for help)
 ├── ssh/                ~/.ssh/config (lxp/lxplus, GitHub, GitLab, UIC hosts)
 │
 │  ── Machine-specific ─────────────────────────────────
@@ -63,7 +62,7 @@ The idea is that each machine stows only the packages it needs. Shared packages 
 
 | Machine | Packages |
 | :-: | - |
-| **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, txt, ssh |
+| **All** | bash, zsh, shell, git, vim, tmux, neovim, starship, ssh |
 | **Arch + Mac** | kitty (skipped on LXPLUS — no GUI) |
 | **Arch only** | arch (Hyprland, waybar, wofi, mako, eww, scripts) |
 | **Per machine** | arch/.zshrc.local, mac/.zshrc.local, or lxplus/.bashrc.local |
@@ -72,7 +71,7 @@ The idea is that each machine stows only the packages it needs. Shared packages 
 
 Both `.bashrc` and `.zshrc` source the same shared config from the `shell/` package:
 - **Aliases** — `~/.config/shell/aliases/*.sh` (platform-specific files have guards that bail out on the wrong machine)
-- **Prompts** — `~/.config/shell/prompts/*.sh` (fancy prompts loaded on demand)
+- **Prompt** — `~/.config/shell/prompts/prompt_active.sh` initializes starship (sets `STARSHIP_CONFIG`, runs `starship init`)
 
 Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
@@ -205,32 +204,6 @@ Any number works — handled via `command_not_found_handle` (bash) / `command_no
 
 </details>
 
-### Prompts
-
-```bash
-prompt bear       # reactive bear with rolling face, color, position
-prompt wild       # 90-face rotating cast (bears, cats, kaomoji)
-prompt prof       # clean transient prompt (directory above, pink >)
-prompt starship   # starship (requires binary)
-prompt random     # randomly pick one
-prompt lame       # restore plain default
-```
-
-Starship is the default on Arch (initialized in `.zshrc.local`). On LXPLUS it activates via `.bashrc.local`. On Mac you can switch with `prompt starship`.
-
-## Reference sheets
-
-```bash
-help s    # shell
-help v    # vim
-help t    # tmux
-help n    # neovim
-help a    # aliases
-help c    # claude
-help to   # tools (rg, fd, fzf, bat, zoxide, yazi)
-help k    # keybindings (auto-detects: Hyprland on Arch, macOS on Mac)
-```
-
 ## Tools
 
 <details>
@@ -312,7 +285,7 @@ The `arch/` package includes:
 - **Wofi** — app launcher config + glass pill CSS
 - **Mako** — notification daemon config
 - **Eww** — widgets (power menu, wallpaper picker)
-- **14 scripts** — lock, video-wallpaper, border-colors, power-menu, ref, kitty-random, and more
+- **13 scripts** — lock, video-wallpaper, border-colors, power-menu, kitty-random, and more
 
 #### Keybindings
 
@@ -432,10 +405,10 @@ Seven screenprints from the 1979 Grapes series — numbered 01 through 07.
 ## Testing
 
 ```bash
-./test.sh    # 250+ checks: file structure, syntax, aliases, stow layout, portability
+./test.sh    # 190+ checks: file structure, syntax, aliases, stow layout, portability
 ```
 
-Validates: stow package structure, shell syntax (`bash -n` / `zsh -n`), no hardcoded paths, alias guards, prompt state management, reference sheet presence, and more.
+Validates: stow package structure, shell syntax (`bash -n` / `zsh -n`), no hardcoded paths, alias guards, and more.
 
 ## Updating
 

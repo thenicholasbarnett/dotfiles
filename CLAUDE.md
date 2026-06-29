@@ -14,7 +14,7 @@ Dotfiles for three machines: **love** (Arch Linux), a **MacBook**, and **lxplus*
 ./test.sh             # validate structure, syntax, aliases, stow layout
 ```
 
-No build step. After editing any `.sh` file, test with `./test.sh` and verify syntax with `bash -n <file>` (or `zsh -n` for files with zsh-only syntax like `prof_prompt.sh` and `aliases_common.sh`).
+No build step. After editing any `.sh` file, test with `./test.sh` and verify syntax with `bash -n <file>` (or `zsh -n` for files with zsh-only syntax like `aliases_common.sh`).
 
 ## Architecture
 
@@ -31,14 +31,13 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
-| `txt` | `~/reference/` | Reference sheets for `help` command |
 | `ssh` | `~/.ssh/config` | Full SSH config: `lxp`/`lxplus` → lxplus.cern.ch, GitHub, GitLab, UIC hosts |
 
 ### Machine-specific packages
 
 | Package | Stows to | What |
 |---|---|---|
-| `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 14 desktop scripts, zshrc.local, full system packages via install-tools.sh |
+| `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 13 desktop scripts, zshrc.local, full system packages via install-tools.sh |
 | `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, fzf, CLI tools via install-tools.sh (brew) |
 | `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, starship, zoxide, static binaries via install-tools.sh |
 
@@ -48,25 +47,25 @@ Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-l
 
 - `pictures/warhol/` — Warhol art collection (Endangered Species, Space Fruit, Grapes). Not stowed, travels with the repo.
 - `install.sh` — machine detection + stow (or manual symlink fallback for lxplus/AFS)
-- `test.sh` — validates everything (250+ tests)
+- `test.sh` — validates everything (190+ tests)
 
 ## Shell architecture
 
-Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops over `~/.config/shell/aliases/*.sh` and `~/.config/shell/prompts/*.sh`. The sourcing loop skips individual prompt files (bear, wild, prof, starship) so only `prompt_active.sh` and `prompt_utils.sh` load at startup. `prompt_active.sh` defaults to starship (sources `starship_prompt.sh` if starship is available, lame mode fallback). It also sets `STARSHIP_CONFIG` if the config exists at the non-default path. Switch prompts on demand via `prompt bear/wild/prof/starship/random/lame`.
+Both `.bashrc` and `.zshrc` source the shared `shell/` package via glob loops over `~/.config/shell/aliases/*.sh` and `~/.config/shell/prompts/*.sh`. Only `prompt_active.sh` lives in the prompts directory — it sets `STARSHIP_CONFIG` and runs `starship init` if starship is in PATH.
+
+On lxplus, starship isn't in PATH yet when the glob loop runs (PATH is extended by `.bashrc.local`), so lxplus starship init happens in `.bashrc.local` instead.
 
 Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
 
 **Platform aliases:** All alias files live in the shared `shell/` package. Each platform-specific file has a guard that bails out on the wrong machine — `aliases_arch.sh` exits if not hostname "love", `aliases_lxplus.sh` exits if not `*.cern.ch`, `aliases_not_lxplus.sh` exits if on lxplus. All files get stowed everywhere, only the relevant ones execute.
 
-**Sourcing order:** Files source alphabetically by glob. `prompt_active.sh` loads before `prompt_utils.sh`, so `_ORIG_PS1` capture lives in `prompt_active.sh`.
-
-**Cross-shell compatibility:** Alias and prompt files must parse in both bash and zsh. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards. Regex captures use `${BASH_REMATCH[N]:-${match[N]}}` to work in both shells (see `_ht_cmd` and `_lxp_ssh`).
+**Cross-shell compatibility:** Alias files must parse in both bash and zsh. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards. Regex captures use `${BASH_REMATCH[N]:-${match[N]}}` to work in both shells (see `_ht_cmd` and `_lxp_ssh`).
 
 ### Alias files
 
 | File | Guard | What |
 |---|---|---|
-| `aliases_common.sh` | none | Navigation, git, tmux, `help`, `prompt`, `_ht_cmd` (head/tail), `kk`/`_kk_cmd` (command copy), `_clip` (clipboard helper) |
+| `aliases_common.sh` | none | Navigation, git, tmux, shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail), `kk`/`_kk_cmd` (command copy), `_clip` (clipboard helper) |
 | `aliases_arch.sh` | `/etc/arch-release` | `k`/`kn` (kitty screen copy), `_kitty_copy_cmd` |
 | `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
 | `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`), `lxp`/`lxplus` (node SSH), `lxq` |
@@ -113,24 +112,6 @@ Initialization order matters:
 2. EDITOR/VISUAL (nvim if available, vim fallback)
 3. `STARSHIP_CONFIG` + starship init
 4. zoxide init (must be last — hooks into cd)
-
-## Reference sheets
-
-The `help` function (in `aliases_common.sh`) reads `*-reference.txt` from `$REFERENCE_SHEETS_DIR` (defaults to `~/reference/`).
-
-| Sheet | Shortcut |
-|---|---|
-| `shell-reference.txt` | `help s` |
-| `vim-reference.txt` | `help v` |
-| `tmux-reference.txt` | `help t` |
-| `neovim-reference.txt` | `help n` |
-| `alias-reference.txt` | `help a` |
-| `claude-reference.txt` | `help c` |
-| `tools-reference.txt` | `help to` |
-| `keybindings-arch-reference.txt` | `help k` (auto-detected on arch) |
-| `keybindings-mac-reference.txt` | `help k` (auto-detected on mac) |
-
-On lxplus, `help k` prints a message pointing to `help v`, `help t`, `help s` instead.
 
 ## Machine setup guides
 
@@ -214,21 +195,18 @@ The `arch/` package contains the full Hyprland desktop environment config. Key d
 | `mousepad-toggle` | Focus existing Mousepad or launch new one (Super+M) |
 | `spotify-toggle` | Launch or focus Spotify (Super+Shift+M) |
 | `power-menu` | eww pie menu: logout, suspend, reboot, shutdown (Super+Q) |
-| `ref` | Floating kitty window with reference sheets (Catppuccin Latte theme) |
 | `smart-suspend` | Smart suspend helper |
 | `waybar-sensors` | Sensor data for waybar module |
 
 ## Key constraints
 
-- All prompt and alias files must parse in both `bash -n` and the target shell. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards.
+- Alias files must parse in both `bash -n` and the target shell. Zsh-only syntax must be behind `[ -n "$ZSH_VERSION" ]` guards.
 - Regex captures must use `${BASH_REMATCH[N]:-${match[N]}}` for bash/zsh compatibility.
 - No hardcoded `/Users/` or `/home/` paths — test suite enforces portability.
 - Shell scripts use `#!/bin/bash` (not zsh).
-- `prompt lame` must restore `_ORIG_PS1` and unset all state for every prompt mode.
-- Bear and wild prompt face pools use weighted case statements; pool size constants must match case entry counts.
 - `install.sh` must work without `stow` (manual symlink fallback for lxplus/AFS).
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
-- `STARSHIP_CONFIG` must be exported in every machine-local config (config is in a subdirectory, not the default path).
+- `STARSHIP_CONFIG` is set in `prompt_active.sh` (Mac/Arch) and `.bashrc.local` (lxplus) — the config lives at `~/.config/starship/starship.toml`, not the default path.
 - zoxide init must come after starship init in `.bashrc.local` / `.zshrc.local` (zoxide hooks into cd and must be last).
 
 ## Nicky's preferences

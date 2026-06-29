@@ -15,9 +15,6 @@ fi
 export EDITOR=nvim
 export VISUAL=nvim
 
-# reference sheets
-export REFERENCE_SHEETS_DIR="$HOME/reference"
-
 # hyprland
 alias hr='hyprctl reload'
 

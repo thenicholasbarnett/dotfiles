@@ -374,13 +374,6 @@ hl.window_rule({
     float = true,
 })
 
-hl.window_rule({
-    name  = "float-ref",
-    match = { class = "ref-popup" },
-    float = true,
-    size  = "900 700",
-})
-
 
 
 local suppressMaximizeRule = hl.window_rule({
