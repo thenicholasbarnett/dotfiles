@@ -85,7 +85,7 @@ do
 done
 
 # Back up existing rc files that would conflict with stow
-for f in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME/.tmux.conf" "$HOME/.zshrc.local" "$HOME/.bashrc.local"; do
+for f in "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$HOME/.gitconfig" "$HOME/.tmux.conf" "$HOME/.zshrc.local" "$HOME/.bashrc.local"; do
     if [ -f "$f" ] && [ ! -L "$f" ]; then
         mv "$f" "${f}.bak"
         echo "    backed up $f → ${f}.bak"
@@ -125,6 +125,7 @@ else
     echo "  stow not found — falling back to manual symlinks"
 
     # Shared packages
+    ln -sf "$DOTFILES/bash/.bash_profile" "$HOME/.bash_profile"
     ln -sf "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
     ln -sf "$DOTFILES/bash/.inputrc" "$HOME/.inputrc"
     for f in "$DOTFILES"/aliases/.config/shell/aliases/*.sh; do
