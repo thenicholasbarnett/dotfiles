@@ -27,6 +27,25 @@ alias tt='tmux new-session -A -D -s'
 alias td='tmux kill-session -t'
 alias ts='tmux ls'
 
+# lxplus SSH shortcuts
+alias lxp='ssh nbarnett@lxplus.cern.ch'
+alias lxplus='ssh nbarnett@lxplus.cern.ch'
+
+_lxp_ssh() {
+    local cmd="$1"
+    local node=""
+    if [[ "$cmd" =~ ^lxp([0-9]+)$ ]]; then
+        node="${BASH_REMATCH[1]:-${match[1]}}"
+    elif [[ "$cmd" =~ ^lxplus([0-9]+)$ ]]; then
+        node="${BASH_REMATCH[1]:-${match[1]}}"
+    fi
+    if [ -n "$node" ]; then
+        ssh nbarnett@lxplus${node}.cern.ch
+        return 0
+    fi
+    return 1
+}
+
 # Misc
 alias path='echo $PATH | tr ":" "\n"'
 # head/tail shortcuts — bare h/t default to 20 lines

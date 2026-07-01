@@ -57,16 +57,10 @@ done
 # ── Alias definitions ──────────────────────────────────────────────────────
 section "Alias definitions"
 
-COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts path)
+COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts lxp lxplus path)
 for a in "${COMMON_ALIASES[@]}"; do
     check "grep -q \"alias ${a}=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
         "common alias '$a' defined"
-done
-
-NOT_LXPLUS_ALIASES=(lxp lxplus)
-for a in "${NOT_LXPLUS_ALIASES[@]}"; do
-    check "grep -q \"alias ${a}=\\|alias '${a}'=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
-        "not-lxplus alias '$a' defined"
 done
 
 MAC_ALIASES=(code showfiles hidefiles pbp pbc brewup)
@@ -96,14 +90,12 @@ check "head -5 '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh' |
 # ── Function definitions ───────────────────────────────────────────────────
 section "Function definitions"
 
-COMMON_FUNCTIONS=(_ht_cmd)
+COMMON_FUNCTIONS=(_ht_cmd _lxp_ssh)
 for fn in "${COMMON_FUNCTIONS[@]}"; do
     check "grep -q '${fn}()' '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
         "function '$fn' in aliases_common.sh"
 done
 
-check "grep -q '_lxp_ssh()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
-    "function '_lxp_ssh' in aliases_not_lxplus.sh"
 check "grep -q 'command_not_found_handle()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
     "function 'command_not_found_handle' in aliases_not_lxplus.sh"
 check "grep -q 'command_not_found_handler()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
