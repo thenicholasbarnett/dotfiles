@@ -1,6 +1,7 @@
 # .zshrc
 
-unsetopt BEEP
+unsetopt BEEP LIST_BEEP HIST_BEEP
+setopt MENU_COMPLETE
 
 # Conda (macOS only)
 if [[ "$OSTYPE" == darwin* ]]; then
