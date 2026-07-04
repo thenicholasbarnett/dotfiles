@@ -48,6 +48,7 @@ Each machine package has `install-tools.sh` (not stowed — excluded by `.stow-l
 - `img/warhol/` — Warhol art collection (Endangered Species, Space Fruit, Grapes). Not stowed, travels with the repo.
 - `install.sh` — machine detection + stow (or manual symlink fallback for lxplus/AFS)
 - `test.sh` — validates everything (190+ tests)
+- `CODE_STYLE.md` — Nicky's general coding-voice reference (spacing/braces, comment brevity, casts, no-AI-attribution). Not stowed; read directly before writing code in any repo. Referenced from the global `~/CLAUDE.md`.
 
 ## Shell architecture
 
