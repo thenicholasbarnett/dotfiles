@@ -40,3 +40,5 @@ alias 'lxq'='hostname'
 # Condor / CRAB
 alias cq='condor_q'
 alias cs='crab status'
+alias crm='condor_rm'
+alias crma='condor_rm -all'
