@@ -68,7 +68,7 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 | `aliases_common.sh` | none | Navigation, git, tmux, shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail), `kk`/`_kk_cmd` (command copy), `_clip` (clipboard helper) |
 | `aliases_arch.sh` | `/etc/arch-release` | `k`/`kn` (kitty screen copy), `_kitty_copy_cmd` |
 | `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
-| `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`), `lxp`/`lxplus` (node SSH), `lxq` |
+| `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`, `crm`, `crma`), `lxp`/`lxplus` (node SSH), `lxq` |
 | `aliases_not_lxplus.sh` | not on lxplus | `lxp`/`lxplus` (SSH to CERN), `_lxp_ssh` for numbered nodes |
 
 ### lxplus SSH shortcuts
