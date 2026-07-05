@@ -15,6 +15,13 @@ export X509_USER_PROXY=~/tmp/x509up_u164661
 GROUP_DIR='/eos/cms/store/group/phys_heavyions/nbarnett'
 WORK_DIR='/afs/cern.ch/work/n/nbarnett'
 
+# clear old aliases of the same name -- an alias for "group"/"work" from a
+# prior sourcing of this file (e.g. before this function-based rewrite)
+# would otherwise get expanded first and break the function definitions
+# below with a syntax error, since alias expansion runs before bash
+# recognizes a same-named function definition
+unalias group work home 2>/dev/null
+
 _dircmd_cd() {
     local base="$1"; shift
     if [[ -n "$1" ]]; then
