@@ -69,7 +69,7 @@ for a in "${MAC_ALIASES[@]}"; do
         "mac alias '$a' defined"
 done
 
-LXPLUS_ALIASES=(scrab voms work group cq cs)
+LXPLUS_ALIASES=(scrab voms cq cs)
 for a in "${LXPLUS_ALIASES[@]}"; do
     check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
@@ -100,6 +100,14 @@ check "grep -q 'command_not_found_handle()' '$DOTFILES/aliases/.config/shell/ali
     "function 'command_not_found_handle' in aliases_not_lxplus.sh"
 check "grep -q 'command_not_found_handler()' '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
     "function 'command_not_found_handler' in aliases_not_lxplus.sh (zsh)"
+
+LXPLUS_DIR_FUNCTIONS=(group work home)
+for fn in "${LXPLUS_DIR_FUNCTIONS[@]}"; do
+    check "grep -q '${fn}() {' '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh'" \
+        "function '$fn' in aliases_lxplus.sh"
+done
+check "grep -q '_dircmd_complete()' '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh'" \
+    "function '_dircmd_complete' in aliases_lxplus.sh"
 
 # ── Git config ─────────────────────────────────────────────────────────────
 section "Git config"

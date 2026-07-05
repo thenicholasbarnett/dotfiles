@@ -9,9 +9,44 @@ alias voms='voms-proxy-init --rfc --voms cms -valid 192:00'
 # Grid proxy
 export X509_USER_PROXY=~/tmp/x509up_u164661
 
-# Directory shortcuts
-alias work='cd /afs/cern.ch/work/n/nbarnett'
-alias group='cd /eos/cms/store/group/phys_heavyions/nbarnett'
+# Directory shortcuts: group/work/home are functions, not plain aliases --
+# `group sub/dir` cd's into a subpath and (bash only) tab-completes real
+# subdirectories via _dircmd_complete below.
+GROUP_DIR='/eos/cms/store/group/phys_heavyions/nbarnett'
+WORK_DIR='/afs/cern.ch/work/n/nbarnett'
+
+_dircmd_cd() {
+    local base="$1"; shift
+    if [[ -n "$1" ]]; then
+        cd "${base}/$1"
+    else
+        cd "$base"
+    fi
+}
+
+group() { _dircmd_cd "$GROUP_DIR" "$@"; }
+work() { _dircmd_cd "$WORK_DIR" "$@"; }
+home() { _dircmd_cd "$HOME" "$@"; }
+
+if [[ -n "$BASH_VERSION" ]]; then
+    _dircmd_complete() {
+        local cur base
+        cur="${COMP_WORDS[COMP_CWORD]}"
+        case "${COMP_WORDS[0]}" in
+            group) base="$GROUP_DIR" ;;
+            work) base="$WORK_DIR" ;;
+            home) base="$HOME" ;;
+            *) return 1 ;;
+        esac
+        local match matches=()
+        while IFS= read -r match; do
+            matches+=("${match#"${base}/"}/")
+        done < <(compgen -d -- "${base}/${cur}")
+        COMPREPLY=("${matches[@]}")
+        compopt -o nospace 2>/dev/null
+    }
+    complete -F _dircmd_complete group work home
+fi
 
 _lxplus_command_not_found() {
     local shell_name="$1"; shift
