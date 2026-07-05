@@ -227,3 +227,4 @@ If you ever need to force-add a file that's covered by the global gitignore (e.g
 - Machine names follow an emotional theme: love (Arch), Happy (Ubuntu)
 - Prefers Ctrl+C/V for copy/paste everywhere
 - Aesthetics matter — naming, theming, and fun stuff are not dismissible
+- Use `Foo`/`Bar`/`Baz`-style metasyntactic placeholder names in made-up code examples — enjoys running across them
