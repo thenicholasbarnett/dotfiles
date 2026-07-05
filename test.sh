@@ -23,7 +23,7 @@ EXPECTED_FILES=(
     aliases/.config/shell/aliases/aliases_mac.sh
     aliases/.config/shell/aliases/aliases_not_lxplus.sh
     zsh/.zshrc
-    git/.gitconfig
+    git/.config/git/config
     vim/.vimrc
 )
 for f in "${EXPECTED_FILES[@]}"; do
@@ -112,12 +112,12 @@ check "grep -q '_dircmd_complete()' '$DOTFILES/aliases/.config/shell/aliases/ali
 # ── Git config ─────────────────────────────────────────────────────────────
 section "Git config"
 
-check "grep -q '^\[user\]' '$DOTFILES/git/.gitconfig'" "git config has [user] section"
-check "grep -q 'name = ' '$DOTFILES/git/.gitconfig'" "git config has user.name"
-check "grep -q 'email = ' '$DOTFILES/git/.gitconfig'" "git config has user.email"
-check "grep -q '^\[core\]' '$DOTFILES/git/.gitconfig'" "git config has [core] section"
-check "grep -q '^\[alias\]' '$DOTFILES/git/.gitconfig'" "git config has [alias] section"
-check "grep -q 'defaultBranch = main' '$DOTFILES/git/.gitconfig'" "default branch is main"
+check "grep -q '^\[user\]' '$DOTFILES/git/.config/git/config'" "git config has [user] section"
+check "grep -q 'name = ' '$DOTFILES/git/.config/git/config'" "git config has user.name"
+check "grep -q 'email = ' '$DOTFILES/git/.config/git/config'" "git config has user.email"
+check "grep -q '^\[core\]' '$DOTFILES/git/.config/git/config'" "git config has [core] section"
+check "grep -q '^\[alias\]' '$DOTFILES/git/.config/git/config'" "git config has [alias] section"
+check "grep -q 'defaultBranch = main' '$DOTFILES/git/.config/git/config'" "default branch is main"
 
 # ── Vim config ─────────────────────────────────────────────────────────────
 section "Vim config"
@@ -133,7 +133,7 @@ check "[ -d '$DOTFILES/aliases/.config/shell/aliases' ]" "aliases package has al
 check "[ -d '$DOTFILES/zsh' ]" "zsh package directory exists"
 check "[ -f '$DOTFILES/zsh/.zshrc' ]" "zsh package has .zshrc at root (stow-ready)"
 check "[ -d '$DOTFILES/git' ]" "git package directory exists"
-check "[ -f '$DOTFILES/git/.gitconfig' ]" "git package has .gitconfig at root (stow-ready)"
+check "[ -f '$DOTFILES/git/.config/git/config' ]" "git package has config at XDG path (stow-ready)"
 check "[ -d '$DOTFILES/vim' ]" "vim package directory exists"
 check "[ -f '$DOTFILES/vim/.vimrc' ]" "vim package has .vimrc at root (stow-ready)"
 check "[ -d '$DOTFILES/kitty' ]" "kitty package directory exists"
@@ -244,10 +244,10 @@ check "grep -q 'detect_machine' '$DOTFILES/install.sh'" "install.sh has machine 
 # ── Pictures (non-stow image storage) ─────────────────────────────────────
 section "Pictures directory"
 
-check "[ -d '$DOTFILES/pictures/warhol' ]" "pictures/warhol/ exists"
-check "[ -d '$DOTFILES/pictures/warhol/endangered-species' ]" "pictures/warhol/endangered-species/ exists"
-check "[ -d '$DOTFILES/pictures/warhol/space-fruit' ]" "pictures/warhol/space-fruit/ exists"
-check "[ -d '$DOTFILES/pictures/warhol/grapes' ]" "pictures/warhol/grapes/ exists"
+check "[ -d '$DOTFILES/img/warhol' ]" "img/warhol/ exists"
+check "[ -d '$DOTFILES/img/warhol/endangered-species' ]" "img/warhol/endangered-species/ exists"
+check "[ -d '$DOTFILES/img/warhol/space-fruit' ]" "img/warhol/space-fruit/ exists"
+check "[ -d '$DOTFILES/img/warhol/grapes' ]" "img/warhol/grapes/ exists"
 
 # ── Install script sanity ──────────────────────────────────────────────────
 section "Install script"
