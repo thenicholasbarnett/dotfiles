@@ -6,6 +6,7 @@
     editor = vim
     autocrlf = input
 	hooksPath = ~/.config/git/hooks
+	excludesfile = ~/.config/git/ignore
 
 [color]
     ui = auto

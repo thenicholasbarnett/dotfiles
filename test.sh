@@ -149,6 +149,9 @@ check "[ -f '$DOTFILES/starship/.config/starship/starship.toml' ]" "starship pac
 check "[ -d '$DOTFILES/kitty/.local/bin' ]" "kitty package has .local/bin/ (stow-ready)"
 check "[ -f '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty package has kitty-random"
 check "[ -x '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty-random is executable"
+check "[ -d '$DOTFILES/claude/.claude' ]" "claude package has .claude/ (stow-ready)"
+check "[ -f '$DOTFILES/claude/.claude/statusline-command.sh' ]" "claude package has statusline-command.sh"
+check "bash -n '$DOTFILES/claude/.claude/statusline-command.sh'" "statusline-command.sh has valid bash syntax"
 
 # ── Arch-only packages ─────────────────────────────────────────────────────
 section "Arch-only packages"
@@ -255,7 +258,7 @@ section "Install script"
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 
 # Verify install.sh references all package names
-ALL_PACKAGES="bash zsh aliases git vim tmux starship neovim kitty"
+ALL_PACKAGES="bash zsh aliases git vim tmux starship neovim kitty claude"
 for pkg in $ALL_PACKAGES; do
     check "grep -q '$pkg' '$DOTFILES/install.sh'" "install.sh references $pkg package"
 done

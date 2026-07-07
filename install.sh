@@ -15,7 +15,7 @@ DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
 # ── Package lists ──────────────────────────────────────────────────────────
-SHARED="bash zsh aliases git vim tmux starship neovim ssh"
+SHARED="bash zsh aliases git vim tmux starship neovim ssh claude"
 SHARED_GUI="kitty"
 
 # ── Detect machine ─────────────────────────────────────────────────────────
@@ -144,7 +144,9 @@ else
     ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
     ln -sf "$DOTFILES/ssh/.ssh/config" "$HOME/.ssh/config"
-    echo "  Linked: bash, aliases, zsh, git, vim, tmux, starship, neovim, ssh"
+    mkdir -p "$HOME/.claude"
+    ln -sf "$DOTFILES/claude/.claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
+    echo "  Linked: bash, aliases, zsh, git, vim, tmux, starship, neovim, ssh, claude"
 
     # GUI packages (skipped on lxplus)
     if [ "$MACHINE" != "lxplus" ]; then

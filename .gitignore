@@ -1,0 +1,7 @@
+# ~/.config/git/ignore (the "git" package, wired via core.excludesfile)
+# hides any .claude/ directory machine-wide, to keep AI-assistant context
+# files out of project repos. The claude/ package here intentionally nests
+# a real .claude/ dir (mirrors ~/.claude/ for stow) — re-allow it so its
+# contents stay tracked on every clone.
+!/claude/.claude/
+!/claude/.claude/**
