@@ -5,10 +5,14 @@ scan_timeout = 500
 format = """
 $username\
 $hostname\
+${custom.tmux}\
 $directory\
+$package\
+$env_var\
 $git_branch\
 $git_state\
 $git_status\
+$git_metrics\
 $cmd_duration\
 $line_break\
 $python\
@@ -16,6 +20,28 @@ $character"""
 
 [directory]
 style = "blue"
+
+[package]
+format = "[$version]($style) "
+style = "bright-black"
+
+[env_var]
+variable = "CMSSW_VERSION"
+format = "[$env_value]($style) "
+style = "bright-black"
+
+[git_metrics]
+format = '([+$added]($added_style) )([-$deleted]($deleted_style) )'
+added_style = "green"
+deleted_style = "red"
+only_nonzero_diffs = true
+disabled = false
+
+[custom.tmux]
+command = "tmux ls 2>/dev/null | wc -l | tr -d ' '"
+when = "tmux ls >/dev/null 2>&1"
+format = "[⧉ $output]($style) "
+style = "magenta"
 
 [character]
 success_symbol = "[❯](purple)"
