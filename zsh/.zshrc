@@ -23,6 +23,11 @@ for f in ~/.config/shell/aliases/*.sh; do
     [ -f "$f" ] && source "$f"
 done
 
+# Source functions
+for f in ~/.config/shell/functions/*.sh; do
+    [ -f "$f" ] && source "$f"
+done
+
 export PATH="$HOME/.local/bin:$PATH"
 
 # Starship prompt
