@@ -79,6 +79,7 @@ for f in \
     "$HOME/.config/shell/prompts/prof_prompt.sh" \
     "$HOME/.config/shell/prompts/prompt_utils.sh" \
     "$HOME/.config/shell/prompts/prompt_active.sh" \
+    "$HOME/.config/shell/prompts/starship_prompt.sh" \
     "$HOME/.gitconfig" \
     "$HOME/.gitignore_global"
 do
@@ -93,7 +94,7 @@ for f in "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$H
     fi
 done
 
-mkdir -p "$HOME/.config/shell/aliases"
+mkdir -p "$HOME/.config/shell/aliases" "$HOME/.config/shell/functions"
 
 if command -v stow &>/dev/null; then
     # ── Shared packages (all machines) ─────────────────────────────────────
@@ -138,8 +139,13 @@ else
     ln -sf "$DOTFILES/git/.config/git/ignore" "$HOME/.config/git/ignore"
     ln -sf "$DOTFILES/vim/.vimrc" "$HOME/.vimrc"
     ln -sf "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
-    mkdir -p "$HOME/.config/starship"
-    ln -sf "$DOTFILES/starship/.config/starship/starship.toml" "$HOME/.config/starship/starship.toml"
+    mkdir -p "$HOME/.config/starship" "$HOME/.config/shell/functions"
+    for f in "$DOTFILES"/starship/.config/starship/*.toml; do
+        ln -sf "$f" "$HOME/.config/starship/$(basename "$f")"
+    done
+    for f in "$DOTFILES"/starship/.config/shell/functions/*.sh; do
+        ln -sf "$f" "$HOME/.config/shell/functions/$(basename "$f")"
+    done
     mkdir -p "$HOME/.config/nvim"
     ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"

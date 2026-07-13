@@ -1,0 +1,91 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+scan_timeout = 500
+
+format = """
+$username\
+$hostname\
+${custom.tmux}\
+$directory\
+$package\
+$env_var\
+$git_branch\
+$git_state\
+$git_status\
+$git_metrics\
+$cmd_duration\
+$line_break\
+$python\
+$character"""
+
+[hostname]
+format = "[$ssh_symbol$hostname]($style) "
+
+[directory]
+style = "blue"
+
+[package]
+format = "[$version]($style) "
+style = "bright-black"
+
+[env_var]
+variable = "CMSSW_VERSION"
+format = "[$env_value]($style) "
+style = "bright-black"
+
+[git_metrics]
+format = '([+$added]($added_style) )([-$deleted]($deleted_style) )'
+added_style = "green"
+deleted_style = "red"
+only_nonzero_diffs = true
+disabled = false
+
+[custom.tmux]
+command = "tmux ls 2>/dev/null | wc -l | tr -d ' '"
+when = "tmux ls >/dev/null 2>&1"
+format = "[⧉ $output]($style) "
+style = "magenta"
+
+[custom.git_tag]
+command = '''
+tag=$(git describe --tags --abbrev=0 2>/dev/null)
+count=$(git rev-list --count "$tag"..HEAD 2>/dev/null)
+if [ "$count" -gt 0 ]; then printf '%s +%s' "$tag" "$count"; else printf '%s' "$tag"; fi
+'''
+when = "git describe --tags --abbrev=0 >/dev/null 2>&1"
+format = " [$output]($style) "
+style = "208"
+
+[character]
+success_symbol = "[❯](purple)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
+
+[git_branch]
+format = "[$branch]($style)"
+style = "bright-black"
+
+[git_status]
+format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
+style = "cyan"
+conflicted = "​"
+untracked = "​"
+modified = "​"
+staged = "​"
+renamed = "​"
+deleted = "​"
+stashed = "≡"
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bright-black"
+
+[cmd_duration]
+format = "[$duration]($style) "
+style = "yellow"
+
+[python]
+format = "[$virtualenv]($style) "
+style = "bright-black"
+detect_extensions = []
+detect_files = []
