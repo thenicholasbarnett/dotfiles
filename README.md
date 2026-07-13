@@ -114,6 +114,7 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 | `tt <name>` | create or attach to session |
 | `td <name>` | kill session |
 | `ts` | list sessions |
+| `tmux-scratch` | auto-named (`scratch`/`scratch0`/`scratch1`/...) throwaway session on its own socket, self-destructs on detach. Optionally pass a conf file to test: `tmux-scratch ~/some.conf` |
 
 </details>
 
@@ -128,19 +129,6 @@ Machine-local config at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` so
 | `t file.log` | `tail -n 20 file.log` |
 | `h50 file.cpp` | `head -n 50 file.cpp` |
 | `t100 file.log` | `tail -n 100 file.log` |
-
-</details>
-
-<details>
-<summary>Copy to clipboard</summary>
-
-Copy previous commands to clipboard. Works on Arch (`wl-copy`) and Mac (`pbcopy`).
-
-| You type | What it does |
-|:-:|---|
-| `kk` | copy last command to clipboard |
-| `kk 3` or `kk3` | copy 3rd last command |
-| `kk 10 12` | copy 10th to 12th last commands (inclusive) |
 
 </details>
 
@@ -250,19 +238,24 @@ The config lives at `~/.config/starship/starship.toml` (not the default path), s
 <details>
 <summary>Tmux</summary>
 
-Prefix: **Ctrl+Space** (not the default Ctrl+B)
+Prefix: **Ctrl+a** (not the default Ctrl+B)
 
 | Key | Action |
 |:-:|---|
-| `\|` | horizontal split (current path) |
+| `\\` | horizontal split (current path) |
 | `-` | vertical split (current path) |
 | `h` / `j` / `k` / `l` | pane navigation (vim-style) |
 | `H` / `J` / `K` / `L` | pane resizing (repeatable) |
 | `Enter` | enter copy mode |
 | `v` (in copy mode) | begin selection |
 | `y` (in copy mode) | copy selection |
+| `r` | reload `~/.tmux.conf` |
+| `R` | reload the plugin-sandbox `.tmux.test.conf` |
+| `p` / `P` / `_` | pomodoro toggle / cancel / skip |
+| `w` | toggle the weather readout in the status bar (geolocates off IP, no hardcoded city) |
+| `g` | toggle peacock — colors the status bar + active pane border based on a hash of the session name, off by default. Rename a session (`prefix $`) to get a new color |
 
-Mouse support, 50k scrollback, windows start at 1.
+Mouse support, 50k scrollback, windows start at 1. Pomodoro/weather/peacock are wired in manually (git-clone-if-missing + `run`), no plugin manager. `~/.dotfiles/tmux/.tmux.test.conf` is a separate, unstowed sandbox config (TPM + more plugins) for trying things out before they land here — see `CLAUDE.md` for how to launch it.
 
 </details>
 

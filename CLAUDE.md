@@ -27,7 +27,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `aliases` | `~/.config/shell/aliases/` | Shared aliases (all shells) |
 | `git` | `~/.config/git/config`, `~/.config/git/ignore` | Git config + global gitignore (XDG) |
 | `vim` | `~/.vimrc` | Vim config (portable) |
-| `tmux` | `~/.tmux.conf` | Tmux config (Ctrl+Space prefix) |
+| `tmux` | `~/.tmux.conf` | Tmux config (C-a prefix) — see Tmux config section below |
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
@@ -66,7 +66,7 @@ Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `
 
 | File | Guard | What |
 |---|---|---|
-| `aliases_common.sh` | none | Navigation, git, tmux, shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail), `kk`/`_kk_cmd` (command copy), `_clip` (clipboard helper) |
+| `aliases_common.sh` | none | Navigation, git, tmux (`tt`/`td`/`ts`, `tmux-scratch`), shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail), `_clip`/`clip` (clipboard helper) |
 | `aliases_arch.sh` | `/etc/arch-release` | `k`/`kn` (kitty screen copy), `_kitty_copy_cmd` |
 | `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
 | `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`, `crm`, `crma`), `lxp`/`lxplus` (node SSH), `lxq` |
@@ -90,9 +90,24 @@ Numbered variants (any digits) work via `command_not_found_handle` (bash) / `com
 
 Both `aliases_lxplus.sh` and `aliases_not_lxplus.sh` define `command_not_found_handle` (bash) and/or `command_not_found_handler` (zsh). These catch these patterns:
 - **Head/tail shortcuts**: `h file.txt` → `head -n 20`, `t file.log` → `tail -n 20` (bare aliases); `h50`/`t50` with any number via `_ht_cmd`
-- **Command copy**: `kk3` → copy 3rd last command to clipboard via `_kk_cmd` (Mac + Arch only, needs `wl-copy` or `pbcopy`)
 - **Kitty screen copy**: `k15` → copy last 15 screen lines via `_kitty_copy_cmd` (Arch only, guarded with `type` check)
 - **lxp/lxplus node SSH** via `_lxp_ssh`: `lxp813` → SSH to that node
+
+## Tmux config
+
+Two files in `tmux/`:
+
+- **`.tmux.conf`** (stowed to `~/.tmux.conf`) — production, daily-driver config. Prefix is `C-a` (not the tmux default `C-b`). Plugins (pomodoro, weather, peacock) are wired in manually — git-clone-if-missing + `run`/`run -b`, no plugin manager. This is deliberate: TPM's own install/source scripts hardcode reading `~/.tmux.conf`/the XDG config path and have no concept of a custom `-f <conf>` session, so TPM cannot reliably manage plugins for anything except the one config it assumes is "the" config.
+- **`.tmux.test.conf`** (not stowed — sandbox only) — used to trial new plugins/bindings before promoting anything into production. Bootstraps TPM + declares plugins via `@plugin` lines. Launch it in an isolated session so it can't collide with a real one: `tmux -L test -f ~/.dotfiles/tmux/.tmux.test.conf new -s test`. Because of the TPM/custom-config limitation above, `prefix I` (install) silently does nothing useful unless `~/.config/tmux/tmux.conf` is symlinked to this file (making TPM's hardcoded lookup find the right `@plugin` list) — remove the symlink after installing.
+
+Both files keep the same reload convention: **`prefix r`** always reloads production `.tmux.conf`, **`prefix R`** always reloads the test conf — same two bindings defined identically in both files, so the convention holds no matter which one a given session actually booted from.
+
+Keybindings on top of tmux defaults: `\\` / `-` split panes (note the double backslash — a bare `\` in tmux's own config syntax escapes the next character instead of naming the key, so binding the literal backslash key requires `\\`), `h`/`j`/`k`/`l` pane nav, `H`/`J`/`K`/`L` resize (repeatable), `p`/`P`/`_` pomodoro toggle/cancel/skip, `w` toggles the weather readout, `g` toggles peacock's per-session-name status bar color.
+
+Two gotchas worth knowing if touching this again:
+- **Don't have two `run -b` plugin scripts both rewrite `status-right`.** Both pomodoro-plus and tmux-weather work by reading `status-right`, string-replacing their own placeholder token, and writing it back — a classic read-modify-write. Since `-b` backgrounds them, two such scripts running concurrently race and one's edit can silently clobber the other's (confirmed: weather's `#{weather}` token was left completely unsubstituted, and toggling `@weather_on` only changed a stray space rather than the actual reading). Fix used here: weather's `#(...)` call is written directly into `status-right` in the conf itself instead of relying on its plugin script's own substitution, so only pomodoro still does the substitution dance (its `run -b` stays backgrounded since its setup script also needs to register keybindings, which deadlocks if run synchronously during config parse).
+- **Peacock needs an eager color computation at load time.** It only assigns a session color reactively, on `session-created`/`session-renamed`/`window-linked` hooks — but since it loads via `run -b` (backgrounded), it misses its own session's `session-created` event. Without a fix, the very first `prefix g` press errors out (`TMUX_PEACOCK_SESSION_COLOUR` unset). Fixed by also calling `~/.tmux/plugins/tmux-peacock/hooks/set_session_colour.sh` directly, once, right after loading peacock — this only computes the color (cheap), it doesn't apply it visually, so it doesn't fight with `@peacock_on` defaulting to off.
+- Also patched two things directly in the vendored plugin scripts (not just the conf): `tmux-weather/scripts/weather.sh` strips the space wttr.in always inserts after its weather icon (BSD `sed` on Mac doesn't support `\S`/`\s` — use `[^[:space:]]`/`[[:space:]]` instead), and `tmux-peacock/hooks/set_session_colour.sh` had its "only assign a color once, ever" guard removed so renaming a session actually re-hashes the color instead of keeping the first one forever.
 
 ## Starship config
 

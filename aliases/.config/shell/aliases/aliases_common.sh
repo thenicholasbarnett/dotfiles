@@ -27,6 +27,25 @@ alias tt='tmux new-session -A -D -s'
 alias td='tmux kill-session -t'
 alias ts='tmux ls'
 
+# Scratch tmux session — auto-named scratch/scratch0/scratch1/..., self-destructs
+# on detach, lives on its own socket. Optionally pass a conf file to test: tmux-scratch ~/some.conf
+tmux-scratch() {
+    local conf="$1"
+    local name="scratch"
+    local i=0
+    while tmux -L scratch has-session -t "$name" 2>/dev/null; do
+        name="scratch$i"
+        i=$((i + 1))
+    done
+    if [ -n "$conf" ]; then
+        tmux -L scratch new-session -d -s "$name" -f "$conf"
+    else
+        tmux -L scratch new-session -d -s "$name"
+    fi
+    tmux -L scratch set-hook -t "$name" client-detached "kill-session -t '$name'"
+    tmux -L scratch attach -t "$name"
+}
+
 # lxplus SSH shortcuts
 alias lxp='ssh nbarnett@lxplus.cern.ch'
 alias lxplus='ssh nbarnett@lxplus.cern.ch'
@@ -78,29 +97,6 @@ _clip() {
 }
 
 clip() { _clip; }
-
-kk() {
-    if [ $# -eq 0 ]; then
-        fc -l -n -1 -1 | sed 's/^[[:space:]]*//' | _clip
-    elif [ $# -eq 1 ]; then
-        fc -l -n -"$1" -"$1" | sed 's/^[[:space:]]*//' | _clip
-    else
-        local hi=$1 lo=$2
-        if [ "$lo" -gt "$hi" ]; then local tmp=$hi; hi=$lo; lo=$tmp; fi
-        fc -l -n -"$hi" -"$lo" | sed 's/^[[:space:]]*//' | _clip
-    fi
-}
-
-_kk_cmd() {
-    local cmd="$1"
-    if [[ "$cmd" =~ ^kk([0-9]+)$ ]]; then
-        command -v wl-copy &>/dev/null || command -v pbcopy &>/dev/null || return 1
-        local n="${BASH_REMATCH[1]:-${match[1]}}"
-        kk "$n"
-        return 0
-    fi
-    return 1
-}
 
 # Shell options
 export CLICOLOR=1
