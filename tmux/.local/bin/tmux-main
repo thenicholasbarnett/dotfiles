@@ -1,0 +1,19 @@
+#!/bin/bash
+
+SESSION="main"
+
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+    exec tmux attach -t "$SESSION"
+fi
+
+tmux new-session -d -s "$SESSION" -n local
+tmux split-window -h -t "$SESSION:local" -c "#{pane_current_path}"
+
+tmux new-window -t "$SESSION" -n claude
+tmux send-keys -t "$SESSION:claude" 'claude' C-m
+
+tmux new-window -t "$SESSION" -n lxplus
+tmux send-keys -t "$SESSION:lxplus" 'lxp' C-m
+
+tmux select-window -t "$SESSION:local"
+exec tmux attach -t "$SESSION"

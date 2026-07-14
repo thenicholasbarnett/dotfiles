@@ -5,3 +5,6 @@
 # contents stay tracked on every clone.
 !/claude/.claude/
 !/claude/.claude/**
+
+*.swp
+*.swo
