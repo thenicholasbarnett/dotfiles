@@ -1,5 +1,4 @@
 # === aliases_common.sh ===
-# Aliases that work everywhere (lxplus + mac)
 
 # Navigation
 alias ll='ls -lah'
@@ -10,7 +9,7 @@ alias ....='cd ../../..'
 
 # Git
 alias gs='git status'
-alias gp='git push'
+alias gp='git pull'
 alias gl='git log --oneline --graph --decorate'
 alias gb='git branch'
 alias gd='git diff'
@@ -22,8 +21,16 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
-# Tmux
-alias tt='tmux new-session -A -D -s'
+# Tmux — tt <name> runs the tmux-<name> preset launcher if one exists
+# (e.g. tmux-local), otherwise attaches/creates a plain session called <name>
+tt() {
+    local name="$1"
+    if command -v "tmux-$name" &>/dev/null; then
+        "tmux-$name"
+    else
+        tmux new-session -A -D -s "$name"
+    fi
+}
 alias td='tmux kill-session -t'
 alias ts='tmux ls'
 
@@ -87,16 +94,6 @@ _ht_cmd() {
     fi
     return 1
 }
-
-_clip() {
-    if command -v wl-copy &>/dev/null; then wl-copy
-    elif command -v pbcopy &>/dev/null; then pbcopy
-    elif command -v xclip &>/dev/null; then xclip -selection clipboard
-    else echo "no clipboard tool found" >&2; return 1
-    fi
-}
-
-clip() { _clip; }
 
 # Shell options
 export CLICOLOR=1

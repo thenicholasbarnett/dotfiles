@@ -57,11 +57,14 @@ done
 # ── Alias definitions ──────────────────────────────────────────────────────
 section "Alias definitions"
 
-COMMON_ALIASES=(ll la gs gp gl gb gd ga gc tt td ts lxp lxplus path)
+COMMON_ALIASES=(ll la gs gp gl gb gd ga gc td ts lxp lxplus path)
 for a in "${COMMON_ALIASES[@]}"; do
     check "grep -q \"alias ${a}=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
         "common alias '$a' defined"
 done
+
+check "grep -qE '^tt\\(\\)' '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
+    "common alias 'tt' defined as function"
 
 MAC_ALIASES=(code showfiles hidefiles pbp pbc brewup)
 for a in "${MAC_ALIASES[@]}"; do
