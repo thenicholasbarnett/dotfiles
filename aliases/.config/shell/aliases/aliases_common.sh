@@ -1,5 +1,4 @@
 # === aliases_common.sh ===
-# Aliases that work everywhere (lxplus + mac)
 
 # Navigation
 alias ll='ls -lah'
@@ -10,7 +9,7 @@ alias ....='cd ../../..'
 
 # Git
 alias gs='git status'
-alias gp='git push'
+alias gp='git pull'
 alias gl='git log --oneline --graph --decorate'
 alias gb='git branch'
 alias gd='git diff'
@@ -22,10 +21,37 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias rm='rm -iv'
 
-# Tmux
-alias tt='tmux new-session -A -D -s'
+# Tmux — tt <name> runs the tmux-<name> preset launcher if one exists
+# (e.g. tmux-local), otherwise attaches/creates a plain session called <name>
+tt() {
+    local name="$1"
+    if command -v "tmux-$name" &>/dev/null; then
+        "tmux-$name"
+    else
+        tmux new-session -A -D -s "$name"
+    fi
+}
 alias td='tmux kill-session -t'
 alias ts='tmux ls'
+
+# Scratch tmux session — auto-named scratch/scratch0/scratch1/..., self-destructs
+# on detach, lives on its own socket. Optionally pass a conf file to test: tmux-scratch ~/some.conf
+tmux-scratch() {
+    local conf="$1"
+    local name="scratch"
+    local i=0
+    while tmux -L scratch has-session -t "$name" 2>/dev/null; do
+        name="scratch$i"
+        i=$((i + 1))
+    done
+    if [ -n "$conf" ]; then
+        tmux -L scratch new-session -d -s "$name" -f "$conf"
+    else
+        tmux -L scratch new-session -d -s "$name"
+    fi
+    tmux -L scratch set-hook -t "$name" client-detached "kill-session -t '$name'"
+    tmux -L scratch attach -t "$name"
+}
 
 # lxplus SSH shortcuts
 alias lxp='ssh nbarnett@lxplus.cern.ch'
@@ -64,39 +90,6 @@ _ht_cmd() {
     elif [[ "$cmd" =~ ^(h|head)([0-9]+)$ ]]; then
         local n="${BASH_REMATCH[2]:-${match[2]}}"
         head -n "$n" "$@"
-        return 0
-    fi
-    return 1
-}
-
-_clip() {
-    if command -v wl-copy &>/dev/null; then wl-copy
-    elif command -v pbcopy &>/dev/null; then pbcopy
-    elif command -v xclip &>/dev/null; then xclip -selection clipboard
-    else echo "no clipboard tool found" >&2; return 1
-    fi
-}
-
-clip() { _clip; }
-
-kk() {
-    if [ $# -eq 0 ]; then
-        fc -l -n -1 -1 | sed 's/^[[:space:]]*//' | _clip
-    elif [ $# -eq 1 ]; then
-        fc -l -n -"$1" -"$1" | sed 's/^[[:space:]]*//' | _clip
-    else
-        local hi=$1 lo=$2
-        if [ "$lo" -gt "$hi" ]; then local tmp=$hi; hi=$lo; lo=$tmp; fi
-        fc -l -n -"$hi" -"$lo" | sed 's/^[[:space:]]*//' | _clip
-    fi
-}
-
-_kk_cmd() {
-    local cmd="$1"
-    if [[ "$cmd" =~ ^kk([0-9]+)$ ]]; then
-        command -v wl-copy &>/dev/null || command -v pbcopy &>/dev/null || return 1
-        local n="${BASH_REMATCH[1]:-${match[1]}}"
-        kk "$n"
         return 0
     fi
     return 1

@@ -1,8 +1,7 @@
 #!/bin/bash
-# install-tools.sh — install CLI tools on lxplus (CERN)
-# No sudo, no package manager — downloads pre-built binaries to ~/.local/bin/
-# Run from the dotfiles repo: ./lxplus/install-tools.sh
-# Skips tools that are already installed. Re-run to update.
+
+# install CLI tools on lxplus 
+# downloads binaries to ~/.local/bin/ and skips tools already installed
 
 set -e
 

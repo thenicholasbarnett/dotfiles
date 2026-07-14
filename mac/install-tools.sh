@@ -23,7 +23,8 @@ brew install \
     fzf \
     starship \
     stow \
-    tmux
+    tmux \
+    htop
 
 echo ""
 echo "Done! Restart your shell or run: source ~/.zshrc"
