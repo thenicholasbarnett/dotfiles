@@ -14,6 +14,8 @@ Dotfiles for three machines: **love** (Arch Linux), a **MacBook**, and **lxplus*
 ./test.sh             # validate structure, syntax, aliases, stow layout
 ```
 
+After stowing, `install.sh` asks (`[Y/n]`, defaults to yes on Enter) whether to also run the detected machine's `install-tools.sh` — not silently auto-run, since that can need `sudo` (arch: a full pacman pass + AUR builds) or hit the network (lxplus: static binary downloads), which would be a surprising side effect of "just re-stow my dotfiles." Answering no just prints the command to run it later. In a non-interactive context (`[ -t 0 ]` false, e.g. piped input, CI) it defaults to skipping rather than blocking on a `read` that'll never get input.
+
 No build step. After editing any `.sh` file, test with `./test.sh` and verify syntax with `bash -n <file>` (or `zsh -n` for files with zsh-only syntax like `aliases_common.sh`).
 
 ## Architecture
@@ -56,7 +58,11 @@ Both `.bashrc` and `.zshrc` source the `aliases/` package via a glob loop over `
 
 Starship is initialized directly in `.zshrc` (Mac and Arch). On lxplus, starship isn't in PATH when `.bashrc` runs (PATH is extended by `.bashrc.local`), so starship init lives in `.bashrc.local` instead.
 
-Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
+Machine-local config is sourced near the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`. In `.zshrc` specifically, `~/.zshrc.local` isn't the literal last thing anymore — `zsh-syntax-highlighting` sources after it, since upstream requires it be loaded after all other zle widgets/keybindings are set up, including anything `.zshrc.local` might add.
+
+**zsh-autosuggestions / zsh-syntax-highlighting** (Mac + Arch only, not lxplus — bash there) are plugins, not managed through any framework (no Oh My Zsh) — just a couple of `for f in <candidate paths>; do [ -f "$f" ] && source "$f" && break; done` loops in `.zshrc`, matching the same glob-loop idiom already used for aliases/functions. Candidate paths cover Homebrew on both Apple Silicon (`/opt/homebrew/...`) and Intel (`/usr/local/...`) plus Arch's pacman path (`/usr/share/zsh/plugins/...`), so the same `.zshrc` works unmodified on both machines and silently no-ops if the packages aren't installed yet rather than erroring. Installed via `mac/install-tools.sh` (brew) and `arch/install-tools.sh` (pacman, both in the official `extra` repo, confirmed exact package names and file paths directly rather than assumed). Ordering matters: autosuggestions has no strict requirement, but syntax-highlighting must load last (after `.zshrc.local`) per upstream's own requirement.
+
+**thefuck** (Mac + Arch, same reasoning as above) is wired in with `eval "$(thefuck --alias)"` plus a custom `[Esc][Esc]` zle widget (`fuck-command-line`) that sets the buffer to `fuck` and runs it — the exact same double-Esc trick Oh My Zsh's `sudo` plugin uses for its own binding, adapted here since thefuck itself has no built-in keybinding, just the plain `fuck` command. Both the alias and the keybinding are guarded behind `command -v thefuck` so they no-op cleanly if the package isn't installed yet. Placed before `.zshrc.local` and well before `zsh-syntax-highlighting`'s load (custom keybindings need to exist before that plugin loads, per its own requirement noted above). Double-Esc always replaces whatever's in the buffer with `fuck` rather than trying to toggle/preserve it — unlike `sudo`'s widget, which edits the current line in place, thefuck's whole job is correcting the *previous* command from history, so there's nothing meaningful to preserve from the current buffer. thefuck still shows its own confirmation prompt (enter/up/down/ctrl-c) before running anything corrected — the keybinding only saves typing `fuck` out, it doesn't skip the safety step.
 
 **Platform aliases:** All alias files live in the shared `shell/` package. Each platform-specific file has a guard that bails out on the wrong machine — `aliases_arch.sh` exits if not hostname "love", `aliases_lxplus.sh` exits if not `*.cern.ch`, `aliases_not_lxplus.sh` exits if on lxplus. All files get stowed everywhere, only the relevant ones execute.
 
@@ -259,6 +265,7 @@ If you ever need to force-add a file that's covered by the global gitignore (e.g
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
 - `STARSHIP_CONFIG` is set in `.zshrc` (Mac/Arch) and `.bashrc.local` (lxplus) — the config lives at `~/.config/starship/starship.toml`, not the default path.
 - zoxide init must come after starship init in `.bashrc.local` / `.zshrc.local` (zoxide hooks into cd and must be last).
+- **`cd` itself is zoxide-powered on all three machines**, not just `z`/`zi`. Right after `zoxide init` in each `.zshrc.local`/`.bashrc.local`: `cd() { z "$@"; }`. This isn't a reimplementation — zoxide's own generated `z()` function is just a one-line wrapper around its real logic (`__zoxide_z "$@"`), and that logic already does a literal `cd` first for any argument that resolves to a real path (checked via `builtin cd -q -- "$1"`), only falling back to frecency-based fuzzy matching when the argument isn't a valid path — so `cd` loses nothing plain `cd` could do (`cd`, `cd -`, `cd /literal/path` all still work identically) and gains the fuzzy jump as a bonus. `z`/`zi` still work too, calling the exact same underlying function — no divergent logic between the two names. Wrapped inside the same `command -v zoxide` guard as the init line, so a machine without zoxide installed just keeps the real builtin `cd`, no degraded/broken state.
 
 ## Nicky's preferences
 

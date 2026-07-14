@@ -6,9 +6,12 @@ if command -v fzf &>/dev/null; then
     source <(fzf --zsh 2>/dev/null)
 fi
 
-# zoxide (smarter cd)
+# zoxide (smarter cd) — cd itself becomes zoxide-powered; z is still there too,
+# same underlying logic either name. Falls back to plain builtin cd if zoxide
+# isn't installed, since this whole block is skipped in that case.
 if command -v zoxide &>/dev/null; then
     eval "$(zoxide init zsh)"
+    cd() { z "$@"; }
 fi
 
 # default editor

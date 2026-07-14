@@ -14,7 +14,8 @@ sudo pacman -S --needed \
     base linux linux-firmware sudo \
     networkmanager \
     grub efibootmgr os-prober \
-    zsh git base-devel stow
+    man-db man-pages \
+    zsh zsh-autosuggestions zsh-syntax-highlighting thefuck git base-devel stow
 
 # ── Hyprland + Wayland ────────────────────────────────────────────────────
 echo "Hyprland + Wayland..."
