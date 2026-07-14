@@ -26,7 +26,8 @@ brew install \
     tmux \
     htop \
     zsh-autosuggestions \
-    zsh-syntax-highlighting
+    zsh-syntax-highlighting \
+    thefuck
 
 echo ""
 echo "Done! Restart your shell or run: source ~/.zshrc"

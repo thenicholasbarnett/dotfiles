@@ -46,6 +46,22 @@ for f in \
     [ -f "$f" ] && source "$f" && break
 done
 
+# thefuck — corrects the previous command; double-Esc replaces the current
+# buffer with `fuck` and runs it, same trick Oh My Zsh's sudo plugin uses for
+# its own [Esc][Esc] binding. thefuck still shows its own confirmation prompt
+# (enter/up/down/ctrl-c) before running anything, this just saves typing it out.
+if command -v thefuck &>/dev/null; then
+    eval "$(thefuck --alias)"
+    fuck-command-line() {
+        BUFFER="fuck"
+        zle accept-line
+    }
+    zle -N fuck-command-line
+    bindkey -M emacs '\e\e' fuck-command-line
+    bindkey -M vicmd '\e\e' fuck-command-line
+    bindkey -M viins '\e\e' fuck-command-line
+fi
+
 # Source machine-local config if present
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
