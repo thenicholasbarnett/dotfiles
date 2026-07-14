@@ -263,6 +263,7 @@ If you ever need to force-add a file that's covered by the global gitignore (e.g
 - lxplus uses bash (not zsh) — machine-local config is `.bashrc.local` there.
 - `STARSHIP_CONFIG` is set in `.zshrc` (Mac/Arch) and `.bashrc.local` (lxplus) — the config lives at `~/.config/starship/starship.toml`, not the default path.
 - zoxide init must come after starship init in `.bashrc.local` / `.zshrc.local` (zoxide hooks into cd and must be last).
+- **`cd` itself is zoxide-powered on all three machines**, not just `z`/`zi`. Right after `zoxide init` in each `.zshrc.local`/`.bashrc.local`: `cd() { z "$@"; }`. This isn't a reimplementation — zoxide's own generated `z()` function is just a one-line wrapper around its real logic (`__zoxide_z "$@"`), and that logic already does a literal `cd` first for any argument that resolves to a real path (checked via `builtin cd -q -- "$1"`), only falling back to frecency-based fuzzy matching when the argument isn't a valid path — so `cd` loses nothing plain `cd` could do (`cd`, `cd -`, `cd /literal/path` all still work identically) and gains the fuzzy jump as a bonus. `z`/`zi` still work too, calling the exact same underlying function — no divergent logic between the two names. Wrapped inside the same `command -v zoxide` guard as the init line, so a machine without zoxide installed just keeps the real builtin `cd`, no degraded/broken state.
 
 ## Nicky's preferences
 
