@@ -72,7 +72,7 @@ Machine-local config is sourced near the end: `.zshrc` sources `~/.zshrc.local`,
 
 | File | Guard | What |
 |---|---|---|
-| `aliases_common.sh` | none | Navigation, git, tmux (`tt`/`td`/`ts`, `tmux-scratch`), shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail), `_clip`/`clip` (clipboard helper) |
+| `aliases_common.sh` | none | Navigation, git, tmux (`tt`/`td`/`ts`, `tmux-scratch`), shell opts (HISTSIZE, CLICOLOR), `_ht_cmd` (head/tail) |
 | `aliases_arch.sh` | `/etc/arch-release` | `k`/`kn` (kitty screen copy), `_kitty_copy_cmd` |
 | `aliases_mac.sh` | `$OSTYPE == darwin*` | `code`, `brewup`, `showfiles`/`hidefiles`, `pbc`/`pbp` |
 | `aliases_lxplus.sh` | `hostname =~ lxplus` | CMS env (`voms`, `scrab`), dir shortcuts (`work`, `group`), condor/crab (`cq`, `cs`, `crm`, `crma`), `lxp`/`lxplus` (node SSH), `lxq` |
