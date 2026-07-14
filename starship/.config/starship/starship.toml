@@ -33,13 +33,19 @@ disabled = false
 # AlmaLinux" claim said -- that claim was wrong, not just stale. Mapped RedHatEnterprise
 # plus a few neighboring keys (Redhat, AlmaLinux, Fedora) to the same glyph as cheap
 # insurance against a differently-detected lxplus node down the line.
+#
+# Arch/Red-Hat-family glyphs are wrapped in [glyph](#hex) to apply each one's actual
+# brand color -- confirmed this actually works (embedded style tags inside a symbol
+# value get parsed as real per-symbol styling, not shown as literal brackets) via a
+# direct raw-ANSI-byte test before relying on it. Macos is left unstyled since Apple
+# doesn't have one single canonical brand color the way Arch/Red Hat do.
 [os.symbols]
 Macos = " "
-Arch = " "
-AlmaLinux = "󱄛 "
-Redhat = "󱄛 "
-RedHatEnterprise = "󱄛 "
-Fedora = "󱄛 "
+Arch = "[](#1793D1) "
+AlmaLinux = "[󱄛](#EE0000) "
+Redhat = "[󱄛](#EE0000) "
+RedHatEnterprise = "[󱄛](#EE0000) "
+Fedora = "[󱄛](#EE0000) "
 
 [sudo]
 disabled = false
