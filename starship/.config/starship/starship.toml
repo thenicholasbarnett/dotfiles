@@ -1,8 +1,18 @@
 
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# AFS filesystems on lxplus are slow enough that the default 30ms directory
+# scan times out and prints a warning on every prompt — bump it way up
+scan_timeout = 100
+
 [cpp]
 disabled = false
+
+# skip scanning for Python files entirely — avoids the same AFS slowdown
+# for a module that isn't useful outside an actual Python project anyway
+[python]
+detect_extensions = []
+detect_files = []
 
 # show command duration for slow commands
 [cmd_duration]
@@ -17,13 +27,19 @@ truncate_to_repo = true
 [os]
 disabled = false
 
-# official Nerd Font logos (starship's nerd-font-symbols preset), not the stock emoji —
-# lxplus reports its OS as AlmaLinux (its actual /etc/os-release ID), but it's
-# Red Hat managed, so this uses the Red Hat brand glyph rather than AlmaLinux's own
+# official Nerd Font logos (starship's nerd-font-symbols preset), not the stock emoji.
+# lxplus is real Red Hat Enterprise Linux (confirmed via its own MOTD: "Red Hat
+# Enterprise Linux release 9.8"), not AlmaLinux as CLAUDE.md's older "lxplus runs
+# AlmaLinux" claim said -- that claim was wrong, not just stale. Mapped RedHatEnterprise
+# plus a few neighboring keys (Redhat, AlmaLinux, Fedora) to the same glyph as cheap
+# insurance against a differently-detected lxplus node down the line.
 [os.symbols]
 Macos = " "
 Arch = " "
 AlmaLinux = "󱄛 "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Fedora = "󱄛 "
 
 [sudo]
 disabled = false
