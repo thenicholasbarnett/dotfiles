@@ -277,6 +277,8 @@ check "! grep -rn '/Users/' '$DOTFILES/bash/' '$DOTFILES/aliases/' '$DOTFILES/zs
     "no hardcoded /Users/ paths"
 check "! grep -rn '/home/' '$DOTFILES/bash/' '$DOTFILES/aliases/' '$DOTFILES/zsh/' '$DOTFILES/git/' '$DOTFILES/vim/' '$DOTFILES/kitty/' '$DOTFILES/install.sh' 2>/dev/null" \
     "no hardcoded /home/ paths"
+check "! grep -rEn '~/\.dotfiles|/Users/|/home/' '$DOTFILES/tmux/'*.conf 2>/dev/null" \
+    "no hardcoded dotfiles-repo paths in tmux/*.conf (must resolve TMUX_DOTFILES_DIR dynamically instead)"
 
 # ── Summary ─────────────────────────────────────────────────────────────────
 printf "\n\e[1m── Summary ──\e[0m\n"
