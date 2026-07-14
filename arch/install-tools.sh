@@ -14,6 +14,7 @@ sudo pacman -S --needed \
     base linux linux-firmware sudo \
     networkmanager \
     grub efibootmgr os-prober \
+    man-db man-pages \
     zsh zsh-autosuggestions zsh-syntax-highlighting thefuck git base-devel stow
 
 # ── Hyprland + Wayland ────────────────────────────────────────────────────
