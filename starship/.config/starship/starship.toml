@@ -17,6 +17,14 @@ truncate_to_repo = true
 [os]
 disabled = false
 
+# official Nerd Font logos (starship's nerd-font-symbols preset), not the stock emoji —
+# lxplus reports its OS as AlmaLinux (its actual /etc/os-release ID), but it's
+# Red Hat managed, so this uses the Red Hat brand glyph rather than AlmaLinux's own
+[os.symbols]
+Macos = " "
+Arch = " "
+AlmaLinux = "󱄛 "
+
 [sudo]
 disabled = false
 
