@@ -56,7 +56,9 @@ Both `.bashrc` and `.zshrc` source the `aliases/` package via a glob loop over `
 
 Starship is initialized directly in `.zshrc` (Mac and Arch). On lxplus, starship isn't in PATH when `.bashrc` runs (PATH is extended by `.bashrc.local`), so starship init lives in `.bashrc.local` instead.
 
-Machine-local config is sourced at the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`.
+Machine-local config is sourced near the end: `.zshrc` sources `~/.zshrc.local`, `.bashrc` sources `~/.bashrc.local`. In `.zshrc` specifically, `~/.zshrc.local` isn't the literal last thing anymore — `zsh-syntax-highlighting` sources after it, since upstream requires it be loaded after all other zle widgets/keybindings are set up, including anything `.zshrc.local` might add.
+
+**zsh-autosuggestions / zsh-syntax-highlighting** (Mac + Arch only, not lxplus — bash there) are plugins, not managed through any framework (no Oh My Zsh) — just a couple of `for f in <candidate paths>; do [ -f "$f" ] && source "$f" && break; done` loops in `.zshrc`, matching the same glob-loop idiom already used for aliases/functions. Candidate paths cover Homebrew on both Apple Silicon (`/opt/homebrew/...`) and Intel (`/usr/local/...`) plus Arch's pacman path (`/usr/share/zsh/plugins/...`), so the same `.zshrc` works unmodified on both machines and silently no-ops if the packages aren't installed yet rather than erroring. Installed via `mac/install-tools.sh` (brew) and `arch/install-tools.sh` (pacman, both in the official `extra` repo, confirmed exact package names and file paths directly rather than assumed). Ordering matters: autosuggestions has no strict requirement, but syntax-highlighting must load last (after `.zshrc.local`) per upstream's own requirement.
 
 **Platform aliases:** All alias files live in the shared `shell/` package. Each platform-specific file has a guard that bails out on the wrong machine — `aliases_arch.sh` exits if not hostname "love", `aliases_lxplus.sh` exits if not `*.cern.ch`, `aliases_not_lxplus.sh` exits if on lxplus. All files get stowed everywhere, only the relevant ones execute.
 

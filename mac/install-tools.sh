@@ -24,7 +24,9 @@ brew install \
     starship \
     stow \
     tmux \
-    htop
+    htop \
+    zsh-autosuggestions \
+    zsh-syntax-highlighting
 
 echo ""
 echo "Done! Restart your shell or run: source ~/.zshrc"

@@ -38,5 +38,21 @@ if command -v starship &>/dev/null; then
     eval "$(starship init zsh)"
 fi
 
+# zsh-autosuggestions — fish-like history suggestions as you type
+for f in \
+    /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+    /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+    /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+    [ -f "$f" ] && source "$f" && break
+done
+
 # Source machine-local config if present
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
+
+# zsh-syntax-highlighting — must be sourced last, after all other widgets/keybindings
+for f in \
+    /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    [ -f "$f" ] && source "$f" && break
+done
