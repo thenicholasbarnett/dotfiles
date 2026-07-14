@@ -50,6 +50,19 @@ if [ -n "$MACHINE" ] && [ "$MACHINE" != "none" ]; then
     echo "  Machine: $MACHINE"
 fi
 
+# ── Ensure man is available ────────────────────────────────────────────────
+# Mac ships man as part of the base OS, and lxplus (real RHEL, no sudo/package
+# manager for the user) ships it too — this only ever has teeth on Arch, where
+# man-db/man-pages aren't part of the base group and are easy to end up without.
+if ! command -v man &>/dev/null; then
+    if [ "$MACHINE" = "arch" ]; then
+        echo "  man not found — installing man-db + man-pages..."
+        sudo pacman -S --needed man-db man-pages
+    else
+        echo "  man not found and can't be installed automatically on this machine"
+    fi
+fi
+
 # Remove old symlinks that predate stow or the new structure
 echo "  Clearing old symlinks..."
 for f in \
@@ -194,4 +207,27 @@ else
 fi
 
 echo ""
+
+# ── Offer to run the matching install-tools.sh ─────────────────────────────
+# Not auto-run unconditionally: it can need sudo (arch, a full pacman pass +
+# AUR builds) or hit the network (lxplus, static binary downloads), which
+# would be a surprising side effect of "just re-stow my dotfiles". Asking
+# keeps it visible and impossible to forget, without doing either silently.
+if [ -n "$MACHINE" ] && [ "$MACHINE" != "none" ] && [ -f "$DOTFILES/$MACHINE/install-tools.sh" ]; then
+    if [ -t 0 ]; then
+        read -r -p "Run $MACHINE/install-tools.sh now? [Y/n] " REPLY
+    else
+        REPLY="n"
+    fi
+    case "$REPLY" in
+        [nN]*)
+            echo "Skipped. Run it yourself later: $DOTFILES/$MACHINE/install-tools.sh"
+            ;;
+        *)
+            bash "$DOTFILES/$MACHINE/install-tools.sh"
+            ;;
+    esac
+    echo ""
+fi
+
 printf "Done! Run: \e[1;97;44msource ~/.bashrc\e[0m or \e[1;97;44msource ~/.zshrc\e[0m\n"

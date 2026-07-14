@@ -14,6 +14,8 @@ Dotfiles for three machines: **love** (Arch Linux), a **MacBook**, and **lxplus*
 ./test.sh             # validate structure, syntax, aliases, stow layout
 ```
 
+After stowing, `install.sh` asks (`[Y/n]`, defaults to yes on Enter) whether to also run the detected machine's `install-tools.sh` — not silently auto-run, since that can need `sudo` (arch: a full pacman pass + AUR builds) or hit the network (lxplus: static binary downloads), which would be a surprising side effect of "just re-stow my dotfiles." Answering no just prints the command to run it later. In a non-interactive context (`[ -t 0 ]` false, e.g. piped input, CI) it defaults to skipping rather than blocking on a `read` that'll never get input.
+
 No build step. After editing any `.sh` file, test with `./test.sh` and verify syntax with `bash -n <file>` (or `zsh -n` for files with zsh-only syntax like `aliases_common.sh`).
 
 ## Architecture
