@@ -15,7 +15,7 @@ DOTFILES="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DOTFILES"
 
 # ── Package lists ──────────────────────────────────────────────────────────
-SHARED="bash zsh aliases git vim tmux starship neovim ssh claude"
+SHARED="bash zsh aliases git vim tmux starship neovim emacs ssh claude"
 SHARED_GUI="kitty"
 
 # ── Detect machine ─────────────────────────────────────────────────────────
@@ -161,16 +161,19 @@ else
     done
     mkdir -p "$HOME/.config/nvim"
     ln -sf "$DOTFILES/neovim/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
+    mkdir -p "$HOME/.emacs.d"
+    ln -sf "$DOTFILES/emacs/.emacs.d/init.el" "$HOME/.emacs.d/init.el"
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
     ln -sf "$DOTFILES/ssh/.ssh/config" "$HOME/.ssh/config"
     mkdir -p "$HOME/.claude"
     ln -sf "$DOTFILES/claude/.claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
-    echo "  Linked: bash, aliases, zsh, git, vim, tmux, starship, neovim, ssh, claude"
+    echo "  Linked: bash, aliases, zsh, git, vim, tmux, starship, neovim, emacs, ssh, claude"
 
     # GUI packages (skipped on lxplus)
     if [ "$MACHINE" != "lxplus" ]; then
         mkdir -p "$HOME/.config/kitty" "$HOME/.local/bin"
         ln -sf "$DOTFILES/kitty/.config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+        ln -sf "$DOTFILES/kitty/.config/kitty/pass_ctrl_v.py" "$HOME/.config/kitty/pass_ctrl_v.py"
         ln -sf "$DOTFILES/kitty/.local/bin/kitty-random" "$HOME/.local/bin/kitty-random"
         echo "  Linked: kitty"
     fi
@@ -197,9 +200,10 @@ else
                 ln -sf "$f" "$HOME/.local/bin/$(basename "$f")"
             done
         fi
-        if [ "$MACHINE" = "lxplus" ] && [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
+        if [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
             ln -sf "$DOTFILES/$MACHINE/.bashrc.local" "$HOME/.bashrc.local"
-        elif [ -f "$DOTFILES/$MACHINE/.zshrc.local" ]; then
+        fi
+        if [ -f "$DOTFILES/$MACHINE/.zshrc.local" ]; then
             ln -sf "$DOTFILES/$MACHINE/.zshrc.local" "$HOME/.zshrc.local"
         fi
         echo "  Linked: $MACHINE"

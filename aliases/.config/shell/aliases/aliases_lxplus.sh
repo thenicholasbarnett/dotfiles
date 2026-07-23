@@ -55,13 +55,20 @@ if [[ -n "$BASH_VERSION" ]]; then
     complete -F _dircmd_complete group work home
 fi
 
+# _CNF_GUARD stops a helper that itself isn't defined (e.g. a minimal
+# non-interactive shell) from re-entering this handler forever
 _lxplus_command_not_found() {
     local shell_name="$1"; shift
     local cmd="$1"; shift
+    if [ -n "$_CNF_GUARD" ]; then
+        echo "$shell_name: $cmd: command not found" >&2
+        return 127
+    fi
+    local _CNF_GUARD=1
     # head/tail by number
-    _ht_cmd "$cmd" "$@" 2>/dev/null && return 0
+    type _ht_cmd &>/dev/null && _ht_cmd "$cmd" "$@" 2>/dev/null && return 0
     # lxp node ssh
-    _lxp_ssh "$cmd" && return 0
+    type _lxp_ssh &>/dev/null && _lxp_ssh "$cmd" && return 0
     echo "$shell_name: $cmd: command not found" >&2
     return 127
 }

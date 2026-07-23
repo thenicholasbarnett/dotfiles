@@ -1,0 +1,31 @@
+
+# homebrew
+if [ -f /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -f /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+# local binaries
+export PATH="$HOME/.local/bin:$PATH"
+
+# default editor
+export EDITOR=nvim
+export VISUAL=nvim
+
+# prompt 
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+if command -v starship &>/dev/null; then
+    eval "$(starship init bash)"
+fi
+
+# fzf key bindings and completion
+if command -v fzf &>/dev/null; then
+    source <(fzf --bash 2>/dev/null)
+fi
+
+# zoxide (smarter cd) — must be last, hooks into cd
+if command -v zoxide &>/dev/null; then
+    eval "$(zoxide init bash)"
+    cd() { z "$@"; }
+fi

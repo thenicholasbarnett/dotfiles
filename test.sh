@@ -31,6 +31,7 @@ for f in "${EXPECTED_FILES[@]}"; do
 done
 
 check "[ -x '$DOTFILES/install.sh' ]" "install.sh is executable"
+check "grep -q 'set -o vi' '$DOTFILES/bash/.bashrc'" "bash/.bashrc enables vi-mode standard everywhere"
 
 # ── Shell syntax ────────────────────────────────────────────────────────────
 section "Shell syntax (bash -n)"
@@ -77,6 +78,14 @@ for a in "${LXPLUS_ALIASES[@]}"; do
     check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_lxplus.sh'" \
         "lxplus alias '$a' defined"
 done
+
+NOT_LXPLUS_ALIASES=(emacs)
+for a in "${NOT_LXPLUS_ALIASES[@]}"; do
+    check "grep -qE \"alias ['\\\"]?${a}['\\\"]?=\" '$DOTFILES/aliases/.config/shell/aliases/aliases_not_lxplus.sh'" \
+        "not-lxplus alias '$a' defined"
+done
+check "! grep -q 'alias emacs=' '$DOTFILES/aliases/.config/shell/aliases/aliases_common.sh'" \
+    "emacs alias is not in aliases_common.sh (lxplus should not get it)"
 
 # ── Platform guards ───────────────────────────────────────────────────────
 section "Platform guards"
@@ -127,6 +136,15 @@ section "Vim config"
 
 check "grep -q 'set number' '$DOTFILES/vim/.vimrc'" "vim has line numbers"
 
+# ── Emacs config ───────────────────────────────────────────────────────────
+section "Emacs config"
+
+check "[ -f '$DOTFILES/emacs/.emacs.d/init.el' ]" "emacs has init.el"
+check "grep -q 'evil-mode 1' '$DOTFILES/emacs/.emacs.d/init.el'" "emacs enables evil-mode"
+check "grep -q 'evil-collection-init' '$DOTFILES/emacs/.emacs.d/init.el'" "emacs enables evil-collection"
+check "grep -q 'evil-want-keybinding nil' '$DOTFILES/emacs/.emacs.d/init.el'" \
+    "emacs sets evil-want-keybinding nil (required before evil loads)"
+
 # ── Stow structure ─────────────────────────────────────────────────────────
 section "Stow package structure"
 
@@ -152,6 +170,9 @@ check "[ -f '$DOTFILES/starship/.config/starship/starship.toml' ]" "starship pac
 check "[ -d '$DOTFILES/kitty/.local/bin' ]" "kitty package has .local/bin/ (stow-ready)"
 check "[ -f '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty package has kitty-random"
 check "[ -x '$DOTFILES/kitty/.local/bin/kitty-random' ]" "kitty-random is executable"
+check "[ -f '$DOTFILES/kitty/.config/kitty/pass_ctrl_v.py' ]" "kitty package has pass_ctrl_v.py"
+check "[ -d '$DOTFILES/emacs/.emacs.d' ]" "emacs package has .emacs.d/ (stow-ready)"
+check "[ -f '$DOTFILES/emacs/.emacs.d/init.el' ]" "emacs package has init.el"
 check "[ -d '$DOTFILES/claude/.claude' ]" "claude package has .claude/ (stow-ready)"
 check "[ -f '$DOTFILES/claude/.claude/statusline-command.sh' ]" "claude package has statusline-command.sh"
 check "bash -n '$DOTFILES/claude/.claude/statusline-command.sh'" "statusline-command.sh has valid bash syntax"
@@ -204,6 +225,17 @@ else
     printf "  \e[33m-\e[0m luac not available, skipping Lua syntax checks\n"
 fi
 
+# ── Elisp syntax ───────────────────────────────────────────────────────────
+section "Elisp syntax"
+
+ELISP_PARSE='(with-temp-buffer (insert-file-contents (pop command-line-args-left)) (goto-char (point-min)) (condition-case nil (while t (read (current-buffer))) (end-of-file t)))'
+if command -v emacs &>/dev/null; then
+    check "emacs -Q --batch --eval \"$ELISP_PARSE\" '$DOTFILES/emacs/.emacs.d/init.el' 2>/dev/null" \
+        "emacs/.emacs.d/init.el parses cleanly"
+else
+    printf "  \e[33m-\e[0m emacs not available, skipping Elisp syntax checks\n"
+fi
+
 # ── Shell script syntax (new scripts) ─────────────────────────────────────
 section "Script syntax (new)"
 
@@ -212,6 +244,16 @@ for s in "${ARCH_SCRIPTS[@]}"; do
     check "bash -n '$DOTFILES/arch/.local/bin/$s' 2>/dev/null" "arch/$s parses cleanly"
 done
 
+# ── Python syntax (new scripts) ────────────────────────────────────────────
+section "Python syntax (new)"
+
+if command -v python3 &>/dev/null; then
+    check "python3 -c \"compile(open('$DOTFILES/kitty/.config/kitty/pass_ctrl_v.py').read(), 'pass_ctrl_v.py', 'exec')\"" \
+        "kitty/pass_ctrl_v.py parses cleanly"
+else
+    printf "  \e[33m-\e[0m python3 not available, skipping Python syntax checks\n"
+fi
+
 # ── Machine packages ──────────────────────────────────────────────────────
 section "Machine packages"
 
@@ -219,6 +261,9 @@ MACHINE_PACKAGES=(arch mac lxplus)
 for m in "${MACHINE_PACKAGES[@]}"; do
     check "[ -d '$DOTFILES/$m' ]" "$m/ package directory exists"
     if [ "$m" = "lxplus" ]; then
+        check "[ -f '$DOTFILES/$m/.bashrc.local' ]" "$m/.bashrc.local exists"
+    elif [ "$m" = "mac" ]; then
+        check "[ -f '$DOTFILES/$m/.zshrc.local' ]" "$m/.zshrc.local exists"
         check "[ -f '$DOTFILES/$m/.bashrc.local' ]" "$m/.bashrc.local exists"
     else
         check "[ -f '$DOTFILES/$m/.zshrc.local' ]" "$m/.zshrc.local exists"
@@ -235,6 +280,7 @@ for m in arch mac; do
     check "zsh -n '$DOTFILES/$m/.zshrc.local' 2>/dev/null" "$m/.zshrc.local parses cleanly (zsh)"
 done
 check "bash -n '$DOTFILES/lxplus/.bashrc.local' 2>/dev/null" "lxplus/.bashrc.local parses cleanly (bash)"
+check "bash -n '$DOTFILES/mac/.bashrc.local' 2>/dev/null" "mac/.bashrc.local parses cleanly (bash)"
 
 # Machine-specific content checks
 check "grep -q 'zoxide' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up zoxide"
@@ -243,6 +289,9 @@ check "grep -q 'brew' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up hom
 check "grep -q 'zoxide' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up zoxide"
 check "grep -q 'local/bin' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local adds ~/.local/bin to PATH"
 check "grep -q 'zoxide' '$DOTFILES/lxplus/.bashrc.local'" "lxplus bashrc.local sets up zoxide"
+check "grep -q 'brew' '$DOTFILES/mac/.bashrc.local'" "mac bashrc.local sets up homebrew"
+check "grep -q 'zoxide' '$DOTFILES/mac/.bashrc.local'" "mac bashrc.local sets up zoxide"
+check "grep -q 'starship' '$DOTFILES/mac/.bashrc.local'" "mac bashrc.local initializes starship"
 
 # install.sh handles machine detection
 check "grep -q 'detect_machine' '$DOTFILES/install.sh'" "install.sh has machine detection"
@@ -261,7 +310,7 @@ section "Install script"
 check "grep -q 'command -v stow' '$DOTFILES/install.sh'" "install.sh checks for stow"
 
 # Verify install.sh references all package names
-ALL_PACKAGES="bash zsh aliases git vim tmux starship neovim kitty claude"
+ALL_PACKAGES="bash zsh aliases git vim tmux starship neovim emacs kitty claude"
 for pkg in $ALL_PACKAGES; do
     check "grep -q '$pkg' '$DOTFILES/install.sh'" "install.sh references $pkg package"
 done

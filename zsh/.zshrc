@@ -3,6 +3,11 @@
 unsetopt BEEP LIST_BEEP HIST_BEEP
 setopt MENU_COMPLETE
 
+# Vi keybindings, mirroring `set -o vi` in bash. KEYTIMEOUT shortens the
+# normal-mode escape delay from zsh's 400ms default so mode switches don't lag.
+bindkey -v
+KEYTIMEOUT=1
+
 # Conda (macOS only)
 if [[ "$OSTYPE" == darwin* ]]; then
     __conda_setup="$("$HOME/anaconda3/bin/conda" 'shell.zsh' 'hook' 2>/dev/null)"
@@ -45,6 +50,8 @@ for f in \
     /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
     [ -f "$f" ] && source "$f" && break
 done
+bindkey -M emacs '^[[Z' autosuggest-accept
+bindkey -M viins '^[[Z' autosuggest-accept
 
 # thefuck — corrects the previous command; double-Esc replaces the current
 # buffer with `fuck` and runs it, same trick Oh My Zsh's sudo plugin uses for

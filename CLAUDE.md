@@ -31,8 +31,9 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `vim` | `~/.vimrc` | Vim config (portable) |
 | `tmux` | `~/.tmux.conf`, `~/.local/bin/tmux-local` | Tmux config (C-a prefix) + preset-session launcher — see Tmux config section below |
 | `neovim` | `~/.config/nvim/` | Neovim (lazy.nvim, telescope, treesitter) |
+| `emacs` | `~/.emacs.d/init.el` | Emacs (package.el + MELPA, evil + evil-collection, vim-native keybindings — see Emacs config section below) |
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
-| `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
+| `kitty` | `~/.config/kitty/kitty.conf`, `~/.config/kitty/pass_ctrl_v.py`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
 | `ssh` | `~/.ssh/config` | Full SSH config: `lxp`/`lxplus` → lxplus.cern.ch, GitHub, GitLab, UIC hosts |
 
 ### Machine-specific packages
@@ -153,6 +154,24 @@ Python module has `detect_extensions = []` and `detect_files = []` to skip scann
 `[os.symbols]` uses specific Nerd Font logo glyphs (from starship's own official `nerd-font-symbols` preset, not the stock emoji `[os]` shows by default): `Macos` (U+F302, Apple), `Arch` (U+F303, Arch Linux), and the Red Hat brand glyph (U+F111B) mapped to **four** keys — `RedHatEnterprise`, `Redhat`, `AlmaLinux`, `Fedora` — not just one. This shotgun approach exists because a first attempt mapping only `AlmaLinux` (going on this doc's own now-corrected claim that lxplus runs AlmaLinux) silently missed entirely: lxplus is real RHEL, confirmed via its own login MOTD, so starship's OS detection actually resolves the `RedHatEnterprise` key there, and the unmatched `AlmaLinux`-only config fell all the way back to starship's stock default (🎩, a plain top-hat emoji) with no warning. Since starship's OS-detection library doesn't expose which exact key a given RHEL-family box resolves to without testing it directly, and multiple stock defaults map to that same 🎩 emoji (`Redhat`, `RedHatEnterprise`, `Fedora`, `Nobara`), the fix maps every plausible one to the same glyph rather than risk a repeat silent miss on some other node. Rendering correctly depends on the *connecting* terminal having a Nerd Font configured, not on lxplus itself or specifically on kitty — since lxplus only selects which glyph to send, the terminal you're viewing it through does the actual rendering. Kitty already has JetBrainsMono/FiraCode Nerd Font installed on both Mac and Arch, and this icon block is long-standing/widely supported across Nerd Font builds, not a new addition — so it renders correctly connecting from kitty, but would show as a missing-glyph box from a terminal without a Nerd Font configured.
 
 `scan_timeout`/the `[python]` block above aren't just documentation — a live lxplus login actually hit the `scan_timeout` warning this doc describes, meaning those settings had gone missing from the actual config at some point (likely during the jetpack/pure preset split) without this doc being caught up to date, or the settings restored. Both are back in the file now.
+
+## Emacs config
+
+Config: `emacs/.emacs.d/init.el`.
+
+**Stows to `~/.emacs.d/init.el`, not the newer XDG `~/.config/emacs/init.el`.** Emacs 27+ only checks the XDG path if `~/.emacs.d` doesn't already exist — and it gets auto-created (holding just `auto-save-list/`) the moment Emacs runs even once with no init file, e.g. just checking `emacs --version`. Targeting the traditional `~/.emacs.d` path sidesteps that footgun entirely rather than depending on `~/.emacs.d` never having been touched.
+
+Bootstrap is `package.el` + MELPA (`melpa.org/packages/`), refreshed on first run if `package-archive-contents` is empty — same shape as neovim's lazy.nvim bootstrap (auto-clone-if-missing), just via Emacs's built-in package manager instead of a third-party one.
+
+Packages: `evil` + `evil-collection`, evil-mode on globally. `evil-want-integration`/`evil-want-keybinding` (the latter `nil`) **must be set before `evil` is loaded at all** — including transitively, e.g. during `package-install` of `evil-collection` itself, which can pull in `evil`'s autoloads before the rest of init.el runs. Confirmed empirically: setting these two lines anywhere after the `package-install` dolist (even before the explicit `(require 'evil)`) still throws evil-collection's "`evil-want-keybinding` was set to nil but not before loading evil" warning; the fix is putting both `setq` lines as the very first thing in the file, before `(require 'package)` even runs.
+
+**C-v is deliberately left vim-native (visual-block select), not mirrored to neovim's `<C-v>` → paste remap.** The whole reason `kitty/pass_ctrl_v.py` exists (see kitty package above) is to let a bare `C-v` keystroke actually reach Emacs instead of being swallowed as a paste shortcut one layer up, in kitty — remapping C-v to paste again here, one layer down inside Emacs, would silently recreate the exact same problem. Paste stays on evil's own `p`/`P`.
+
+**Deliberately minimal — do not re-add "sane defaults."** A first draft of this file also disabled the menu bar, tool bar, scroll bar, and startup screen. That broke the one thing those provide: the startup screen's "Emacs Tutorial" link and Help menu, which is how the tutorial was being navigated to at the time. Reverted — the ask was specifically package bootstrap + evil, nothing else, and that's all this file does now.
+
+`aliases_not_lxplus.sh` (not `aliases_common.sh` — deliberately excluded from lxplus, a shared multi-user node where an idle background daemon isn't worth adding by default) aliases `emacs` to `emacsclient -nw -a ""`: always the terminal UI, and `-a ""` lazily auto-starts an `emacs --daemon` on first call if none is running, so the (nontrivial — package-initialize + evil-collection-init) startup cost is paid once instead of on every launch. `EDITOR`/`VISUAL` are untouched (still `nvim`, set in `mac/.zshrc.local`) — this only affects what typing `emacs` directly launches.
+
+**Evil-mode's Normal state actively conflicts with following the vanilla Emacs tutorial** (`C-h t`), not just on `C-v` — `evil-motion-state-map` also repoints `C-f`/`C-b` to page-scroll and `C-n`/`C-p` to paste-pop, all four of which the tutorial teaches as basic cursor movement early on. For working through the tutorial itself, use `emacs -nw -Q` (bypasses this init.el and the daemon both) rather than the daemon-backed `emacs` alias. Otherwise, `C-z` toggles the current buffer into/out of "Emacs state," which disables evil entirely for that buffer — the practical way to get vanilla behavior without leaving your normal session.
 
 ## lxplus .bashrc.local
 

@@ -1,4 +1,6 @@
-# .bashrc
+
+# vi-mode 
+set -o vi
 
 # Source global definitions
 if [ -f /etc/bashrc ]; then
@@ -17,3 +19,4 @@ done
 
 # Source machine-local config if present
 [ -f ~/.bashrc.local ] && source ~/.bashrc.local
+

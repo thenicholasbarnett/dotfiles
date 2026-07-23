@@ -1,0 +1,57 @@
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# AFS filesystems on lxplus are slow enough that the default 30ms directory
+# scan times out and prints a warning on every prompt — bump it way up
+scan_timeout = 100
+
+[cpp]
+disabled = false
+
+# skip scanning for Python files entirely — avoids the same AFS slowdown
+# for a module that isn't useful outside an actual Python project anyway
+[python]
+detect_extensions = []
+detect_files = []
+
+# show command duration for slow commands
+[cmd_duration]
+min_time = 500
+format = "[$duration]($style) "
+
+# truncate long paths but keep it readable
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+
+[os]
+disabled = false
+
+# official Nerd Font logos (starship's nerd-font-symbols preset), not the stock emoji.
+# lxplus is real Red Hat Enterprise Linux (confirmed via its own MOTD: "Red Hat
+# Enterprise Linux release 9.8"), not AlmaLinux as CLAUDE.md's older "lxplus runs
+# AlmaLinux" claim said -- that claim was wrong, not just stale. Mapped RedHatEnterprise
+# plus a few neighboring keys (Redhat, AlmaLinux, Fedora) to the same glyph as cheap
+# insurance against a differently-detected lxplus node down the line.
+#
+# Arch/Red-Hat-family glyphs are wrapped in [glyph](#hex) to apply each one's actual
+# brand color -- confirmed this actually works (embedded style tags inside a symbol
+# value get parsed as real per-symbol styling, not shown as literal brackets) via a
+# direct raw-ANSI-byte test before relying on it. Macos is left unstyled since Apple
+# doesn't have one single canonical brand color the way Arch/Red Hat do.
+[os.symbols]
+Macos = " "
+Arch = "[](#1793D1) "
+AlmaLinux = "[󱄛](#EE0000) "
+Redhat = "[󱄛](#EE0000) "
+RedHatEnterprise = "[󱄛](#EE0000) "
+Fedora = "[󱄛](#EE0000) "
+
+[sudo]
+disabled = false
+
+# vi-mode indicator — everything else here is identical to the default
+# starship.toml; this is the one thing this theme adds. Only vimcmd_symbol is
+# set so normal insert-mode success/error symbols stay Starship's own defaults.
+[character]
+vimcmd_symbol = "[❮](bold green)"

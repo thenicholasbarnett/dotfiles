@@ -1,3 +1,10 @@
 set bell-style none
 TAB: menu-complete
 "\e[Z": menu-complete-backward
+
+# vi-insert mode: "jk" typed quickly acts as Esc, dropping into vi-command
+# mode without reaching for the actual key — "jk" isn't a real English
+# sequence you'd type on purpose, so there's nothing to collide with
+set keymap vi-insert
+"jk": vi-movement-mode
+set keymap emacs

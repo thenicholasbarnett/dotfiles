@@ -252,10 +252,18 @@ Prefix: **Ctrl+a** (not the default Ctrl+B)
 | `r` | reload `~/.tmux.conf` |
 | `R` | reload the plugin-sandbox `.tmux.test.conf` |
 | `p` / `P` / `_` | pomodoro toggle / cancel / skip |
-| `w` | toggle the weather readout in the status bar (geolocates off IP, no hardcoded city) |
-| `g` | toggle peacock — colors the status bar + active pane border based on a hash of the session name, off by default. Rename a session (`prefix $`) to get a new color |
+| `C-w` | toggle the weather readout in the status bar (geolocates off IP, no hardcoded city) |
+| `w` | toggle weather units °C/°F, forces an immediate re-fetch |
+| `C-d` | toggle the whole date segment |
+| `D` | toggle just the day-of-week within the date segment |
+| `C-t` | toggle the clock |
+| `C-s` | toggle peacock — colors the status bar + active pane border based on a hash of the session name, off by default. Rename a session (`prefix $`) to get a new color |
+| `S` | toggle the Red Hat status bar theme (cyan bar, red active window) — on by default the first time the tmux server starts fresh |
+| `C-a` (double-tap) | forward a literal `C-a` through to a nested tmux session (e.g. tmux started over ssh on lxplus, from inside a local tmux session) |
 
 Mouse support, 50k scrollback, windows start at 1. Pomodoro/weather/peacock are wired in manually (git-clone-if-missing + `run`), no plugin manager. `~/.dotfiles/tmux/.tmux.test.conf` is a separate, unstowed sandbox config (TPM + more plugins) for trying things out before they land here — see `CLAUDE.md` for how to launch it.
+
+**Known issue:** a genuinely nested tmux session's own status bar (not just the double-tap case above, but actually running a second tmux inside the first) can corrupt once its pane fills and scrolls — the status row isn't exempted from scrolling the way it normally would be. No fix found yet; see `CLAUDE.md` for what's been ruled out. Workaround: avoid nesting a full tmux session inside another for now.
 
 </details>
 
