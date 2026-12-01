@@ -1,0 +1,43 @@
+# Machine-local bash config for love (Debian)
+# Sourced from ~/.bashrc via: [ -f ~/.bashrc.local ] && source ~/.bashrc.local
+
+# history: bigger, no dupes, appended rather than overwritten across terminals
+HISTCONTROL=ignoreboth
+shopt -s histappend checkwinsize
+
+# tab completion (Debian ships it but leaves it off in /etc/bash.bashrc)
+if ! shopt -oq posix && [ -f /usr/share/bash-completion/bash_completion ]; then
+    source /usr/share/bash-completion/bash_completion
+fi
+
+# Debian renames these two binaries to avoid clashes with older packages
+command -v batcat &>/dev/null && ! command -v bat &>/dev/null && alias bat='batcat'
+command -v fdfind &>/dev/null && ! command -v fd &>/dev/null && alias fd='fdfind'
+
+# default editor
+export EDITOR=nvim
+export VISUAL=nvim
+
+# ssh-agent: use whatever the session already exported, otherwise the systemd user socket
+[ -z "$SSH_AUTH_SOCK" ] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
+# bluetooth
+alias headphones='bluetoothctl connect AC:80:0A:D7:33:64'
+alias headphones-off='bluetoothctl disconnect AC:80:0A:D7:33:64'
+
+# fzf key bindings (Ctrl-R history, Ctrl-T files, Alt-C dirs) and completion
+if command -v fzf &>/dev/null; then
+    eval "$(fzf --bash 2>/dev/null)"
+fi
+
+# starship prompt (pure preset)
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
+if command -v starship &>/dev/null; then
+    eval "$(starship init bash)"
+fi
+
+# zoxide (smarter cd) — must be last, hooks into cd
+if command -v zoxide &>/dev/null; then
+    eval "$(zoxide init bash)"
+    cd() { z "$@"; }
+fi

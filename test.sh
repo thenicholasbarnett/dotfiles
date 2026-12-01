@@ -215,10 +215,10 @@ done
 # ── Machine packages ──────────────────────────────────────────────────────
 section "Machine packages"
 
-MACHINE_PACKAGES=(arch mac lxplus)
+MACHINE_PACKAGES=(arch debian mac lxplus)
 for m in "${MACHINE_PACKAGES[@]}"; do
     check "[ -d '$DOTFILES/$m' ]" "$m/ package directory exists"
-    if [ "$m" = "lxplus" ]; then
+    if [ "$m" = "lxplus" ] || [ "$m" = "debian" ]; then
         check "[ -f '$DOTFILES/$m/.bashrc.local' ]" "$m/.bashrc.local exists"
     else
         check "[ -f '$DOTFILES/$m/.zshrc.local' ]" "$m/.zshrc.local exists"
@@ -230,14 +230,17 @@ for m in "${MACHINE_PACKAGES[@]}"; do
     check "grep -q 'install-tools' '$DOTFILES/$m/.stow-local-ignore'" "$m/.stow-local-ignore excludes install-tools.sh"
 done
 
-# rc.local files — zsh syntax for arch/mac, bash syntax for lxplus
+# rc.local files — zsh syntax for arch/mac, bash syntax for debian/lxplus, bash syntax for lxplus
 for m in arch mac; do
     check "zsh -n '$DOTFILES/$m/.zshrc.local' 2>/dev/null" "$m/.zshrc.local parses cleanly (zsh)"
 done
-check "bash -n '$DOTFILES/lxplus/.bashrc.local' 2>/dev/null" "lxplus/.bashrc.local parses cleanly (bash)"
+for m in debian lxplus; do
+    check "bash -n '$DOTFILES/$m/.bashrc.local' 2>/dev/null" "$m/.bashrc.local parses cleanly (bash)"
+done
 
 # Machine-specific content checks
 check "grep -q 'zoxide' '$DOTFILES/arch/.zshrc.local'" "arch zshrc.local sets up zoxide"
+check "grep -q 'zoxide' '$DOTFILES/debian/.bashrc.local'" "debian bashrc.local sets up zoxide"
 check "grep -q 'starship' '$DOTFILES/zsh/.zshrc'" "zshrc initializes starship"
 check "grep -q 'brew' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up homebrew"
 check "grep -q 'zoxide' '$DOTFILES/mac/.zshrc.local'" "mac zshrc.local sets up zoxide"

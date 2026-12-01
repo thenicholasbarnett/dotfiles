@@ -5,6 +5,7 @@
 # Usage:
 #   ./install.sh          # auto-detect machine and stow portable + machine package
 #   ./install.sh arch     # force a specific machine package
+#   ./install.sh debian
 #   ./install.sh mac
 #   ./install.sh lxplus
 #   ./install.sh none     # portable packages only, skip machine-specific
@@ -32,6 +33,8 @@ _get_hostname() {
 detect_machine() {
     if [ -n "$1" ]; then
         echo "$1"
+    elif [ "$(_get_hostname)" = "love" ] && [ -f /etc/debian_version ]; then
+        echo "debian"
     elif [ "$(_get_hostname)" = "love" ]; then
         echo "arch"
     elif [[ "$OSTYPE" == darwin* ]]; then
@@ -58,6 +61,9 @@ if ! command -v man &>/dev/null; then
     if [ "$MACHINE" = "arch" ]; then
         echo "  man not found — installing man-db + man-pages..."
         sudo pacman -S --needed man-db man-pages
+    elif [ "$MACHINE" = "debian" ]; then
+        echo "  man not found — installing man-db + manpages..."
+        sudo apt install -y man-db manpages
     else
         echo "  man not found and can't be installed automatically on this machine"
     fi
@@ -107,7 +113,10 @@ for f in "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.vimrc" "$H
     fi
 done
 
-mkdir -p "$HOME/.config/shell/aliases" "$HOME/.config/shell/functions"
+mkdir -p "$HOME/.config/shell/aliases" "$HOME/.config/shell/functions" \
+         "$HOME/.config/git" "$HOME/.config/nvim" "$HOME/.config/starship"
+# real ~/.ssh dir, not a stow-folded link into the repo, so new keys never land in git
+mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 
 if command -v stow &>/dev/null; then
     # ── Shared packages (all machines) ─────────────────────────────────────
@@ -197,7 +206,7 @@ else
                 ln -sf "$f" "$HOME/.local/bin/$(basename "$f")"
             done
         fi
-        if [ "$MACHINE" = "lxplus" ] && [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
+        if [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
             ln -sf "$DOTFILES/$MACHINE/.bashrc.local" "$HOME/.bashrc.local"
         elif [ -f "$DOTFILES/$MACHINE/.zshrc.local" ]; then
             ln -sf "$DOTFILES/$MACHINE/.zshrc.local" "$HOME/.zshrc.local"
