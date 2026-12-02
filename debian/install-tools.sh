@@ -35,7 +35,7 @@ sudo apt install -y \
 # Config is stowed from debian/.config/i3/config; these are what it calls
 echo "i3..."
 sudo apt install -y \
-    i3-wm i3status i3lock xss-lock rofi dunst maim xclip feh
+    i3-wm i3status i3lock xss-lock rofi dunst maim xclip feh picom
 
 # ── Terminal + fonts ───────────────────────────────────────────────────────
 echo "Terminal + fonts..."

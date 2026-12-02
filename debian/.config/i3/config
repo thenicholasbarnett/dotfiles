@@ -12,6 +12,8 @@ exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1e1e2e
 exec --no-startup-id nm-applet
 exec --no-startup-id dunst
 exec --no-startup-id ~/.fehbg
+# Compositor with vsync — stops video tearing (no TearFree for modesetting on Xorg 21.1)
+exec --no-startup-id picom -b --backend glx --vsync
 
 # ── Launchers ──────────────────────────────────────────────────────────────
 bindsym $mod+Return exec --no-startup-id ~/.local/bin/kitty-random
