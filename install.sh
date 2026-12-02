@@ -222,6 +222,11 @@ else
                 ln -sf "$f" "$HOME/.local/bin/$(basename "$f")"
             done
         fi
+        if [ "$MACHINE" = "debian" ]; then
+            mkdir -p "$HOME/.config/i3"
+            ln -sf "$DOTFILES/debian/.config/i3/config" "$HOME/.config/i3/config"
+            ln -sfn "$DOTFILES/debian/.config/polybar" "$HOME/.config/polybar"
+        fi
         if [ -f "$DOTFILES/$MACHINE/.bashrc.local" ]; then
             ln -sf "$DOTFILES/$MACHINE/.bashrc.local" "$HOME/.bashrc.local"
         elif [ -f "$DOTFILES/$MACHINE/.zshrc.local" ]; then

@@ -37,6 +37,16 @@ echo "i3..."
 sudo apt install -y \
     i3-wm i3status i3lock xss-lock rofi dunst maim xclip feh picom
 
+# ── Polybar ────────────────────────────────────────────────────────────────
+# Config + module scripts stowed from debian/.config/polybar/
+echo "Polybar..."
+sudo apt install -y polybar blueman pavucontrol
+
+# ibus's "English (US)" tray icon glitches in polybar's tray, and there's only one layout
+if command -v gsettings &>/dev/null; then
+    gsettings set org.freedesktop.ibus.panel show-icon-on-systray false 2>/dev/null || true
+fi
+
 # ── Terminal + fonts ───────────────────────────────────────────────────────
 echo "Terminal + fonts..."
 sudo apt install -y \
