@@ -15,6 +15,10 @@ echo "Base..."
 sudo apt install -y \
     man-db manpages build-essential git stow bash-completion
 
+# zsh is installed so it's available (and so test.sh can parse the zsh
+# files), but bash stays the login shell here — no chsh on purpose
+sudo apt install -y zsh
+
 # ── Editors ────────────────────────────────────────────────────────────────
 echo "Editors..."
 sudo apt install -y vim-gtk3 neovim
