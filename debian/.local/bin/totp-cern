@@ -1,0 +1,14 @@
+#!/bin/sh
+# Copy the CERN_User TOTP code to the clipboard
+secret=$(/usr/bin/secret-tool lookup service totp-CERN_User account nicky)
+code=$(/usr/bin/oathtool --totp -b "$secret" 2>/dev/null | tr -d '[:space:]')
+if [ -z "$code" ]; then
+    /usr/bin/notify-send "CERN_User TOTP failed"
+    exit 1
+fi
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    printf '%s' "$code" | /usr/bin/wl-copy
+else
+    printf '%s' "$code" | /usr/bin/xclip -selection clipboard
+fi
+/usr/bin/notify-send -t 1500 "CERN_User TOTP copied"
