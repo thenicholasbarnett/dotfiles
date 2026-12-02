@@ -131,3 +131,8 @@ focus_follows_mouse no
 # Bar: polybar (config in ~/.config/polybar/)
 exec_always --no-startup-id ~/.config/polybar/launch.sh
 bindsym $mod+Shift+w exec --no-startup-id ~/.config/polybar/scripts/weather.sh toggle
+
+# notifications (dunst)
+bindsym $mod+n exec --no-startup-id dunstctl close
+bindsym $mod+Shift+n exec --no-startup-id dunstctl history-pop
+bindsym $mod+Ctrl+n exec --no-startup-id dunstctl close-all

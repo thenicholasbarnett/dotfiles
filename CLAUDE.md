@@ -40,7 +40,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | Package | Stows to | What |
 |---|---|---|
 | `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 13 desktop scripts, zshrc.local, full system packages via install-tools.sh |
-| `debian` | `~/.bashrc.local`, `~/.config/i3/config`, `~/.config/polybar/` | love's Debian install on the HDD (Arch lives on the SSD): bash as base/login shell (zsh installed alongside, not the default), starship, fzf, zoxide, batcat/fdfind aliases. i3 config (hjkl + tmux-style `\\`/`-` splits, kitty-random on `$mod+Return`, Warhol sea-turtle wallpaper via `~/.fehbg`). Polybar replaces i3bar (see Debian polybar below). apt (incl. i3/rofi/dunst/maim/feh/polybar/blueman/pavucontrol) + upstream starship + Nerd Fonts via install-tools.sh |
+| `debian` | `~/.bashrc.local`, `~/.config/i3/config`, `~/.config/{polybar,dunst}/` | love's Debian install on the HDD (Arch lives on the SSD): bash as base/login shell (zsh installed alongside, not the default), starship, fzf, zoxide, batcat/fdfind aliases. i3 config (hjkl + tmux-style `\\`/`-` splits, kitty-random on `$mod+Return`, Warhol sea-turtle wallpaper via `~/.fehbg`). Polybar replaces i3bar (see Debian polybar below). apt (incl. i3/rofi/dunst/maim/feh/polybar/blueman/pavucontrol) + upstream starship + Nerd Fonts via install-tools.sh |
 | `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, fzf, CLI tools via install-tools.sh (brew) |
 | `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, starship, zoxide, static binaries via install-tools.sh |
 
@@ -245,6 +245,8 @@ Right side, in order: weather, volume, bluetooth, wifi (+ ↓/↑ speed), CPU, R
 | `weather.sh` | wttr.in, IP-located (same source as the old tmux-weather widget). Long-running (`tail = true`), refreshes every 15 min. `weather.sh toggle` flips °F/°C (state in `~/.cache/polybar-weather-unit`, default F) and pokes the running instance via a PID file + `SIGUSR1`. Bound to click and `$mod+Shift+w` |
 | `bluetooth.sh` | Polled every 5s. Off / on / connected device name or count. Left-click `blueman-manager`, right-click toggles power |
 | `powermenu.sh` | rofi menu: lock, suspend, logout, reboot, shutdown (last three confirm) |
+
+**Notifications:** dunst (`debian/.config/dunst/dunstrc`), same Catppuccin Mocha palette, top-right under the bar. Frame colour by urgency: grey low, mauve normal, red critical (critical never times out). `$mod+n` close, `$mod+Shift+n` history-pop, `$mod+Ctrl+n` close-all. Reload with `dunstctl reload`.
 
 No `blueman-applet` in the tray: the bluetooth module replaces it. ibus's tray icon is hidden with `gsettings` (in install-tools.sh).
 
