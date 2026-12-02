@@ -40,7 +40,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | Package | Stows to | What |
 |---|---|---|
 | `arch` | `~/.zshrc.local`, `~/.config/{hypr,waybar,wofi,mako,eww}/`, `~/.local/bin/` | Hyprland, waybar, wofi, mako, eww, 13 desktop scripts, zshrc.local, full system packages via install-tools.sh |
-| `debian` | `~/.bashrc.local` | love's Debian install on the HDD (Arch lives on the SSD): bash as base/login shell (zsh installed alongside, not the default), starship, fzf, zoxide, batcat/fdfind aliases. No WM config — i3 set up by hand. apt + upstream starship + Nerd Fonts via install-tools.sh |
+| `debian` | `~/.bashrc.local`, `~/.config/i3/config` | love's Debian install on the HDD (Arch lives on the SSD): bash as base/login shell (zsh installed alongside, not the default), starship, fzf, zoxide, batcat/fdfind aliases. i3 config (hjkl + tmux-style `\\`/`-` splits, kitty-random on `$mod+Return`, Warhol sea-turtle wallpaper via `~/.fehbg`). apt (incl. i3/rofi/dunst/maim/feh) + upstream starship + Nerd Fonts via install-tools.sh |
 | `mac` | `~/.zshrc.local` | Homebrew PATH, zoxide, fzf, CLI tools via install-tools.sh (brew) |
 | `lxplus` | `~/.bashrc.local` | ~/.local/bin PATH, nvim fallback, starship, zoxide, static binaries via install-tools.sh |
 

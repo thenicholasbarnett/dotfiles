@@ -31,8 +31,13 @@ sudo apt install -y \
     tmux htop less socat fastfetch \
     unzip wget curl openssh-client cmake
 
+# ── i3 desktop ─────────────────────────────────────────────────────────────
+# Config is stowed from debian/.config/i3/config; these are what it calls
+echo "i3..."
+sudo apt install -y \
+    i3-wm i3status i3lock xss-lock rofi dunst maim xclip feh
+
 # ── Terminal + fonts ───────────────────────────────────────────────────────
-# No window manager stuff here on purpose — i3 gets set up by hand on this machine
 echo "Terminal + fonts..."
 sudo apt install -y \
     kitty \
@@ -69,6 +74,14 @@ for font in JetBrainsMono FiraCode; do
     rm -rf "$tmp"
 done
 fc-cache -f "$FONT_DIR"
+
+# ── Wallpaper ──────────────────────────────────────────────────────────────
+# i3 runs ~/.fehbg on start; feh writes it the first time a wallpaper is set
+DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+if [ ! -f "$HOME/.fehbg" ]; then
+    feh --bg-fill "$DOTFILES/img/warhol/endangered-species/sea-turtle.jpg" 2>/dev/null \
+        || echo "Wallpaper: run feh --bg-fill <image> from inside X to set it"
+fi
 
 echo ""
 echo "Done! Open a new terminal or run: source ~/.bashrc"
