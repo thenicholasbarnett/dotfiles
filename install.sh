@@ -181,7 +181,23 @@ else
         mkdir -p "$HOME/.config/kitty" "$HOME/.local/bin"
         ln -sf "$DOTFILES/kitty/.config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
         ln -sf "$DOTFILES/kitty/.local/bin/kitty-random" "$HOME/.local/bin/kitty-random"
+        ln -sf "$DOTFILES/kitty/.local/bin/kitty-cycle-theme" "$HOME/.local/bin/kitty-cycle-theme"
         echo "  Linked: kitty"
+
+        # Themes for kitty-random / kitty-cycle-theme (needs kitty + network)
+        if command -v kitty >/dev/null 2>&1; then
+            mkdir -p "$HOME/.config/kitty/themes"
+            for theme in "Tokyo Night" "Catppuccin-Frappe" "Gruvbox Dark Soft" "Rosé Pine"; do
+                file="$HOME/.config/kitty/themes/$(echo "$theme" | tr ' ' '-' | sed 's/é/e/').conf"
+                [ -s "$file" ] && continue
+                kitty +kitten themes --dump-theme "$theme" > "$file" 2>/dev/null \
+                    || { rm -f "$file"; echo "  Warning: could not fetch kitty theme '$theme'"; }
+            done
+            if [ ! -e "$HOME/.config/kitty/current-theme.conf" ] && [ -s "$HOME/.config/kitty/themes/Catppuccin-Frappe.conf" ]; then
+                cp "$HOME/.config/kitty/themes/Catppuccin-Frappe.conf" "$HOME/.config/kitty/current-theme.conf"
+            fi
+            echo "  Installed: kitty themes"
+        fi
     fi
 
     # Machine-specific package
