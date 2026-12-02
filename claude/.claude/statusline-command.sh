@@ -1,8 +1,8 @@
 #!/bin/bash
 # Status line styled after ~/.config/starship/starship.toml
 # (directory: blue, git branch: gray, git dirty marker: pink,
-#  ahead/behind+stash: cyan, cmd_duration-analog (5h session-limit %): yellow,
-#  python-venv-analog (model name): gray)
+#  ahead/behind+stash: cyan, python-venv-analog (model name): gray)
+# Lines 2-3: 5h session-limit % (yellow) and its reset time (soft red)
 
 input=$(cat)
 
@@ -46,17 +46,17 @@ if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 
   fi
 fi
 
+out="${out} $(printf "${GRAY}%s${RESET}" "$model")"
+
+# session usage on its own line, reset time just below it
 if [ -n "$used" ]; then
-  session="$(printf "${YELLOW}%.0f%% session${RESET}" "$used")"
+  out="${out}\n$(printf "${YELLOW}%.0f%% session used${RESET}" "$used")"
   if [ -n "$resets_at" ]; then
     epoch="${resets_at%.*}"
     reset_time=$(date -d "@${epoch}" "+%-I:%M%p" 2>/dev/null || date -r "${epoch}" "+%-I:%M%p" 2>/dev/null)
     reset_time=$(echo "$reset_time" | tr '[:upper:]' '[:lower:]')
-    [ -n "$reset_time" ] && session="${session} $(printf "${SOFTRED}↻%s${RESET}" "$reset_time")"
+    [ -n "$reset_time" ] && out="${out}\n$(printf "${SOFTRED}↻ resets %s${RESET}" "$reset_time")"
   fi
-  out="${out} ${session}"
 fi
 
-out="${out} $(printf "${GRAY}%s${RESET}" "$model")"
-
-printf "%s" "$out"
+printf "%b" "$out"
