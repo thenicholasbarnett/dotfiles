@@ -251,11 +251,8 @@ Prefix: **Ctrl+a** (not the default Ctrl+B)
 | `y` (in copy mode) | copy selection |
 | `r` | reload `~/.tmux.conf` |
 | `R` | reload the plugin-sandbox `.tmux.test.conf` |
-| `p` / `P` / `_` | pomodoro toggle / cancel / skip |
-| `w` | toggle the weather readout in the status bar (geolocates off IP, no hardcoded city) |
-| `g` | toggle peacock — colors the status bar + active pane border based on a hash of the session name, off by default. Rename a session (`prefix $`) to get a new color |
 
-Mouse support, 50k scrollback, windows start at 1. Pomodoro/weather/peacock are wired in manually (git-clone-if-missing + `run`), no plugin manager. `~/.dotfiles/tmux/.tmux.test.conf` is a separate, unstowed sandbox config (TPM + more plugins) for trying things out before they land here — see `CLAUDE.md` for how to launch it.
+Mouse support, 50k scrollback, windows start at 1. Plain Red Hat-coloured status bar (cyan bar, red active window) with no widgets and no plugins. `~/.dotfiles/tmux/.tmux.test.conf` is a separate, unstowed sandbox config (TPM + more plugins) for trying things out before they land here — see `CLAUDE.md` for how to launch it.
 
 </details>
 
