@@ -242,7 +242,7 @@ Right side, in order: weather, volume, bluetooth, wifi (+ ↓/↑ speed), CPU, R
 
 | Script (`scripts/`) | What |
 |---|---|
-| `weather.sh` | wttr.in, IP-located (same source as the old tmux-weather widget). Long-running (`tail = true`), refreshes every 15 min. `weather.sh toggle` flips °F/°C (state in `~/.cache/polybar-weather-unit`, default F) and pokes the running instance via a PID file + `SIGUSR1`. Bound to click and `$mod+Shift+w` |
+| `weather.sh` | wttr.in, IP-located (same source as the old tmux-weather widget); falls back to Open-Meteo (location via ipinfo.io, needs `jq`) when wttr.in errors. Long-running (`tail = true`), refreshes every 15 min. `weather.sh toggle` flips °F/°C (state in `~/.cache/polybar-weather-unit`, default F) and pokes the running instance via a PID file + `SIGUSR1`. Bound to click and `$mod+Shift+w` |
 | `bluetooth.sh` | Polled every 5s. Off / on / connected device name or count. Left-click `blueman-manager`, right-click toggles power |
 | `powermenu.sh` | rofi menu: lock, suspend, logout, reboot, shutdown (last three confirm) |
 

@@ -29,7 +29,7 @@ echo "CLI tools..."
 sudo apt install -y \
     bat ripgrep fd-find fzf zoxide eza \
     tmux htop less socat fastfetch \
-    unzip wget curl openssh-client cmake
+    unzip wget curl jq openssh-client cmake
 
 # ── i3 desktop ─────────────────────────────────────────────────────────────
 # Config is stowed from debian/.config/i3/config; these are what it calls
