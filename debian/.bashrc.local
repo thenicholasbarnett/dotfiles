@@ -39,5 +39,6 @@ fi
 # zoxide (smarter cd) — must be last, hooks into cd
 if command -v zoxide &>/dev/null; then
     eval "$(zoxide init bash)"
-    cd() { z "$@"; }
+    # plain builtin cd where zoxide's prompt hook isn't active (non-interactive/snapshotted shells), avoids its doctor warning
+    cd() { if [[ $PROMPT_COMMAND == *__zoxide_hook* ]]; then z "$@"; else builtin cd "$@"; fi; }
 fi
