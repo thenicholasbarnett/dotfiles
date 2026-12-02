@@ -236,6 +236,26 @@ else
     fi
 fi
 
+# ── Claude Code status line ────────────────────────────────────────────────
+# Merged into settings.json rather than stowing it: Claude Code rewrites that
+# file itself (/config, model settings), which would clobber a symlink.
+CLAUDE_SETTINGS="$HOME/.claude/settings.json"
+if command -v jq >/dev/null 2>&1; then
+    mkdir -p "$HOME/.claude"
+    [ -s "$CLAUDE_SETTINGS" ] || echo '{}' > "$CLAUDE_SETTINGS"
+    tmp=$(mktemp)
+    if jq '.statusLine = {"type": "command", "command": "bash ~/.claude/statusline-command.sh"}' \
+            "$CLAUDE_SETTINGS" > "$tmp"; then
+        cat "$tmp" > "$CLAUDE_SETTINGS"
+        echo "  Set: Claude Code statusLine"
+    else
+        echo "  Warning: $CLAUDE_SETTINGS is not valid JSON, statusLine not set"
+    fi
+    rm -f "$tmp"
+else
+    echo "  Skipped: Claude Code statusLine (needs jq)"
+fi
+
 echo ""
 
 # ── Offer to run the matching install-tools.sh ─────────────────────────────

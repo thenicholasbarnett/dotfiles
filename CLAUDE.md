@@ -34,6 +34,7 @@ No build step. After editing any `.sh` file, test with `./test.sh` and verify sy
 | `starship` | `~/.config/starship/starship.toml` | Starship prompt (pure preset) |
 | `kitty` | `~/.config/kitty/kitty.conf`, `~/.local/bin/{kitty-random,kitty-cycle-theme}` | Kitty terminal + random theme on new windows + cycle theme on focused window (skipped on lxplus) |
 | `ssh` | `~/.ssh/config` | Full SSH config: `lxp`/`lxplus` → lxplus.cern.ch, GitHub, GitLab, UIC hosts |
+| `claude` | `~/.claude/statusline-command.sh` | Claude Code status line: dir, git branch/dirty/ahead-behind, model, 5h session-limit % and reset time on one line. `install.sh` also merges the `statusLine` key into `~/.claude/settings.json` with `jq` (not stowed, since Claude Code rewrites that file itself) |
 
 ### Machine-specific packages
 
