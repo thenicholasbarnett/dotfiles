@@ -2,7 +2,7 @@
 # Status line styled after ~/.config/starship/starship.toml
 # (directory: blue, git branch: gray, git dirty marker: pink,
 #  ahead/behind+stash: cyan, python-venv-analog (model name): gray)
-# Lines 2-3: 5h session-limit % (yellow) and its reset time (soft red)
+# then 5h session-limit % (yellow) and its reset time (soft red)
 
 input=$(cat)
 
@@ -48,14 +48,13 @@ fi
 
 out="${out} $(printf "${GRAY}%s${RESET}" "$model")"
 
-# session usage on its own line, reset time just below it
 if [ -n "$used" ]; then
-  out="${out}\n$(printf "${YELLOW}%.0f%% session used${RESET}" "$used")"
+  out="${out} $(printf "${YELLOW}%.0f%% session${RESET}" "$used")"
   if [ -n "$resets_at" ]; then
     epoch="${resets_at%.*}"
     reset_time=$(date -d "@${epoch}" "+%-I:%M%p" 2>/dev/null || date -r "${epoch}" "+%-I:%M%p" 2>/dev/null)
     reset_time=$(echo "$reset_time" | tr '[:upper:]' '[:lower:]')
-    [ -n "$reset_time" ] && out="${out}\n$(printf "${SOFTRED}↻ resets %s${RESET}" "$reset_time")"
+    [ -n "$reset_time" ] && out="${out} $(printf "${SOFTRED}↻%s${RESET}" "$reset_time")"
   fi
 fi
 
