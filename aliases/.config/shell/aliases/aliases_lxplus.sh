@@ -68,11 +68,13 @@ _lxplus_command_not_found() {
 
 # bash
 command_not_found_handle() {
+    typeset -f _lxplus_command_not_found >/dev/null || { echo "bash: $1: command not found" >&2; return 127; }
     _lxplus_command_not_found bash "$@"
 }
 
 # zsh
 command_not_found_handler() {
+    typeset -f _lxplus_command_not_found >/dev/null || { echo "zsh: $1: command not found" >&2; return 127; }
     _lxplus_command_not_found zsh "$@"
 }
 
